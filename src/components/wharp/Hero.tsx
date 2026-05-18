@@ -1,9 +1,12 @@
 import wave from "@/assets/wave-ribbon.jpg";
 import phone from "@/assets/wharp-phone-hero.png";
 import appStoreBadge from "@/assets/app-store-badge.svg";
-import type { Dict } from "@/lib/i18n";
+import appStoreBadgeRu from "@/assets/app-store-badge-ru.svg";
+import googlePlayBadgeRu from "@/assets/google-play-badge-ru.svg";
+import type { Dict, Locale } from "@/lib/i18n";
 
-export function Hero({ d }: { d: Dict }) {
+export function Hero({ d, locale }: { d: Dict; locale: Locale }) {
+  const isRu = locale === "ru";
   return (
     <section className="relative isolate overflow-hidden pt-32 pb-24">
       <div className="absolute inset-0 -z-10 bg-grid mask-fade-y opacity-60" />
