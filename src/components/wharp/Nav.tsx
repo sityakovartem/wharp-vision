@@ -1,6 +1,15 @@
 import { Link, useParams } from "@tanstack/react-router";
 import logo from "@/assets/wharp-logo.svg";
-import { LOCALES, LOCALE_LABELS, LOCALE_FULL, LOCALE_FLAGS, resolveLocale, type Dict, type Locale } from "@/lib/i18n";
+import {
+  LOCALES,
+  LOCALE_LABELS,
+  LOCALE_FULL,
+  LOCALE_FLAG_CODES,
+  DEFAULT_LOCALE,
+  resolveLocale,
+  type Dict,
+  type Locale,
+} from "@/lib/i18n";
 import { useState, useEffect, useRef } from "react";
 
 const sectionLinks = (d: Dict) => [
@@ -10,7 +19,21 @@ const sectionLinks = (d: Dict) => [
 ];
 
 function localeTo(loc: Locale): "/" | "/$locale" {
-  return loc === "en" ? "/" : "/$locale";
+  return loc === DEFAULT_LOCALE ? "/" : "/$locale";
+}
+
+function Flag({ code, className = "" }: { code: string; className?: string }) {
+  return (
+    <img
+      src={`https://flagcdn.com/w40/${code}.png`}
+      srcSet={`https://flagcdn.com/w80/${code}.png 2x`}
+      width={20}
+      height={15}
+      alt=""
+      loading="lazy"
+      className={`inline-block h-[14px] w-[20px] rounded-[2px] object-cover shadow-[0_0_0_1px_rgba(255,255,255,0.08)] ${className}`}
+    />
+  );
 }
 
 export function Nav({ d, locale }: { d: Dict; locale: Locale }) {
@@ -27,13 +50,13 @@ export function Nav({ d, locale }: { d: Dict; locale: Locale }) {
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50">
-      <div className="mx-auto mt-4 flex max-w-6xl items-center justify-between rounded-full border border-border bg-background/60 px-5 py-2.5 backdrop-blur-xl">
+      <div className="mx-auto mt-4 flex max-w-6xl items-center justify-between rounded-full border border-border bg-background/60 px-5 py-2 backdrop-blur-xl">
         <Link
           to={localeTo(locale)}
-          params={locale === "en" ? undefined : { locale }}
+          params={locale === DEFAULT_LOCALE ? undefined : { locale }}
           className="flex items-center gap-2"
         >
-          <img src={logo} alt="wharp" className="h-10 w-auto md:h-12" />
+          <img src={logo} alt="wharp" className="h-7 w-auto md:h-8" />
         </Link>
 
         <nav className="hidden items-center gap-1 md:flex">
@@ -54,18 +77,18 @@ export function Nav({ d, locale }: { d: Dict; locale: Locale }) {
             <button
               type="button"
               onClick={() => setOpen((v) => !v)}
-              className="flex items-center gap-1.5 rounded-full border border-border bg-surface/60 px-3 py-1.5 text-xs text-muted-foreground backdrop-blur transition-colors hover:bg-surface-elevated hover:text-foreground"
+              className="flex items-center gap-2 rounded-full border border-border bg-surface/60 px-3 py-1.5 text-xs text-muted-foreground backdrop-blur transition-colors hover:bg-surface-elevated hover:text-foreground"
               aria-haspopup="menu"
               aria-expanded={open}
             >
-              <span className="text-base leading-none">{LOCALE_FLAGS[locale]}</span>
+              <Flag code={LOCALE_FLAG_CODES[locale]} />
               <span className="text-mono font-medium">{LOCALE_LABELS[locale]}</span>
               <span className={`transition-transform ${open ? "rotate-180" : ""}`}>▾</span>
             </button>
             {open && (
               <div
                 role="menu"
-                className="absolute right-0 top-full mt-2 max-h-[60vh] min-w-[200px] overflow-y-auto rounded-2xl border border-border bg-popover p-1 shadow-2xl backdrop-blur-xl"
+                className="absolute right-0 top-full mt-2 max-h-[60vh] min-w-[220px] overflow-y-auto rounded-2xl border border-border bg-popover p-1 shadow-2xl backdrop-blur-xl"
               >
                 {LOCALES.map((l) => {
                   const active = l === locale;
@@ -73,7 +96,7 @@ export function Nav({ d, locale }: { d: Dict; locale: Locale }) {
                     <Link
                       key={l}
                       to={localeTo(l)}
-                      params={l === "en" ? undefined : { locale: l }}
+                      params={l === DEFAULT_LOCALE ? undefined : { locale: l }}
                       onClick={() => setOpen(false)}
                       className={`flex items-center justify-between gap-3 rounded-xl px-3 py-2 text-sm transition-colors ${
                         active
@@ -82,7 +105,7 @@ export function Nav({ d, locale }: { d: Dict; locale: Locale }) {
                       }`}
                     >
                       <span className="flex items-center gap-2.5">
-                        <span className="text-base leading-none">{LOCALE_FLAGS[l]}</span>
+                        <Flag code={LOCALE_FLAG_CODES[l]} />
                         <span>{LOCALE_FULL[l]}</span>
                       </span>
                       <span className="text-mono text-xs opacity-60">{LOCALE_LABELS[l]}</span>
