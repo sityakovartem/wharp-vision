@@ -22,7 +22,7 @@ export const Route = createFileRoute("/{-$locale}/")({
         { property: "og:description", content: d.meta.description },
         { property: "og:locale", content: locale },
       ],
-      links: [{ rel: "canonical", href: locale === "en" ? "/" : `/${locale}` }],
+      links: [{ rel: "canonical", href: locale === DEFAULT_LOCALE ? "/" : `/${locale}` }],
     };
   },
 });
