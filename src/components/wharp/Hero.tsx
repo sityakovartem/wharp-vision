@@ -9,8 +9,19 @@ export function Hero({ d, locale }: { d: Dict; locale: Locale }) {
   const isRu = locale === "ru";
   return (
     <section className="relative isolate overflow-hidden pt-32 pb-24">
-      <div className="absolute inset-0 -z-10 bg-grid mask-fade-y opacity-60" />
-      <div className="absolute left-1/2 top-1/3 -z-10 h-[600px] w-[900px] -translate-x-1/2 rounded-full bg-primary/20 blur-[160px]" />
+      <div className="absolute inset-0 -z-20 bg-grid mask-fade-y opacity-60" />
+      <div className="absolute left-1/2 top-1/3 -z-20 h-[600px] w-[900px] -translate-x-1/2 rounded-full bg-primary/20 blur-[160px]" />
+
+      <div className="pointer-events-none absolute inset-x-0 top-[58%] -z-10 flex justify-center overflow-hidden">
+        <img
+          src={wave}
+          alt=""
+          className="w-[min(1100px,90vw)] max-w-none animate-wave-flow [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_72%)]"
+          width={1920}
+          height={1080}
+          loading="eager"
+        />
+      </div>
 
       <div className="relative mx-auto max-w-[1600px] px-6">
         <div className="mb-8 flex justify-center">
