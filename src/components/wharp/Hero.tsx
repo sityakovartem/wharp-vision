@@ -67,13 +67,13 @@ export function Hero({ d, locale }: { d: Dict; locale: Locale }) {
           )}
         </div>
 
-        <div className="mt-24 md:mt-32" />
+        <div className="mt-40 md:mt-56" />
 
-        <div className="mt-16 grid grid-cols-2 gap-8 md:grid-cols-4">
+        <div className="mt-24 grid grid-cols-2 gap-8 md:grid-cols-4">
           {d.hero.stats.map((s) => (
             <div key={s.l} className="px-2 py-2 text-center md:text-left">
-              <div className="text-display text-3xl text-foreground md:text-4xl">{s.v}</div>
-              <div className="mt-1 text-sm uppercase tracking-wider text-muted-foreground">{s.l}</div>
+              <div className="text-display text-4xl text-foreground md:text-5xl">{s.v}</div>
+              <div className="mt-2 text-sm uppercase tracking-wider text-muted-foreground">{s.l}</div>
             </div>
           ))}
         </div>
