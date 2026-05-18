@@ -54,19 +54,13 @@ export function Hero({ d, locale }: { d: Dict; locale: Locale }) {
               <img src={googlePlayBadgeRu} alt="Google Play" className="h-12 w-auto" />
             </a>
           )}
-          <a
-            href="#how"
-            className="inline-flex items-center gap-2 rounded-full border border-border bg-surface/50 px-6 py-3 text-sm text-foreground backdrop-blur transition-colors hover:bg-surface-elevated"
-          >
-            {d.hero.ctaSecondary}
-          </a>
         </div>
 
         <div className="relative mt-20">
           <img
             src={wave}
             alt=""
-            className="pointer-events-none absolute left-1/2 top-[20%] -z-10 w-[140%] max-w-none -translate-x-1/2 -translate-y-1/2 mask-fade-x opacity-90"
+            className="pointer-events-none absolute left-1/2 top-[20%] -z-10 w-[140%] max-w-none -translate-x-1/2 -translate-y-1/2 opacity-90 [mask-image:radial-gradient(ellipse_at_center,black_40%,transparent_75%)]"
             width={1920}
             height={1080}
             loading="eager"
