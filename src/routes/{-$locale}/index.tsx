@@ -37,8 +37,8 @@ function Index() {
       <Nav d={d} locale={locale} />
       <main>
         <Hero d={d} />
-        <Marquee d={d} />
         <HowItWorks d={d} />
+        <Marquee d={d} />
         <WhyUs d={d} />
         <Faq d={d} />
         <Cta d={d} />
