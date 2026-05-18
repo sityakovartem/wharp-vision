@@ -37,10 +37,6 @@ export function Hero({ d, locale }: { d: Dict; locale: Locale }) {
           <a
             href="#download"
             className="inline-flex transition-transform hover:scale-[1.03]"
-        <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
-          <a
-            href="#download"
-            className="inline-flex transition-transform hover:scale-[1.03]"
             aria-label={d.hero.ctaPrimary}
           >
             <img
