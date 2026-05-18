@@ -1,18 +1,36 @@
+import { Link } from "@tanstack/react-router";
 import logo from "@/assets/wharp-logo.svg";
-import type { Dict } from "@/lib/i18n";
+import { DEFAULT_LOCALE, type Dict, type Locale } from "@/lib/i18n";
 
-export function Footer({ d }: { d: Dict }) {
+function localeTo(loc: Locale, path: "privacy" | "terms"): "/privacy" | "/terms" | "/$locale/privacy" | "/$locale/terms" {
+  return loc === DEFAULT_LOCALE ? (`/${path}` as const) : (`/$locale/${path}` as const);
+}
+
+export function Footer({ d, locale }: { d: Dict; locale: Locale }) {
+  const params = locale === DEFAULT_LOCALE ? undefined : { locale };
   return (
     <footer className="border-t border-border py-12">
-      <div className="mx-auto flex max-w-[1600px] flex-col items-center justify-between gap-6 px-6 md:flex-row">
-        <div className="flex items-center gap-3">
-          <img src={logo} alt="wharp" className="h-7 w-auto" />
-          <span className="text-xs text-muted-foreground">{d.footer.rights}</span>
-        </div>
-        <div className="flex items-center gap-6 text-xs text-muted-foreground">
-          <a href="#" className="hover:text-foreground">{d.footer.privacy}</a>
-          <a href="#" className="hover:text-foreground">{d.footer.terms}</a>
-          <a href="#" className="hover:text-foreground">{d.footer.support}</a>
+      <div className="mx-auto flex max-w-[1600px] flex-col items-start gap-4 px-6">
+        <img src={logo} alt="wharp" className="h-8 w-auto" />
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
+          <span>{d.footer.rights}</span>
+          <Link
+            to={localeTo(locale, "privacy")}
+            params={params as never}
+            className="hover:text-foreground"
+          >
+            {d.footer.privacy}
+          </Link>
+          <Link
+            to={localeTo(locale, "terms")}
+            params={params as never}
+            className="hover:text-foreground"
+          >
+            {d.footer.terms}
+          </Link>
+          <a href="#" className="hover:text-foreground">
+            {d.footer.support}
+          </a>
         </div>
       </div>
     </footer>
