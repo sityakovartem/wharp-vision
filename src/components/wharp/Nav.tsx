@@ -50,7 +50,7 @@ export function Nav({ d, locale }: { d: Dict; locale: Locale }) {
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50">
-      <div className="mx-auto mt-4 flex max-w-6xl items-center justify-between rounded-full border border-border bg-background/60 px-5 py-2 backdrop-blur-xl">
+      <div className="mx-auto mt-4 flex max-w-[1600px] items-center justify-between rounded-full border border-border bg-background/60 px-5 py-2 backdrop-blur-xl">
         <Link
           to={localeTo(locale)}
           params={locale === DEFAULT_LOCALE ? undefined : { locale }}

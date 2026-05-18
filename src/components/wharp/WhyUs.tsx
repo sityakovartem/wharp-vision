@@ -5,7 +5,7 @@ const glyphs = ["◉", "△", "→", "○", "⌘", "◆"];
 export function WhyUs({ d }: { d: Dict }) {
   return (
     <section id="why" className="relative py-32">
-      <div className="mx-auto max-w-6xl px-6">
+      <div className="mx-auto max-w-[1600px] px-6">
         <div className="mb-16 max-w-2xl">
           <div className="text-mono text-xs uppercase tracking-widest text-primary">{d.why.tag}</div>
           <h2 className="text-display mt-4 text-5xl uppercase md:text-7xl">
@@ -22,7 +22,7 @@ export function WhyUs({ d }: { d: Dict }) {
                 {glyphs[i % glyphs.length]}
               </div>
               <h3 className="text-display mt-6 text-2xl">{f.title}</h3>
-              <p className="mt-3 text-sm text-muted-foreground">{f.body}</p>
+              <p className="mt-3 text-base text-muted-foreground md:text-lg">{f.body}</p>
             </div>
           ))}
         </div>
