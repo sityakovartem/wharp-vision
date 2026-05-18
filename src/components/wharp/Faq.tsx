@@ -1,44 +1,22 @@
 import { useState } from "react";
+import type { Dict } from "@/lib/i18n";
 
-const items = [
-  {
-    q: "Is it actually safe?",
-    a: "Yes. wharp uses modern encryption standards (XRAY-CORE Reality, WireGuard) and stores zero personal data. All traffic is tunneled end-to-end and never touches our infrastructure.",
-  },
-  {
-    q: "Can I use my own server?",
-    a: "Of course — that's the whole point. wharp works with any standard VLESS, XRAY or WireGuard config. Paste a link or import from clipboard and you're online.",
-  },
-  {
-    q: "Where do I get a config key?",
-    a: "Any provider that supports XRAY-CORE or WireGuard will give you one. Or spin up your own VPS in 10 minutes — we have a guide.",
-  },
-  {
-    q: "Do you log anything?",
-    a: "No. No traffic logs, no connection logs, no analytics on what you visit. The app sends crash reports only if you opt in.",
-  },
-  {
-    q: "How much does it cost?",
-    a: "wharp the app is free. Server access depends on whoever provides your config — you can also self-host for the price of a small VPS.",
-  },
-];
-
-export function Faq() {
+export function Faq({ d }: { d: Dict }) {
   const [open, setOpen] = useState<number | null>(0);
   return (
     <section id="faq" className="relative py-32">
       <div className="mx-auto max-w-4xl px-6">
         <div className="mb-12">
-          <div className="text-mono text-xs uppercase tracking-widest text-primary">/ faq</div>
+          <div className="text-mono text-xs uppercase tracking-widest text-primary">{d.faq.tag}</div>
           <h2 className="text-display mt-4 text-5xl uppercase md:text-6xl">
-            Questions,
+            {d.faq.titleA}
             <br />
-            answered.
+            {d.faq.titleB}
           </h2>
         </div>
 
         <div className="divide-y divide-border overflow-hidden rounded-3xl border border-border bg-surface">
-          {items.map((it, i) => {
+          {d.faq.items.map((it, i) => {
             const isOpen = open === i;
             return (
               <button

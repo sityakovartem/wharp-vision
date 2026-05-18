@@ -1,9 +1,7 @@
-const words = [
-  "VLESS", "XRAY-CORE", "WireGuard", "Reality", "1-tap connect", "Zero logs",
-  "Encrypted", "No tracking", "Native iOS", "Self-hostable",
-];
+import type { Dict } from "@/lib/i18n";
 
-export function Marquee() {
+export function Marquee({ d }: { d: Dict }) {
+  const words = d.marquee;
   return (
     <div className="relative overflow-hidden border-y border-border bg-surface py-6">
       <div className="flex animate-marquee whitespace-nowrap">
