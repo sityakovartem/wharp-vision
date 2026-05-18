@@ -7,7 +7,7 @@ const images = [phoneHero, phoneConnected];
 export function HowItWorks({ d }: { d: Dict }) {
   return (
     <section id="how" className="relative py-32">
-      <div className="mx-auto max-w-6xl px-6">
+      <div className="mx-auto max-w-[1600px] px-6">
         <div className="mb-16 flex items-end justify-between gap-8">
           <div>
             <div className="text-mono text-xs uppercase tracking-widest text-primary">{d.how.tag}</div>
@@ -17,7 +17,7 @@ export function HowItWorks({ d }: { d: Dict }) {
               {d.how.titleB}
             </h2>
           </div>
-          <p className="hidden max-w-xs text-sm text-muted-foreground md:block">{d.how.intro}</p>
+          <p className="hidden max-w-sm text-base text-muted-foreground md:block md:text-lg">{d.how.intro}</p>
         </div>
 
         <div className="grid gap-6 md:grid-cols-2">
@@ -34,7 +34,7 @@ export function HowItWorks({ d }: { d: Dict }) {
               </div>
 
               <h3 className="text-display mt-4 text-3xl">{s.title}</h3>
-              <p className="mt-3 max-w-sm text-sm text-muted-foreground">{s.body}</p>
+              <p className="mt-3 max-w-md text-base text-muted-foreground md:text-lg">{s.body}</p>
 
               <div className="relative mt-8 flex h-80 items-end justify-center overflow-hidden rounded-2xl bg-gradient-to-b from-surface-elevated to-background">
                 <div className="absolute inset-x-0 top-1/3 h-40 bg-primary/10 blur-3xl" />
