@@ -1,5 +1,5 @@
 import wave from "@/assets/wave-ribbon.jpg";
-import phone from "@/assets/wharp-phone-hero.png";
+
 import appStoreBadge from "@/assets/app-store-badge.svg";
 import appStoreBadgeRu from "@/assets/app-store-badge-ru.svg";
 import googlePlayBadgeRu from "@/assets/google-play-badge-ru.svg";
@@ -56,27 +56,15 @@ export function Hero({ d, locale }: { d: Dict; locale: Locale }) {
           )}
         </div>
 
-        <div className="relative mt-20">
+        <div className="relative mt-16 h-[280px] md:h-[360px]">
           <img
             src={wave}
             alt=""
-            className="pointer-events-none absolute left-1/2 top-[20%] -z-10 w-[140%] max-w-none -translate-x-1/2 -translate-y-1/2 opacity-90 [mask-image:radial-gradient(ellipse_at_center,black_40%,transparent_75%)]"
+            className="pointer-events-none absolute left-1/2 top-1/2 -z-10 w-[140%] max-w-none -translate-x-1/2 -translate-y-1/2 opacity-90 [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_70%)]"
             width={1920}
             height={1080}
             loading="eager"
           />
-          <div className="flex justify-center">
-            <div className="relative animate-float-y">
-              <div className="absolute inset-0 -z-10 rounded-[3rem] bg-primary/30 blur-3xl" />
-              <img
-                src={phone}
-                alt="wharp app on iPhone"
-                className="relative h-auto w-[280px] md:w-[320px]"
-                width={320}
-                height={690}
-              />
-            </div>
-          </div>
         </div>
 
         <div className="mt-16 grid grid-cols-2 gap-8 md:grid-cols-4">
