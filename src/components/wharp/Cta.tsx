@@ -1,6 +1,10 @@
-import type { Dict } from "@/lib/i18n";
+import appStoreBadge from "@/assets/app-store-badge.svg";
+import appStoreBadgeRu from "@/assets/app-store-badge-ru.svg";
+import googlePlayBadgeRu from "@/assets/google-play-badge-ru.svg";
+import type { Dict, Locale } from "@/lib/i18n";
 
-export function Cta({ d }: { d: Dict }) {
+export function Cta({ d, locale }: { d: Dict; locale: Locale }) {
+  const isRu = locale === "ru";
   return (
     <section id="download" className="relative py-32">
       <div className="mx-auto max-w-[1600px] px-6">
@@ -17,12 +21,26 @@ export function Cta({ d }: { d: Dict }) {
             </h2>
 
             <div className="mt-10 flex flex-wrap items-center gap-3">
-              <a href="#" className="inline-flex items-center gap-3 rounded-full bg-primary px-6 py-3.5 text-sm font-medium text-primary-foreground transition-all hover:glow-primary">
-                {d.cta.primary}
+              <a
+                href="#"
+                className="inline-flex transition-transform hover:scale-[1.03]"
+                aria-label={d.cta.primary}
+              >
+                <img
+                  src={isRu ? appStoreBadgeRu : appStoreBadge}
+                  alt={d.cta.primary}
+                  className="h-12 w-auto"
+                />
               </a>
-              <a href="#" className="inline-flex items-center gap-3 rounded-full border border-border bg-background px-6 py-3.5 text-sm text-foreground transition-colors hover:bg-surface-elevated">
-                {d.cta.secondary}
-              </a>
+              {isRu && (
+                <a
+                  href="#"
+                  className="inline-flex transition-transform hover:scale-[1.03]"
+                  aria-label="Google Play"
+                >
+                  <img src={googlePlayBadgeRu} alt="Google Play" className="h-12 w-auto" />
+                </a>
+              )}
             </div>
           </div>
         </div>
