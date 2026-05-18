@@ -12,17 +12,15 @@ export function Hero({ d, locale }: { d: Dict; locale: Locale }) {
       <div className="absolute inset-0 -z-20 bg-grid mask-fade-y opacity-60" />
       <div className="absolute left-1/2 top-1/3 -z-20 h-[600px] w-[900px] -translate-x-1/2 rounded-full bg-primary/20 blur-[160px]" />
 
-      <div className="pointer-events-none absolute inset-x-0 top-[56%] -z-10 overflow-hidden">
-        <div className="mx-auto flex w-[min(1080px,88vw)] justify-center">
-          <img
-            src={wave}
-            alt=""
-            className="w-full max-w-none [mask-image:radial-gradient(ellipse_at_center,black_34%,transparent_74%)]"
-            width={1920}
-            height={1080}
-            loading="eager"
-          />
-        </div>
+      <div className="pointer-events-none absolute inset-x-0 top-[52%] -z-10 overflow-hidden [mask-image:radial-gradient(ellipse_70%_60%_at_center,black_45%,transparent_85%)]">
+        <img
+          src={wave}
+          alt=""
+          className="block w-screen max-w-none"
+          width={1920}
+          height={1080}
+          loading="eager"
+        />
       </div>
 
       <div className="relative mx-auto max-w-[1600px] px-6">
