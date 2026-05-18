@@ -1,6 +1,11 @@
 export const LOCALES = ["en", "ru", "es", "de", "fr", "pt", "zh", "ja", "ko", "hi", "ar", "tr"] as const;
 export type Locale = (typeof LOCALES)[number];
-export const DEFAULT_LOCALE: Locale = "en";
+export const DEFAULT_LOCALE: Locale = "ru";
+
+export const LOCALE_FLAG_CODES: Record<Locale, string> = {
+  en: "gb", ru: "ru", es: "es", de: "de", fr: "fr", pt: "pt",
+  zh: "cn", ja: "jp", ko: "kr", hi: "in", ar: "sa", tr: "tr",
+};
 
 export const LOCALE_LABELS: Record<Locale, string> = {
   en: "EN", ru: "RU", es: "ES", de: "DE", fr: "FR", pt: "PT",
