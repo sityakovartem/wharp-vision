@@ -5,7 +5,7 @@ export function Faq({ d }: { d: Dict }) {
   const [open, setOpen] = useState<number | null>(0);
   return (
     <section id="faq" className="relative py-32">
-      <div className="mx-auto max-w-4xl px-6">
+      <div className="mx-auto max-w-5xl px-6">
         <div className="mb-12">
           <div className="text-mono text-xs uppercase tracking-widest text-primary">{d.faq.tag}</div>
           <h2 className="text-display mt-4 text-5xl uppercase md:text-6xl">
