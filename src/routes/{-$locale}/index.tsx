@@ -43,7 +43,7 @@ function Index() {
         <Faq d={d} />
         <Cta d={d} locale={locale} />
       </main>
-      <Footer d={d} />
+      <Footer d={d} locale={locale} />
     </div>
   );
 }
