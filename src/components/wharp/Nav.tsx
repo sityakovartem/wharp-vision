@@ -33,7 +33,7 @@ export function Nav({ d, locale }: { d: Dict; locale: Locale }) {
           params={locale === "en" ? undefined : { locale }}
           className="flex items-center gap-2"
         >
-          <img src={logo} alt="wharp" className="h-8 w-auto" />
+          <img src={logo} alt="wharp" className="h-10 w-auto md:h-12" />
         </Link>
 
         <nav className="hidden items-center gap-1 md:flex">
