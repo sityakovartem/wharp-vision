@@ -1,5 +1,6 @@
 import wave from "@/assets/wave-ribbon.jpg";
 import phone from "@/assets/wharp-phone-hero.png";
+import appStoreBadge from "@/assets/app-store-badge.svg";
 import type { Dict } from "@/lib/i18n";
 
 export function Hero({ d }: { d: Dict }) {
