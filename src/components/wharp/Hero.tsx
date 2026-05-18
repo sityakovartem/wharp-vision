@@ -37,10 +37,27 @@ export function Hero({ d, locale }: { d: Dict; locale: Locale }) {
           <a
             href="#download"
             className="inline-flex transition-transform hover:scale-[1.03]"
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+          <a
+            href="#download"
+            className="inline-flex transition-transform hover:scale-[1.03]"
             aria-label={d.hero.ctaPrimary}
           >
-            <img src={appStoreBadge} alt="Download on the App Store" className="h-12 w-auto" />
+            <img
+              src={isRu ? appStoreBadgeRu : appStoreBadge}
+              alt={d.hero.ctaPrimary}
+              className="h-12 w-auto"
+            />
           </a>
+          {isRu && (
+            <a
+              href="#download"
+              className="inline-flex transition-transform hover:scale-[1.03]"
+              aria-label="Google Play"
+            >
+              <img src={googlePlayBadgeRu} alt="Google Play" className="h-12 w-auto" />
+            </a>
+          )}
           <a
             href="#how"
             className="inline-flex items-center gap-2 rounded-full border border-border bg-surface/50 px-6 py-3 text-sm text-foreground backdrop-blur transition-colors hover:bg-surface-elevated"
