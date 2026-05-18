@@ -39,7 +39,7 @@ export function Faq({ d }: { d: Dict }) {
                     isOpen ? "grid-rows-[1fr] pb-6" : "grid-rows-[0fr]"
                   }`}
                 >
-                  <p className="min-h-0 max-w-2xl text-sm text-muted-foreground">{it.a}</p>
+                  <p className="min-h-0 max-w-3xl text-base text-muted-foreground md:text-lg">{it.a}</p>
                 </div>
               </button>
             );
