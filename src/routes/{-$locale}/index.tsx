@@ -41,7 +41,7 @@ function Index() {
         <Marquee d={d} />
         <WhyUs d={d} />
         <Faq d={d} />
-        <Cta d={d} />
+        <Cta d={d} locale={locale} />
       </main>
       <Footer d={d} />
     </div>
