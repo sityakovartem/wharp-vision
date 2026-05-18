@@ -60,7 +60,7 @@ export function Hero({ d, locale }: { d: Dict; locale: Locale }) {
           <img
             src={wave}
             alt=""
-            className="pointer-events-none absolute left-1/2 top-1/2 -z-10 w-[140%] max-w-none -translate-x-1/2 -translate-y-1/2 animate-wave-flow opacity-90 [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_70%)]"
+            className="pointer-events-none absolute left-1/2 top-1/2 -z-10 w-[min(1100px,95vw)] max-w-none -translate-x-1/2 -translate-y-1/2 animate-wave-flow [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_70%)]"
             width={1920}
             height={1080}
             loading="eager"
