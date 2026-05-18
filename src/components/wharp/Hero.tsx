@@ -1,5 +1,5 @@
 import wave from "@/assets/wave-ribbon.jpg";
-import phone from "@/assets/wharp-phone-hero.png";
+
 import appStoreBadge from "@/assets/app-store-badge.svg";
 import appStoreBadgeRu from "@/assets/app-store-badge-ru.svg";
 import googlePlayBadgeRu from "@/assets/google-play-badge-ru.svg";
