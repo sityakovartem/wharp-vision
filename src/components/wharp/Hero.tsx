@@ -12,7 +12,7 @@ export function Hero({ d, locale }: { d: Dict; locale: Locale }) {
       <div className="absolute inset-0 -z-10 bg-grid mask-fade-y opacity-60" />
       <div className="absolute left-1/2 top-1/3 -z-10 h-[600px] w-[900px] -translate-x-1/2 rounded-full bg-primary/20 blur-[160px]" />
 
-      <div className="relative mx-auto max-w-6xl px-6">
+      <div className="relative mx-auto max-w-[1600px] px-6">
         <div className="mb-8 flex justify-center">
           <span className="inline-flex items-center gap-2 rounded-full border border-border bg-surface/60 px-4 py-1.5 text-xs text-muted-foreground backdrop-blur">
             <span className="relative flex h-1.5 w-1.5">
@@ -29,7 +29,7 @@ export function Hero({ d, locale }: { d: Dict; locale: Locale }) {
           <span className="text-primary">{d.hero.titleB}</span>
         </h1>
 
-        <p className="mx-auto mt-8 max-w-xl text-balance text-center text-base text-muted-foreground md:text-lg">
+        <p className="mx-auto mt-8 max-w-2xl text-balance text-center text-lg text-muted-foreground md:text-xl">
           {d.hero.sub}
         </p>
 
@@ -60,7 +60,7 @@ export function Hero({ d, locale }: { d: Dict; locale: Locale }) {
           <img
             src={wave}
             alt=""
-            className="pointer-events-none absolute left-1/2 top-1/2 -z-10 w-[140%] max-w-none -translate-x-1/2 -translate-y-1/2 opacity-90 [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_70%)]"
+            className="pointer-events-none absolute left-1/2 top-1/2 -z-10 w-[140%] max-w-none -translate-x-1/2 -translate-y-1/2 animate-wave-flow opacity-90 [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_70%)]"
             width={1920}
             height={1080}
             loading="eager"
@@ -71,7 +71,7 @@ export function Hero({ d, locale }: { d: Dict; locale: Locale }) {
           {d.hero.stats.map((s) => (
             <div key={s.l} className="px-2 py-2 text-center md:text-left">
               <div className="text-display text-3xl text-foreground md:text-4xl">{s.v}</div>
-              <div className="mt-1 text-xs uppercase tracking-wider text-muted-foreground">{s.l}</div>
+              <div className="mt-1 text-sm uppercase tracking-wider text-muted-foreground">{s.l}</div>
             </div>
           ))}
         </div>
