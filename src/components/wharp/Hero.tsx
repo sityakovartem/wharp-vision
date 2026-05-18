@@ -67,16 +67,7 @@ export function Hero({ d, locale }: { d: Dict; locale: Locale }) {
           )}
         </div>
 
-        <div className="relative mt-16 h-[280px] md:h-[360px]">
-          <img
-            src={wave}
-            alt=""
-            className="pointer-events-none absolute left-1/2 top-1/2 -z-10 w-[min(1100px,95vw)] max-w-none -translate-x-1/2 -translate-y-1/2 animate-wave-flow [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_70%)]"
-            width={1920}
-            height={1080}
-            loading="eager"
-          />
-        </div>
+        <div className="mt-24 md:mt-32" />
 
         <div className="mt-16 grid grid-cols-2 gap-8 md:grid-cols-4">
           {d.hero.stats.map((s) => (
