@@ -24,7 +24,7 @@ export function HowItWorks({ d }: { d: Dict }) {
           {d.how.steps.map((s, i) => (
             <article
               key={s.n}
-              className="group relative overflow-hidden rounded-3xl border border-border bg-surface p-8 transition-colors hover:bg-surface-elevated"
+              className="relative overflow-hidden rounded-3xl border border-border bg-surface p-8"
             >
               <div className="flex items-start justify-between">
                 <span className="text-mono text-xs text-muted-foreground">{s.n}</span>
@@ -42,7 +42,7 @@ export function HowItWorks({ d }: { d: Dict }) {
                   src={images[i]}
                   alt={s.title}
                   loading="lazy"
-                  className="relative h-[110%] w-auto translate-y-6 transition-transform duration-500 group-hover:translate-y-0"
+                  className="relative h-[110%] w-auto rounded-2xl"
                 />
               </div>
             </article>
