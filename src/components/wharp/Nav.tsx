@@ -58,17 +58,14 @@ export function Nav({ d, locale }: { d: Dict; locale: Locale }) {
               aria-haspopup="menu"
               aria-expanded={open}
             >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="12" cy="12" r="10" />
-                <path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20" />
-              </svg>
+              <span className="text-base leading-none">{LOCALE_FLAGS[locale]}</span>
               <span className="text-mono font-medium">{LOCALE_LABELS[locale]}</span>
               <span className={`transition-transform ${open ? "rotate-180" : ""}`}>▾</span>
             </button>
             {open && (
               <div
                 role="menu"
-                className="absolute right-0 top-full mt-2 min-w-[140px] overflow-hidden rounded-2xl border border-border bg-popover p-1 shadow-2xl backdrop-blur-xl"
+                className="absolute right-0 top-full mt-2 max-h-[60vh] min-w-[200px] overflow-y-auto rounded-2xl border border-border bg-popover p-1 shadow-2xl backdrop-blur-xl"
               >
                 {LOCALES.map((l) => {
                   const active = l === locale;
@@ -78,17 +75,15 @@ export function Nav({ d, locale }: { d: Dict; locale: Locale }) {
                       to={localeTo(l)}
                       params={l === "en" ? undefined : { locale: l }}
                       onClick={() => setOpen(false)}
-                      className={`flex items-center justify-between rounded-xl px-3 py-2 text-sm transition-colors ${
+                      className={`flex items-center justify-between gap-3 rounded-xl px-3 py-2 text-sm transition-colors ${
                         active
                           ? "bg-primary text-primary-foreground"
                           : "text-foreground hover:bg-surface"
                       }`}
                     >
-                      <span>
-                        {l === "en" && "English"}
-                        {l === "ru" && "Русский"}
-                        {l === "es" && "Español"}
-                        {l === "de" && "Deutsch"}
+                      <span className="flex items-center gap-2.5">
+                        <span className="text-base leading-none">{LOCALE_FLAGS[l]}</span>
+                        <span>{LOCALE_FULL[l]}</span>
                       </span>
                       <span className="text-mono text-xs opacity-60">{LOCALE_LABELS[l]}</span>
                     </Link>
