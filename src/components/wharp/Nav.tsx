@@ -1,6 +1,6 @@
 import { Link, useParams } from "@tanstack/react-router";
 import logo from "@/assets/wharp-logo.svg";
-import { LOCALES, LOCALE_LABELS, resolveLocale, type Dict, type Locale } from "@/lib/i18n";
+import { LOCALES, LOCALE_LABELS, LOCALE_FULL, LOCALE_FLAGS, resolveLocale, type Dict, type Locale } from "@/lib/i18n";
 import { useState, useEffect, useRef } from "react";
 
 const sectionLinks = (d: Dict) => [
