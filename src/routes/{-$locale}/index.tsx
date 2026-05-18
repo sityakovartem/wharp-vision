@@ -7,7 +7,7 @@ import { WhyUs } from "@/components/wharp/WhyUs";
 import { Faq } from "@/components/wharp/Faq";
 import { Cta } from "@/components/wharp/Cta";
 import { Footer } from "@/components/wharp/Footer";
-import { DICTS, resolveLocale } from "@/lib/i18n";
+import { DICTS, DEFAULT_LOCALE, resolveLocale } from "@/lib/i18n";
 
 export const Route = createFileRoute("/{-$locale}/")({
   component: Index,
