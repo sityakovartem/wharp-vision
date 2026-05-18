@@ -14,25 +14,14 @@ export function Hero({ d, locale }: { d: Dict; locale: Locale }) {
 
       <div className="pointer-events-none absolute inset-x-0 top-[56%] -z-10 overflow-hidden">
         <div className="mx-auto flex w-[min(1080px,88vw)] justify-center">
-          <div className="relative w-full animate-wave-chaos">
-            <img
-              src={wave}
-              alt=""
-              className="w-full max-w-none animate-wave-surface [mask-image:radial-gradient(ellipse_at_center,black_34%,transparent_74%)]"
-              width={1920}
-              height={1080}
-              loading="eager"
-            />
-            <img
-              src={wave}
-              alt=""
-              aria-hidden="true"
-              className="absolute inset-0 w-full max-w-none animate-wave-aura opacity-35 mix-blend-screen blur-[18px] [mask-image:radial-gradient(ellipse_at_center,black_34%,transparent_74%)]"
-              width={1920}
-              height={1080}
-              loading="eager"
-            />
-          </div>
+          <img
+            src={wave}
+            alt=""
+            className="w-full max-w-none [mask-image:radial-gradient(ellipse_at_center,black_34%,transparent_74%)]"
+            width={1920}
+            height={1080}
+            loading="eager"
+          />
         </div>
       </div>
 
