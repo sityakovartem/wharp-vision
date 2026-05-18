@@ -36,7 +36,7 @@ function Index() {
     <div className="min-h-screen bg-background text-foreground">
       <Nav d={d} locale={locale} />
       <main>
-        <Hero d={d} />
+        <Hero d={d} locale={locale} />
         <HowItWorks d={d} />
         <Marquee d={d} />
         <WhyUs d={d} />
