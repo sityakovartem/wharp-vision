@@ -169,7 +169,9 @@ export function Nav({ d, locale }: { d: Dict; locale: Locale }) {
 
               <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
                 <a
-                  href="#"
+                  href={APP_STORE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="inline-flex transition-transform hover:scale-[1.03]"
                   aria-label="App Store"
                 >
@@ -179,13 +181,15 @@ export function Nav({ d, locale }: { d: Dict; locale: Locale }) {
                     className="h-14 w-auto"
                   />
                 </a>
-                <a
-                  href="#"
+                <button
+                  type="button"
+                  onClick={() => notifyAndroidSoon(locale)}
                   className="inline-flex transition-transform hover:scale-[1.03]"
                   aria-label="Google Play"
                 >
                   <img src={isRu ? googlePlayBadgeRu : googlePlayBadge} alt="Google Play" className="h-14 w-auto" />
-                </a>
+                </button>
+
               </div>
             </div>
           </div>
