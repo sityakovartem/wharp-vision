@@ -68,7 +68,8 @@ export function Hero({ d, locale }: { d: Dict; locale: Locale }) {
         </div>
 
         <div aria-hidden className="mt-[40rem] md:mt-[56rem]" />
-
+      </div>
     </section>
+
   );
 }
