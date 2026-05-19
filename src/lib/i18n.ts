@@ -107,7 +107,6 @@ const en: Dict = {
   footer: { rights: "© 2026 wharp. All rights reserved.", privacy: "Privacy", terms: "Terms", support: "Support" },
   meta: { title: "wharp — VLESS app. Borderless internet in 3 seconds.", description: "Install wharp, tap one button and get the whole internet back. VLESS technology, free trial, no keys or settings." },
 };
-};
 
 const ru: Dict = {
   nav: { why: "Почему Wharp?", how: "Как это работает", faq: "Вопросы", download: "Скачать" },
