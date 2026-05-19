@@ -1,4 +1,6 @@
 import { toast } from "sonner";
+import { createElement } from "react";
+import { AlertTriangle } from "lucide-react";
 import type { Locale } from "@/lib/i18n";
 
 export const APP_STORE_URL = "https://apps.apple.com/ru/app/wharp/id6768300875";
@@ -18,6 +20,24 @@ const ANDROID_SOON: Record<string, string> = {
   tr: "Android uygulaması geliştirmenin son aşamasında ve çok yakında hazır olacak.",
 };
 
+const ANDROID_TITLE: Record<string, string> = {
+  ru: "Android — скоро",
+  en: "Android — coming soon",
+  es: "Android — muy pronto",
+  de: "Android — bald verfügbar",
+  fr: "Android — bientôt disponible",
+  pt: "Android — em breve",
+  zh: "Android — 即将推出",
+  ja: "Android — まもなく公開",
+  ko: "Android — 곧 출시",
+  hi: "Android — जल्द आ रहा है",
+  ar: "Android — قريبًا",
+  tr: "Android — yakında",
+};
+
 export function notifyAndroidSoon(locale: Locale) {
-  toast(ANDROID_SOON[locale] ?? ANDROID_SOON.en);
+  toast(ANDROID_TITLE[locale] ?? ANDROID_TITLE.en, {
+    description: ANDROID_SOON[locale] ?? ANDROID_SOON.en,
+    icon: createElement(AlertTriangle, { className: "h-5 w-5 text-primary" }),
+  });
 }
