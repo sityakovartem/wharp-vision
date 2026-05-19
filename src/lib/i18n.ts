@@ -56,53 +56,57 @@ export type Dict = {
 };
 
 const en: Dict = {
-  nav: { why: "Why us", how: "How it works", faq: "FAQ", download: "Download" },
+  nav: { why: "Why Wharp?", how: "How it works", faq: "Questions", download: "Download" },
   hero: {
-    badge: "VLESS · XRAY-CORE · WireGuard",
-    titleA: "Upgrade your", titleB: "network",
-    sub: "A modern VLESS client. Connect to any server in one tap — fast, encrypted, no logs, no compromises.",
+    badge: "Top-10 apps in Russia",
+    titleA: "Internet", titleB: "Without borders",
+    sub: "A modern VPN. Download, open and turn it on. No keys, no settings, no headaches.",
     ctaPrimary: "Download for iOS", ctaSecondary: "How it works", version: "v2.4",
     stats: [
       { v: "5 sec", l: "From install to online" },
-      { v: "<10ms", l: "Avg. latency" },
+      { v: "<10ms", l: "Average ping" },
       { v: "4K", l: "No buffering" },
-      { v: "50+", l: "Global servers" },
+      { v: "50+", l: "Servers worldwide" },
     ],
   },
-  marquee: ["VLESS", "XRAY-CORE", "WireGuard", "Reality", "1-tap connect", "Zero logs", "Encrypted", "No tracking", "Native iOS", "Self-hostable"],
+  marquee: ["VLESS", "No keys", "1 tap", "Free trial", "Native interface", "No logs", "Encryption", "Works everywhere", "iOS · Android", "4K speed"],
   how: {
-    tag: "/ how it works", titleA: "The shortcut", titleB: "to true freedom",
-    intro: "Two steps. No configuration drama. No accounts, no email, no telemetry shipped back home.",
+    tag: "/ how it works", titleA: "Two steps", titleB: "And you're online",
+    intro: "No keys, no configs, no dancing around. Download the app — we've done the rest for you.",
     step: "Step",
     steps: [
-      { n: "01", title: "Get your config", body: "Grab a VLESS, XRAY-CORE or WireGuard link from any provider — or run your own server." },
-      { n: "02", title: "Paste & connect", body: "Open wharp, paste the link or import from clipboard. One tap and you're encrypted." },
+      { n: "01", title: "Download the app", body: "Open the App Store or Google Play and install wharp on your phone." },
+      { n: "02", title: "Turn on VPN", body: "Open the app and tap one big button — everything works instantly." },
     ],
   },
   why: {
-    tag: "/ why wharp", titleA: "Encrypted speed", titleB: "you can feel.",
+    tag: "/ why wharp", titleA: "Simple", titleB: "Fast",
     items: [
-      { title: "One-tap connect", body: "From locked phone to fully encrypted in under a second. No menus." },
-      { title: "XRAY-CORE + Reality", body: "Modern obfuscation that survives even the strictest networks." },
-      { title: "WireGuard speed", body: "Built on the fastest VPN protocol in production today." },
-      { title: "Zero logs", body: "We don't see what you do. Nothing to store, nothing to leak." },
-      { title: "Bring your own server", body: "Compatible with any standard config. You stay in control." },
-      { title: "Native iOS", body: "Built from scratch for Apple Silicon. Smooth at 120Hz." },
+      { title: "VLESS technology", body: "The most modern protocol of 2026. Invisible to blocks, untouchable by throttling." },
+      { title: "No keys", body: "Forget configs, VMess links and Telegram bots with subscriptions. Open the app — it just works." },
+      { title: "Free trial", body: "Trial access is granted right inside the app. No cards, no signups, no promises." },
+      { title: "No-loss speed", body: "YouTube in 4K, calls without lag, downloads at your full internet speed. As if there's no VPN at all." },
+      { title: "Works everywhere", body: "While competitors get blocked — wharp on VLESS keeps working on any network." },
+      { title: "Zero logs", body: "We don't know who you are, what you watch or where you go. And we don't want to — safer that way." },
     ],
   },
   faq: {
-    tag: "/ faq", titleA: "Questions,", titleB: "answered.",
+    tag: "/ questions", titleA: "Frequent", titleB: "questions",
     items: [
-      { q: "Is it actually safe?", a: "Yes. wharp uses modern encryption standards (XRAY-CORE Reality, WireGuard) and stores zero personal data." },
-      { q: "Can I use my own server?", a: "Of course — that's the whole point. wharp works with any standard VLESS, XRAY or WireGuard config." },
-      { q: "Where do I get a config key?", a: "Any provider that supports XRAY-CORE or WireGuard will give you one. Or spin up your own VPS in 10 minutes." },
-      { q: "Do you log anything?", a: "No. No traffic logs, no connection logs, no analytics on what you visit." },
-      { q: "How much does it cost?", a: "wharp the app is free. Server access depends on whoever provides your config." },
+      { q: "Does it really bypass blocks?", a: "Yes. wharp is built on VLESS — a technology designed to be invisible to blocking systems. It works where regular VPNs have given up." },
+      { q: "Do I need to enter a key or config?", a: "No. That's the whole point of wharp — download the app, open it and get a working trial instantly. No keys, no links, no 10-page manuals." },
+      { q: "How do I get trial access?", a: "Just open the app after installing. The trial is granted automatically — no signup, no card, no email. Just use it." },
+      { q: "What about speed?", a: "Full speed of your internet. YouTube in 4K, video calls without lag, single-stream downloads. VLESS barely touches your throughput." },
+      { q: "Do you store logs?", a: "No. We don't record what you do, where you go or how much traffic you use. Nothing to store — nothing to leak." },
+      { q: "How much does it cost?", a: "Trial access is free, right inside the app. After that — pennies a month, no fake subscriptions or hidden charges." },
     ],
   },
-  cta: { tag: "/ one tap to freedom", titleA: "Ready when", titleB: "you are.", primary: "Download for iOS", secondary: "Get a config key →" },
+  cta: { tag: "/ internet in 3 seconds", titleA: "Download", titleB: "Enjoy", primary: "Download for iOS", secondary: "Download for Android" },
+  trial: { tag: "/ free trial", titleA: "Completely free", titleB: "trial access", body: "Download right now — and you'll be connected in a minute. No card, no signup, no subscriptions.", ctaPrimary: "Download" },
+  servers: { tag: "/ server choice", titleA: "Servers", titleB: "around the world", body: "Switch between countries you need in one tap or pick the location with the lowest ping — wharp sorts servers by response speed automatically." },
   footer: { rights: "© 2026 wharp. All rights reserved.", privacy: "Privacy", terms: "Terms", support: "Support" },
-  meta: { title: "wharp — Upgrade your network. Modern VLESS client.", description: "wharp is a minimalist VLESS client built on XRAY-CORE and WireGuard." },
+  meta: { title: "wharp — VLESS app. Borderless internet in 3 seconds.", description: "Install wharp, tap one button and get the whole internet back. VLESS technology, free trial, no keys or settings." },
+};
 };
 
 const ru: Dict = {
