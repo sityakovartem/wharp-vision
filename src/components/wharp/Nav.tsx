@@ -4,6 +4,8 @@ import appStoreBadge from "@/assets/app-store-badge.svg";
 import appStoreBadgeRu from "@/assets/app-store-badge-ru.svg";
 import googlePlayBadge from "@/assets/google-play-badge.svg";
 import googlePlayBadgeRu from "@/assets/google-play-badge-ru.svg";
+import { APP_STORE_URL, notifyAndroidSoon } from "@/lib/download";
+
 import {
   LOCALES,
   LOCALE_LABELS,
