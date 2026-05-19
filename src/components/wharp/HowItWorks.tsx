@@ -1,5 +1,5 @@
-import phoneMockup from "@/assets/wharp-phone-mockup.png";
-import step1 from "@/assets/wharp-step-1.png";
+import phoneMockup from "@/assets/wharp-phone-mockup.webp";
+import step1 from "@/assets/wharp-step-1.webp";
 import type { Dict } from "@/lib/i18n";
 
 const images = [step1, phoneMockup];
@@ -38,6 +38,9 @@ export function HowItWorks({ d }: { d: Dict }) {
                   src={images[i]}
                   alt={s.title}
                   loading="lazy"
+                  decoding="async"
+                  width={800}
+                  height={1577}
                   className="pointer-events-none relative max-h-full w-auto select-none object-contain"
                 />
               </div>

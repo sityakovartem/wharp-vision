@@ -1,4 +1,4 @@
-import mockup from "@/assets/test-access-mockup.png";
+import mockup from "@/assets/test-access-mockup.webp";
 import appStoreBadge from "@/assets/app-store-badge.svg";
 import appStoreBadgeRu from "@/assets/app-store-badge-ru.svg";
 import googlePlayBadge from "@/assets/google-play-badge.svg";
@@ -22,6 +22,9 @@ export function Trial({ d, locale }: { d: Dict; locale: Locale }) {
             alt={d.trial.titleA}
             className="w-full max-w-[380px] drop-shadow-[0_30px_80px_rgba(0,0,0,0.5)]"
             loading="lazy"
+            decoding="async"
+            width={800}
+            height={1577}
           />
         </div>
 
