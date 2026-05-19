@@ -3,6 +3,8 @@ import appStoreBadgeRu from "@/assets/app-store-badge-ru.svg";
 import googlePlayBadge from "@/assets/google-play-badge.svg";
 import googlePlayBadgeRu from "@/assets/google-play-badge-ru.svg";
 import type { Dict, Locale } from "@/lib/i18n";
+import { APP_STORE_URL, notifyAndroidSoon } from "@/lib/download";
+
 
 export function Cta({ d, locale }: { d: Dict; locale: Locale }) {
   const isRu = locale === "ru";
