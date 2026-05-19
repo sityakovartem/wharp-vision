@@ -159,11 +159,12 @@ export function Nav({ d, locale }: { d: Dict; locale: Locale }) {
             </button>
 
             <div className="flex flex-col items-center text-center">
-              <div className="flex items-center justify-center gap-3 text-3xl md:text-4xl font-semibold tracking-tight">
+              <div className="flex items-center justify-center gap-3 text-2xl font-semibold tracking-tight sm:text-3xl md:text-4xl">
                 <span>{isRu ? "Скачай" : "Download"}</span>
-                <img src={logo} alt="wharp" className="h-9 w-auto md:h-10" />
+                <img src={logo} alt="wharp" className="h-7 w-auto sm:h-9 md:h-10" />
               </div>
-              <p className="mt-4 text-base text-muted-foreground md:text-lg">
+              <p className="mt-4 text-sm text-muted-foreground sm:text-base md:text-lg">
+
                 {isRu
                   ? "Приложение доступно на iOS и Android — выбери свою платформу."
                   : "The app is available on iOS and Android — pick your platform."}
