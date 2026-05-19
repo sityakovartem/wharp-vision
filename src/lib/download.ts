@@ -1,0 +1,23 @@
+import { toast } from "sonner";
+import type { Locale } from "@/lib/i18n";
+
+export const APP_STORE_URL = "https://apps.apple.com/ru/app/wharp/id6768300875";
+
+const ANDROID_SOON: Record<string, string> = {
+  ru: "Приложение на Android находится на финальной стадии разработки и будет готово в ближайшее время.",
+  en: "The Android app is in the final stage of development and will be ready very soon.",
+  es: "La app para Android está en la etapa final de desarrollo y estará lista muy pronto.",
+  de: "Die Android-App befindet sich in der letzten Entwicklungsphase und wird sehr bald fertig sein.",
+  fr: "L'application Android est en phase finale de développement et sera prête très bientôt.",
+  pt: "O aplicativo Android está na fase final de desenvolvimento e ficará pronto em breve.",
+  zh: "Android 应用正处于开发的最后阶段,即将完成。",
+  ja: "Android アプリは開発の最終段階にあり、まもなく完成します。",
+  ko: "Android 앱은 개발 최종 단계이며 곧 출시될 예정입니다.",
+  hi: "Android ऐप विकास के अंतिम चरण में है और बहुत जल्द तैयार हो जाएगा।",
+  ar: "تطبيق Android في المرحلة النهائية من التطوير وسيكون جاهزًا قريبًا.",
+  tr: "Android uygulaması geliştirmenin son aşamasında ve çok yakında hazır olacak.",
+};
+
+export function notifyAndroidSoon(locale: Locale) {
+  toast(ANDROID_SOON[locale] ?? ANDROID_SOON.en);
+}
