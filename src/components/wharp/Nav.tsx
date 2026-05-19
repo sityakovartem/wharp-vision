@@ -17,8 +17,8 @@ import { useState, useEffect, useRef } from "react";
 
 
 const sectionLinks = (d: Dict) => [
-  { href: "#why", label: d.nav.why },
   { href: "#how", label: d.nav.how },
+  { href: "#why", label: d.nav.why },
   { href: "#faq", label: d.nav.faq },
 ];
 
@@ -88,7 +88,7 @@ export function Nav({ d, locale }: { d: Dict; locale: Locale }) {
               aria-expanded={open}
             >
               <Flag code={LOCALE_FLAG_CODES[locale]} />
-              <span className="text-mono font-semibold">{LOCALE_LABELS[locale]}</span>
+              <span className="text-mono">{LOCALE_LABELS[locale]}</span>
               <span className={`transition-transform ${open ? "rotate-180" : ""}`}>▾</span>
             </button>
             {open && (
@@ -125,7 +125,7 @@ export function Nav({ d, locale }: { d: Dict; locale: Locale }) {
           <button
             type="button"
             onClick={() => setDownloadOpen(true)}
-            className="group hidden items-center gap-2 rounded-full bg-primary px-5 py-2 text-base font-semibold text-primary-foreground transition-all hover:glow-primary-sm sm:flex"
+            className="group hidden items-center gap-2 rounded-full bg-primary px-5 py-2 text-base font-medium text-primary-foreground transition-all hover:glow-primary-sm sm:flex"
           >
             {d.nav.download}
             <span className="transition-transform group-hover:translate-x-0.5">→</span>
