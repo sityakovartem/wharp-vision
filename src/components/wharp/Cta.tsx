@@ -25,7 +25,9 @@ export function Cta({ d, locale }: { d: Dict; locale: Locale }) {
 
             <div className="mt-10 flex flex-wrap items-center gap-3">
               <a
-                href="#"
+                href={APP_STORE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="inline-flex transition-transform hover:scale-[1.03]"
                 aria-label={d.cta.primary}
               >
@@ -35,13 +37,15 @@ export function Cta({ d, locale }: { d: Dict; locale: Locale }) {
                   className="h-12 w-auto"
                 />
               </a>
-              <a
-                href="#"
+              <button
+                type="button"
+                onClick={() => notifyAndroidSoon(locale)}
                 className="inline-flex transition-transform hover:scale-[1.03]"
                 aria-label="Google Play"
               >
                 <img src={isRu ? googlePlayBadgeRu : googlePlayBadge} alt="Google Play" className="h-12 w-auto" />
-              </a>
+              </button>
+
             </div>
           </div>
         </div>
