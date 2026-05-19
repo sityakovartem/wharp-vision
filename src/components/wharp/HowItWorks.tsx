@@ -38,6 +38,9 @@ export function HowItWorks({ d }: { d: Dict }) {
                   src={images[i]}
                   alt={s.title}
                   loading="lazy"
+                  decoding="async"
+                  width={800}
+                  height={1577}
                   className="pointer-events-none relative max-h-full w-auto select-none object-contain"
                 />
               </div>
