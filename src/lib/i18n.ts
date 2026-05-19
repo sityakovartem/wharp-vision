@@ -1,4 +1,4 @@
-export const LOCALES = ["en", "ru", "es", "de", "fr", "pt", "zh", "ja", "ko", "hi", "ar", "tr"] as const;
+export const LOCALES = ["ru", "en", "es", "de", "fr", "pt", "zh", "ja", "ko", "hi", "ar", "tr"] as const;
 export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = "ru";
 
@@ -106,7 +106,7 @@ const en: Dict = {
 };
 
 const ru: Dict = {
-  nav: { why: "Почему wharp", how: "Как это работает", faq: "Вопросы", download: "Скачать" },
+  nav: { why: "Почему Wharp?", how: "Как это работает", faq: "Вопросы", download: "Скачать" },
   hero: {
     badge: "В топ-10 приложений в России",
     titleA: "Интернет", titleB: "Без границ",
