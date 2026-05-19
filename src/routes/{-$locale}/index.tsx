@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Nav } from "@/components/wharp/Nav";
 import { Hero } from "@/components/wharp/Hero";
-import { Marquee } from "@/components/wharp/Marquee";
 import { HowItWorks } from "@/components/wharp/HowItWorks";
 import { WhyUs } from "@/components/wharp/WhyUs";
 import { Trial } from "@/components/wharp/Trial";
@@ -9,6 +8,7 @@ import { Servers } from "@/components/wharp/Servers";
 import { Faq } from "@/components/wharp/Faq";
 import { Cta } from "@/components/wharp/Cta";
 import { Footer } from "@/components/wharp/Footer";
+
 import { DICTS, DEFAULT_LOCALE, resolveLocale } from "@/lib/i18n";
 
 export const Route = createFileRoute("/{-$locale}/")({
@@ -57,12 +57,12 @@ function Index() {
       <main>
         <Hero d={d} locale={locale} />
         <HowItWorks d={d} />
-        <Marquee d={d} />
-        <WhyUs d={d} />
         <Trial d={d} locale={locale} />
         <Servers d={d} />
-        <Faq d={d} />
+        <WhyUs d={d} />
         <Cta d={d} locale={locale} />
+        <Faq d={d} />
+
       </main>
       <Footer d={d} locale={locale} />
     </div>
