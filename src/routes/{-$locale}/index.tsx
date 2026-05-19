@@ -16,6 +16,8 @@ export const Route = createFileRoute("/{-$locale}/")({
   head: ({ params }) => {
     const locale = resolveLocale(params.locale);
     const d = DICTS[locale];
+    const path = locale === DEFAULT_LOCALE ? "/" : `/${locale}`;
+    const url = `https://wharp.pro${path}`;
     return {
       meta: [
         { title: d.meta.title },
@@ -23,8 +25,23 @@ export const Route = createFileRoute("/{-$locale}/")({
         { property: "og:title", content: d.meta.title },
         { property: "og:description", content: d.meta.description },
         { property: "og:locale", content: locale },
+        { property: "og:url", content: url },
       ],
-      links: [{ rel: "canonical", href: locale === DEFAULT_LOCALE ? "/" : `/${locale}` }],
+      links: [{ rel: "canonical", href: url }],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: d.faq.items.map((item) => ({
+              "@type": "Question",
+              name: item.q,
+              acceptedAnswer: { "@type": "Answer", text: item.a },
+            })),
+          }),
+        },
+      ],
     };
   },
 });
