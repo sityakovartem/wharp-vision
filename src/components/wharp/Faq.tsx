@@ -25,8 +25,9 @@ export function Faq({ d }: { d: Dict }) {
                 onClick={() => setOpen(isOpen ? null : i)}
                 className="block w-full text-left transition-colors hover:bg-surface-elevated"
               >
-                <div className="flex items-center justify-between px-6 py-6 md:px-8">
-                  <span className="text-lg text-foreground md:text-xl">{it.q}</span>
+                <div className="flex items-center justify-between px-5 py-5 sm:px-6 sm:py-6 md:px-8">
+                  <span className="pr-2 text-base text-foreground sm:text-lg md:text-xl">{it.q}</span>
+
                   <span
                     className={`ml-4 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border text-primary transition-transform ${
                       isOpen ? "rotate-45 bg-primary text-primary-foreground" : ""
