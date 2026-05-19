@@ -24,8 +24,10 @@ function PayPage() {
         }}
       />
 
-      <div className="flex min-h-screen flex-col items-center justify-center px-6">
-        <div className="relative flex h-48 w-48 items-center justify-center">
+      <div className="flex min-h-screen flex-col items-center justify-center gap-12 px-6">
+        <img src={wharpLogo} alt="wharp" className="h-12 w-auto" />
+
+        <div className="relative flex h-20 w-20 items-center justify-center">
           {/* Conic-gradient ring spinner */}
           <div
             className="absolute inset-0 rounded-full animate-[spin_1.2s_linear_infinite]"
@@ -37,28 +39,20 @@ function PayPage() {
               mask: "radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px))",
             }}
           />
-
           {/* Soft pulsing glow */}
           <div
-            className="absolute h-28 w-28 rounded-full animate-pulse"
+            className="absolute h-16 w-16 rounded-full animate-pulse"
             style={{
               background:
                 "radial-gradient(circle, color-mix(in oklab, var(--primary) 40%, transparent), transparent 70%)",
               filter: "blur(10px)",
             }}
           />
-
-          {/* Logo */}
-          <img
-            src={wharpLogo}
-            alt="wharp"
-            className="relative h-14 w-auto"
-          />
         </div>
 
-        <div className="mt-12 flex flex-col items-center gap-3">
+        <div className="flex flex-col items-center gap-3">
           <p className="text-sm tracking-wide text-muted-foreground">
-            Открываем страницу оплаты
+            Перенаправляем на страницу оплаты
           </p>
           <div className="flex gap-1.5">
             <span className="h-1.5 w-1.5 rounded-full bg-primary animate-[pulse_1.2s_ease-in-out_infinite]" />
