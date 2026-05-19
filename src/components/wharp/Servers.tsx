@@ -31,6 +31,9 @@ export function Servers({ d }: { d: Dict }) {
             alt={d.servers.titleA}
             className="w-full max-w-[380px] drop-shadow-[0_30px_80px_rgba(0,0,0,0.5)]"
             loading="lazy"
+            decoding="async"
+            width={800}
+            height={1577}
           />
         </div>
       </div>
