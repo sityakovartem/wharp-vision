@@ -22,7 +22,9 @@ export function Hero({ d, locale }: { d: Dict; locale: Locale }) {
           className="block w-[180%] max-w-none -translate-x-[22%] md:w-screen md:translate-x-0"
           width={1920}
           height={1080}
-          loading="eager"
+          loading="lazy"
+          decoding="async"
+          fetchPriority="low"
         />
       </div>
 
