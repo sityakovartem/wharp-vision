@@ -21,18 +21,18 @@ const ANDROID_SOON: Record<string, string> = {
 };
 
 const ANDROID_TITLE: Record<string, string> = {
-  ru: "Версия для Android скоро",
-  en: "Android version coming soon",
-  es: "Versión para Android muy pronto",
-  de: "Android-Version bald verfügbar",
-  fr: "Version Android bientôt disponible",
-  pt: "Versão para Android em breve",
-  zh: "Android 版本即将推出",
-  ja: "Android 版はまもなく公開",
-  ko: "Android 버전 곧 출시",
-  hi: "Android संस्करण जल्द आ रहा है",
-  ar: "إصدار Android قريبًا",
-  tr: "Android sürümü yakında",
+  ru: "Версия для Android в разработке",
+  en: "Android version in development",
+  es: "Versión para Android en desarrollo",
+  de: "Android-Version in Entwicklung",
+  fr: "Version Android en développement",
+  pt: "Versão para Android em desenvolvimento",
+  zh: "Android 版本正在开发中",
+  ja: "Android 版は開発中",
+  ko: "Android 버전 개발 중",
+  hi: "Android संस्करण विकास में है",
+  ar: "إصدار Android قيد التطوير",
+  tr: "Android sürümü geliştiriliyor",
 };
 
 export function notifyAndroidSoon(locale: Locale) {
