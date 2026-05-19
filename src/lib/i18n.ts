@@ -60,7 +60,7 @@ const ru: Dict = {
   hero: {
     badge: "В топ-10 приложений в России",
     titleA: "Интернет", titleB: "Без границ",
-    sub: "Современный VPN. Скачай, открой и включи. Без ключей, настроек и головной боли.",
+    sub: "Современный ускоритель сети. Скачай, открой и включи. Без ключей, настроек и головной боли.",
     ctaPrimary: "Скачать для iOS", ctaSecondary: "Как это работает", version: "v2.4",
     stats: [
       { v: "5 сек", l: "От скачивания до сети" },
@@ -76,24 +76,24 @@ const ru: Dict = {
     step: "Шаг",
     steps: [
       { n: "01", title: "Скачай приложение", body: "Заходишь в App Store или Google Play и ставишь wharp на смартфон." },
-      { n: "02", title: "Включай VPN", body: "Открываешь приложение и жмёшь одну большую кнопку — всё работает сразу." },
+      { n: "02", title: "Запускай ускоритель", body: "Открываешь приложение и жмёшь одну большую кнопку — всё работает сразу." },
     ],
   },
   why: {
     tag: "/ почему wharp", titleA: "Просто", titleB: "Быстро",
     items: [
-      { title: "Технология VLESS", body: "Самый современный протокол 2026 года. Невидим для блокировок, недостижим для замедлений." },
+      { title: "Технология VLESS", body: "Самый современный протокол 2026 года. Стабилен в любой сети и не подвержен замедлениям." },
       { title: "Никаких ключей", body: "Забудь про конфиги, VMess-ссылки и Telegram-боты с подписками. Открыл приложение — уже работает." },
       { title: "Бесплатный тест", body: "Тестовый доступ выдаётся прямо в приложении. Никаких карт, регистраций и обещаний." },
-      { title: "Скорость без потерь", body: "YouTube в 4K, звонки без задержек, загрузки на полной скорости интернета. Как будто VPN и нет." },
-      { title: "Работает везде", body: "Пока конкуренты ловят блокировки — wharp на VLESS продолжает работать в любой сети." },
+      { title: "Скорость без потерь", body: "YouTube в 4K, звонки без задержек, загрузки на полной скорости интернета. Как будто ничего и не запущено." },
+      { title: "Работает везде", body: "Пока другие приложения теряют соединение — wharp на VLESS работает стабильно в любой сети." },
       { title: "Ноль логов", body: "Мы не знаем кто ты, что смотришь и куда ходишь. И знать не хотим — так безопаснее." },
     ],
   },
   faq: {
     tag: "/ вопросы", titleA: "Частые", titleB: "вопросы",
     items: [
-      { q: "Это правда обходит блокировки?", a: "Да. wharp построен на технологии VLESS — она специально создана так, чтобы быть незаметной для систем блокировок. Работает там, где обычные VPN уже сдались." },
+      { q: "Соединение правда такое стабильное?", a: "Да. wharp построен на современном протоколе VLESS — он спроектирован для устойчивой и быстрой связи. Работает там, где обычные приложения теряют скорость." },
       { q: "Нужно ли вводить какой-то ключ или конфиг?", a: "Нет. В этом весь смысл wharp — ты скачиваешь приложение, открываешь его и сразу получаешь рабочий тестовый доступ. Никаких ключей, ссылок и инструкций на 10 страниц." },
       { q: "Как получить тестовый доступ?", a: "Просто открой приложение после установки. Тест выдаётся автоматически — без регистрации, без карты, без email. Просто пользуйся." },
       { q: "Какая скорость?", a: "Полная скорость твоего интернета. YouTube в 4K, видеозвонки без лагов, загрузки в один поток. VLESS почти не съедает скорость." },
@@ -124,7 +124,7 @@ const en: Dict = {
   hero: {
     badge: "Top-10 apps in Russia",
     titleA: "Internet", titleB: "Without borders",
-    sub: "A modern VPN. Download, open and turn it on. No keys, no settings, no headaches.",
+    sub: "A modern network accelerator. Download, open and turn it on. No keys, no settings, no headaches.",
     ctaPrimary: "Download for iOS", ctaSecondary: "How it works", version: "v2.4",
     stats: [
       { v: "5 sec", l: "From install to online" },
@@ -140,24 +140,24 @@ const en: Dict = {
     step: "Step",
     steps: [
       { n: "01", title: "Download the app", body: "Open the App Store or Google Play and install wharp on your phone." },
-      { n: "02", title: "Turn on VPN", body: "Open the app and tap one big button — everything works instantly." },
+      { n: "02", title: "Turn it on", body: "Open the app and tap one big button — everything works instantly." },
     ],
   },
   why: {
     tag: "/ why wharp", titleA: "Simple", titleB: "Fast",
     items: [
-      { title: "VLESS technology", body: "The most modern protocol of 2026. Invisible to blocks, untouchable by throttling." },
+      { title: "VLESS technology", body: "The most modern protocol of 2026. Stable on any network, unaffected by throttling." },
       { title: "No keys", body: "Forget configs, VMess links and Telegram bots with subscriptions. Open the app — it just works." },
       { title: "Free trial", body: "Trial access is granted right inside the app. No cards, no signups, no promises." },
-      { title: "No-loss speed", body: "YouTube in 4K, calls without lag, downloads at your full internet speed. As if there's no VPN at all." },
-      { title: "Works everywhere", body: "While competitors get blocked — wharp on VLESS keeps working on any network." },
+      { title: "No-loss speed", body: "YouTube in 4K, calls without lag, downloads at your full internet speed. As if nothing is running at all." },
+      { title: "Works everywhere", body: "While other apps lose their connection — wharp on VLESS keeps working on any network." },
       { title: "Zero logs", body: "We don't know who you are, what you watch or where you go. And we don't want to — safer that way." },
     ],
   },
   faq: {
     tag: "/ questions", titleA: "Frequent", titleB: "questions",
     items: [
-      { q: "Does it really bypass blocks?", a: "Yes. wharp is built on VLESS — a technology designed to be invisible to blocking systems. It works where regular VPNs have given up." },
+      { q: "Is the connection really that stable?", a: "Yes. wharp is built on the modern VLESS protocol — engineered for a stable, fast connection. It works where other apps lose their speed." },
       { q: "Do I need to enter a key or config?", a: "No. That's the whole point of wharp — download the app, open it and get a working trial instantly. No keys, no links, no 10-page manuals." },
       { q: "How do I get trial access?", a: "Just open the app after installing. The trial is granted automatically — no signup, no card, no email. Just use it." },
       { q: "What about speed?", a: "Full speed of your internet. YouTube in 4K, video calls without lag, single-stream downloads. VLESS barely touches your throughput." },
@@ -177,7 +177,7 @@ const es: Dict = {
   hero: {
     badge: "Top-10 apps en Rusia",
     titleA: "Internet", titleB: "Sin fronteras",
-    sub: "Una VPN moderna. Descarga, abre y enciende. Sin claves, sin ajustes, sin dolores de cabeza.",
+    sub: "Un acelerador de red moderno. Descarga, abre y enciende. Sin claves, sin ajustes, sin dolores de cabeza.",
     ctaPrimary: "Descargar para iOS", ctaSecondary: "Cómo funciona", version: "v2.4",
     stats: [
       { v: "5 seg", l: "De la instalación a la red" },
@@ -193,24 +193,24 @@ const es: Dict = {
     step: "Paso",
     steps: [
       { n: "01", title: "Descarga la app", body: "Abre App Store o Google Play e instala wharp en tu teléfono." },
-      { n: "02", title: "Activa la VPN", body: "Abre la app y pulsa un gran botón — todo funciona al instante." },
+      { n: "02", title: "Actívalo", body: "Abre la app y pulsa un gran botón — todo funciona al instante." },
     ],
   },
   why: {
     tag: "/ por qué wharp", titleA: "Simple", titleB: "Rápido",
     items: [
-      { title: "Tecnología VLESS", body: "El protocolo más moderno de 2026. Invisible para los bloqueos, inalcanzable para la limitación." },
+      { title: "Tecnología VLESS", body: "El protocolo más moderno de 2026. Estable en cualquier red, no se ve afectado por la limitación." },
       { title: "Sin claves", body: "Olvídate de configs, enlaces VMess y bots de Telegram con suscripciones. Abre la app — simplemente funciona." },
       { title: "Prueba gratis", body: "El acceso de prueba se da dentro de la app. Sin tarjetas, sin registros, sin promesas." },
-      { title: "Velocidad sin pérdidas", body: "YouTube en 4K, llamadas sin retraso, descargas a tu máxima velocidad. Como si no hubiera VPN." },
-      { title: "Funciona en todos lados", body: "Mientras la competencia es bloqueada — wharp con VLESS sigue funcionando en cualquier red." },
+      { title: "Velocidad sin pérdidas", body: "YouTube en 4K, llamadas sin retraso, descargas a tu máxima velocidad. Como si no hubiera nada de por medio." },
+      { title: "Funciona en todos lados", body: "Mientras otras apps pierden la conexión — wharp con VLESS sigue funcionando en cualquier red." },
       { title: "Cero registros", body: "No sabemos quién eres, qué ves ni adónde vas. Y no queremos saberlo — así es más seguro." },
     ],
   },
   faq: {
     tag: "/ preguntas", titleA: "Preguntas", titleB: "frecuentes",
     items: [
-      { q: "¿De verdad evita los bloqueos?", a: "Sí. wharp está construido sobre VLESS — una tecnología diseñada para ser invisible a los sistemas de bloqueo. Funciona donde las VPN normales se rinden." },
+      { q: "¿La conexión es realmente tan estable?", a: "Sí. wharp está construido sobre el moderno protocolo VLESS — diseñado para una conexión estable y rápida. Funciona donde otras apps pierden velocidad." },
       { q: "¿Necesito ingresar alguna clave o config?", a: "No. Ese es el sentido de wharp — descargas la app, la abres y obtienes una prueba funcional al instante. Sin claves, sin enlaces, sin manuales de 10 páginas." },
       { q: "¿Cómo obtengo acceso de prueba?", a: "Solo abre la app después de instalarla. La prueba se otorga automáticamente — sin registro, sin tarjeta, sin email. Solo úsala." },
       { q: "¿Qué tal la velocidad?", a: "Toda la velocidad de tu internet. YouTube en 4K, videollamadas sin lag, descargas en un solo hilo. VLESS apenas afecta tu rendimiento." },
@@ -230,7 +230,7 @@ const de: Dict = {
   hero: {
     badge: "Top-10 Apps in Russland",
     titleA: "Internet", titleB: "Ohne Grenzen",
-    sub: "Ein modernes VPN. Herunterladen, öffnen und einschalten. Keine Schlüssel, keine Einstellungen, keine Kopfschmerzen.",
+    sub: "Ein moderner Netzwerk-Beschleuniger. Herunterladen, öffnen und einschalten. Keine Schlüssel, keine Einstellungen, keine Kopfschmerzen.",
     ctaPrimary: "Für iOS herunterladen", ctaSecondary: "So funktioniert's", version: "v2.4",
     stats: [
       { v: "5 Sek", l: "Von Installation bis online" },
@@ -246,24 +246,24 @@ const de: Dict = {
     step: "Schritt",
     steps: [
       { n: "01", title: "App herunterladen", body: "Öffne den App Store oder Google Play und installiere wharp auf deinem Telefon." },
-      { n: "02", title: "VPN einschalten", body: "Öffne die App und tippe auf einen großen Button — alles funktioniert sofort." },
+      { n: "02", title: "Einschalten", body: "Öffne die App und tippe auf einen großen Button — alles funktioniert sofort." },
     ],
   },
   why: {
     tag: "/ warum wharp", titleA: "Einfach", titleB: "Schnell",
     items: [
-      { title: "VLESS-Technologie", body: "Das modernste Protokoll von 2026. Unsichtbar für Sperren, unerreichbar für Drosselung." },
+      { title: "VLESS-Technologie", body: "Das modernste Protokoll von 2026. Stabil in jedem Netzwerk, unbeeinflusst von Drosselung." },
       { title: "Keine Schlüssel", body: "Vergiss Konfigs, VMess-Links und Telegram-Bots mit Abos. App öffnen — funktioniert einfach." },
       { title: "Kostenlose Testversion", body: "Der Testzugang wird direkt in der App gewährt. Keine Karten, keine Anmeldungen, keine Versprechen." },
-      { title: "Volle Geschwindigkeit", body: "YouTube in 4K, Anrufe ohne Verzögerung, Downloads mit voller Geschwindigkeit. Als ob es gar kein VPN gäbe." },
-      { title: "Funktioniert überall", body: "Während Konkurrenten blockiert werden — wharp auf VLESS läuft in jedem Netz weiter." },
+      { title: "Volle Geschwindigkeit", body: "YouTube in 4K, Anrufe ohne Verzögerung, Downloads mit voller Geschwindigkeit. Als wäre gar nichts dazwischen." },
+      { title: "Funktioniert überall", body: "Während andere Apps die Verbindung verlieren — wharp auf VLESS läuft in jedem Netz weiter." },
       { title: "Null Logs", body: "Wir wissen nicht, wer du bist, was du ansiehst oder wohin du gehst. Und wollen es auch nicht — sicherer so." },
     ],
   },
   faq: {
     tag: "/ fragen", titleA: "Häufige", titleB: "Fragen",
     items: [
-      { q: "Umgeht es wirklich Sperren?", a: "Ja. wharp basiert auf VLESS — einer Technologie, die unsichtbar für Sperrsysteme entwickelt wurde. Funktioniert, wo normale VPNs aufgeben." },
+      { q: "Ist die Verbindung wirklich so stabil?", a: "Ja. wharp basiert auf dem modernen VLESS-Protokoll — entwickelt für eine stabile, schnelle Verbindung. Funktioniert, wo andere Apps an Geschwindigkeit verlieren." },
       { q: "Muss ich einen Schlüssel oder eine Konfig eingeben?", a: "Nein. Genau das ist der Sinn von wharp — App herunterladen, öffnen und sofort einen funktionierenden Test bekommen. Keine Schlüssel, Links oder 10-seitige Anleitungen." },
       { q: "Wie bekomme ich Testzugang?", a: "Öffne einfach die App nach der Installation. Der Test wird automatisch gewährt — ohne Anmeldung, ohne Karte, ohne E-Mail. Einfach nutzen." },
       { q: "Wie ist die Geschwindigkeit?", a: "Volle Geschwindigkeit deines Internets. YouTube in 4K, Videoanrufe ohne Lag, Single-Stream-Downloads. VLESS beeinträchtigt deinen Durchsatz kaum." },
@@ -283,7 +283,7 @@ const fr: Dict = {
   hero: {
     badge: "Top-10 des apps en Russie",
     titleA: "Internet", titleB: "Sans frontières",
-    sub: "Un VPN moderne. Téléchargez, ouvrez et activez. Sans clés, sans réglages, sans tracas.",
+    sub: "Un accélérateur réseau moderne. Téléchargez, ouvrez et activez. Sans clés, sans réglages, sans tracas.",
     ctaPrimary: "Télécharger pour iOS", ctaSecondary: "Comment ça marche", version: "v2.4",
     stats: [
       { v: "5 sec", l: "De l'installation à la connexion" },
@@ -299,24 +299,24 @@ const fr: Dict = {
     step: "Étape",
     steps: [
       { n: "01", title: "Téléchargez l'app", body: "Ouvrez l'App Store ou Google Play et installez wharp sur votre téléphone." },
-      { n: "02", title: "Activez le VPN", body: "Ouvrez l'app et appuyez sur un grand bouton — tout fonctionne immédiatement." },
+      { n: "02", title: "Activez-le", body: "Ouvrez l'app et appuyez sur un grand bouton — tout fonctionne immédiatement." },
     ],
   },
   why: {
     tag: "/ pourquoi wharp", titleA: "Simple", titleB: "Rapide",
     items: [
-      { title: "Technologie VLESS", body: "Le protocole le plus moderne de 2026. Invisible aux blocages, hors d'atteinte du throttling." },
+      { title: "Technologie VLESS", body: "Le protocole le plus moderne de 2026. Stable sur n'importe quel réseau, insensible au throttling." },
       { title: "Sans clés", body: "Oubliez les configs, les liens VMess et les bots Telegram avec abonnements. Ouvrez l'app — ça marche, c'est tout." },
       { title: "Essai gratuit", body: "L'accès d'essai est accordé directement dans l'app. Pas de carte, pas d'inscription, pas de promesses." },
-      { title: "Vitesse sans perte", body: "YouTube en 4K, appels sans lag, téléchargements à pleine vitesse. Comme s'il n'y avait pas de VPN." },
-      { title: "Marche partout", body: "Pendant que la concurrence se fait bloquer — wharp en VLESS continue de fonctionner sur n'importe quel réseau." },
+      { title: "Vitesse sans perte", body: "YouTube en 4K, appels sans lag, téléchargements à pleine vitesse. Comme s'il n'y avait rien entre les deux." },
+      { title: "Marche partout", body: "Pendant que les autres apps perdent la connexion — wharp en VLESS continue de fonctionner sur n'importe quel réseau." },
       { title: "Zéro log", body: "On ne sait pas qui vous êtes, ce que vous regardez ni où vous allez. Et on ne veut pas savoir — plus sûr comme ça." },
     ],
   },
   faq: {
     tag: "/ questions", titleA: "Questions", titleB: "fréquentes",
     items: [
-      { q: "Ça contourne vraiment les blocages ?", a: "Oui. wharp est construit sur VLESS — une technologie conçue pour être invisible aux systèmes de blocage. Ça marche là où les VPN classiques ont abandonné." },
+      { q: "La connexion est vraiment aussi stable ?", a: "Oui. wharp est construit sur le protocole moderne VLESS — pensé pour une connexion stable et rapide. Ça marche là où les autres apps perdent en vitesse." },
       { q: "Faut-il entrer une clé ou une config ?", a: "Non. C'est tout l'intérêt de wharp — vous téléchargez l'app, vous l'ouvrez et vous obtenez un essai fonctionnel instantanément. Pas de clés, pas de liens, pas de manuels de 10 pages." },
       { q: "Comment obtenir l'accès d'essai ?", a: "Ouvrez simplement l'app après l'installation. L'essai est accordé automatiquement — sans inscription, sans carte, sans email. Utilisez-le, c'est tout." },
       { q: "Et la vitesse ?", a: "Toute la vitesse de votre internet. YouTube en 4K, appels vidéo sans lag, téléchargements en un seul flux. VLESS n'impacte presque pas votre débit." },
@@ -336,7 +336,7 @@ const pt: Dict = {
   hero: {
     badge: "Top-10 apps na Rússia",
     titleA: "Internet", titleB: "Sem fronteiras",
-    sub: "Uma VPN moderna. Baixe, abra e ligue. Sem chaves, sem configurações, sem dor de cabeça.",
+    sub: "Um acelerador de rede moderno. Baixe, abra e ligue. Sem chaves, sem configurações, sem dor de cabeça.",
     ctaPrimary: "Baixar para iOS", ctaSecondary: "Como funciona", version: "v2.4",
     stats: [
       { v: "5 seg", l: "Da instalação à conexão" },
@@ -352,24 +352,24 @@ const pt: Dict = {
     step: "Passo",
     steps: [
       { n: "01", title: "Baixe o app", body: "Abra a App Store ou Google Play e instale o wharp no seu celular." },
-      { n: "02", title: "Ligue a VPN", body: "Abra o app e toque em um grande botão — tudo funciona instantaneamente." },
+      { n: "02", title: "Ligue-o", body: "Abra o app e toque em um grande botão — tudo funciona instantaneamente." },
     ],
   },
   why: {
     tag: "/ por que wharp", titleA: "Simples", titleB: "Rápido",
     items: [
-      { title: "Tecnologia VLESS", body: "O protocolo mais moderno de 2026. Invisível para bloqueios, inalcançável para throttling." },
+      { title: "Tecnologia VLESS", body: "O protocolo mais moderno de 2026. Estável em qualquer rede, sem ser afetado por throttling." },
       { title: "Sem chaves", body: "Esqueça configs, links VMess e bots de Telegram com assinaturas. Abra o app — simplesmente funciona." },
       { title: "Teste grátis", body: "O acesso de teste é concedido dentro do app. Sem cartões, sem cadastros, sem promessas." },
-      { title: "Velocidade sem perdas", body: "YouTube em 4K, chamadas sem lag, downloads na velocidade total da sua internet. Como se não tivesse VPN." },
-      { title: "Funciona em todo lugar", body: "Enquanto a concorrência é bloqueada — wharp com VLESS continua funcionando em qualquer rede." },
+      { title: "Velocidade sem perdas", body: "YouTube em 4K, chamadas sem lag, downloads na velocidade total da sua internet. Como se não houvesse nada no meio." },
+      { title: "Funciona em todo lugar", body: "Enquanto outros apps perdem a conexão — wharp com VLESS continua funcionando em qualquer rede." },
       { title: "Zero logs", body: "Não sabemos quem você é, o que assiste ou aonde vai. E não queremos saber — mais seguro assim." },
     ],
   },
   faq: {
     tag: "/ perguntas", titleA: "Perguntas", titleB: "frequentes",
     items: [
-      { q: "Realmente contorna bloqueios?", a: "Sim. wharp é construído em VLESS — uma tecnologia projetada para ser invisível a sistemas de bloqueio. Funciona onde VPNs comuns já desistiram." },
+      { q: "A conexão é mesmo tão estável?", a: "Sim. wharp é construído no moderno protocolo VLESS — projetado para uma conexão estável e rápida. Funciona onde outros apps perdem velocidade." },
       { q: "Preciso inserir alguma chave ou config?", a: "Não. Esse é o sentido do wharp — você baixa o app, abre e obtém um teste funcionando instantaneamente. Sem chaves, sem links, sem manuais de 10 páginas." },
       { q: "Como obter acesso de teste?", a: "Apenas abra o app após instalar. O teste é concedido automaticamente — sem cadastro, sem cartão, sem email. Apenas use." },
       { q: "E a velocidade?", a: "Velocidade total da sua internet. YouTube em 4K, videochamadas sem lag, downloads em fluxo único. VLESS quase não afeta sua banda." },
@@ -389,7 +389,7 @@ const zh: Dict = {
   hero: {
     badge: "俄罗斯应用前 10",
     titleA: "互联网", titleB: "无边界",
-    sub: "现代 VPN。下载、打开、开启。无密钥、无设置、无烦恼。",
+    sub: "现代网络加速器。下载、打开、开启。无密钥、无设置、无烦恼。",
     ctaPrimary: "下载 iOS 版", ctaSecondary: "工作原理", version: "v2.4",
     stats: [
       { v: "5 秒", l: "从安装到上网" },
@@ -405,24 +405,24 @@ const zh: Dict = {
     step: "步骤",
     steps: [
       { n: "01", title: "下载应用", body: "打开 App Store 或 Google Play，将 wharp 安装到手机上。" },
-      { n: "02", title: "开启 VPN", body: "打开应用，点一个大按钮 — 一切立刻生效。" },
+      { n: "02", title: "开启", body: "打开应用，点一个大按钮 — 一切立刻生效。" },
     ],
   },
   why: {
     tag: "/ 为什么选 wharp", titleA: "简单", titleB: "快速",
     items: [
-      { title: "VLESS 技术", body: "2026 年最现代的协议。对封锁不可见，对限速无可奈何。" },
+      { title: "VLESS 技术", body: "2026 年最现代的协议。在任何网络中都稳定，不受限速影响。" },
       { title: "无密钥", body: "忘掉配置、VMess 链接和带订阅的 Telegram 机器人。打开应用 — 它就能用。" },
       { title: "免费试用", body: "试用直接在应用内授予。无卡、无注册、无承诺。" },
-      { title: "无损速度", body: "YouTube 4K、通话无延迟、以网速满速下载。仿佛没有 VPN。" },
-      { title: "处处可用", body: "竞争对手被封锁时 — 基于 VLESS 的 wharp 在任何网络都继续工作。" },
+      { title: "无损速度", body: "YouTube 4K、通话无延迟、以网速满速下载。仿佛中间什么都没有。" },
+      { title: "处处可用", body: "当其他应用掉线时 — 基于 VLESS 的 wharp 在任何网络都能稳定工作。" },
       { title: "零日志", body: "我们不知道你是谁、看什么、去哪里。我们也不想知道 — 这样更安全。" },
     ],
   },
   faq: {
     tag: "/ 常见问题", titleA: "常见", titleB: "问题",
     items: [
-      { q: "真的能绕过封锁吗？", a: "是的。wharp 基于 VLESS — 一种专为对封锁系统不可见而设计的技术。它能在普通 VPN 已经失效的地方继续工作。" },
+      { q: "连接真的那么稳定吗？", a: "是的。wharp 基于现代 VLESS 协议 — 专为稳定、快速的连接而设计。它能在其他应用变慢的地方继续工作。" },
       { q: "需要输入密钥或配置吗？", a: "不需要。这就是 wharp 的意义 — 下载应用、打开它，立刻获得可用的试用。无密钥、无链接、无 10 页手册。" },
       { q: "如何获得试用？", a: "安装后直接打开应用。试用自动授予 — 无注册、无卡、无邮箱。直接使用。" },
       { q: "速度如何？", a: "你网络的全部速度。YouTube 4K、视频通话无延迟、单线程下载。VLESS 几乎不影响你的吞吐。" },
@@ -442,7 +442,7 @@ const ja: Dict = {
   hero: {
     badge: "ロシアのアプリ トップ10",
     titleA: "インターネット", titleB: "国境なし",
-    sub: "モダンな VPN。ダウンロードして開いてオンにするだけ。鍵も設定も頭痛もなし。",
+    sub: "モダンなネットワーク・アクセラレーター。ダウンロードして開いてオンにするだけ。鍵も設定も頭痛もなし。",
     ctaPrimary: "iOS 版をダウンロード", ctaSecondary: "仕組み", version: "v2.4",
     stats: [
       { v: "5 秒", l: "インストールから接続まで" },
@@ -458,24 +458,24 @@ const ja: Dict = {
     step: "ステップ",
     steps: [
       { n: "01", title: "アプリをダウンロード", body: "App Store または Google Play を開き、wharp をスマホにインストール。" },
-      { n: "02", title: "VPN をオン", body: "アプリを開いて大きなボタンを 1 つタップ — すべて即座に動作。" },
+      { n: "02", title: "オンにする", body: "アプリを開いて大きなボタンを 1 つタップ — すべて即座に動作。" },
     ],
   },
   why: {
     tag: "/ なぜ wharp", titleA: "シンプル", titleB: "高速",
     items: [
-      { title: "VLESS 技術", body: "2026 年最新のプロトコル。ブロックには見えず、スロットリングには届かない。" },
+      { title: "VLESS 技術", body: "2026 年最新のプロトコル。どんなネットワークでも安定し、スロットリングの影響を受けません。" },
       { title: "鍵なし", body: "コンフィグや VMess リンク、サブスク付き Telegram ボットは忘れて。アプリを開く — それだけで動く。" },
       { title: "無料試用", body: "試用アクセスはアプリ内で直接付与。カードも登録も約束も不要。" },
-      { title: "無損失の速度", body: "YouTube 4K、遅延のない通話、フルスピードのダウンロード。まるで VPN がないかのよう。" },
-      { title: "どこでも動作", body: "競合がブロックされる中 — VLESS 上の wharp はどんなネットでも動き続けます。" },
+      { title: "無損失の速度", body: "YouTube 4K、遅延のない通話、フルスピードのダウンロード。まるで間に何もないかのよう。" },
+      { title: "どこでも動作", body: "他のアプリが接続を失う中 — VLESS 上の wharp はどんなネットでも安定して動き続けます。" },
       { title: "ログゼロ", body: "あなたが誰で何を見てどこへ行くか、私たちは知りません。知りたくもありません — その方が安全です。" },
     ],
   },
   faq: {
     tag: "/ よくある質問", titleA: "よくある", titleB: "質問",
     items: [
-      { q: "本当にブロックを回避できる？", a: "はい。wharp は VLESS で構築されています — ブロックシステムから見えないように設計された技術です。普通の VPN が諦めた所でも動作します。" },
+      { q: "接続は本当にそれほど安定していますか？", a: "はい。wharp はモダンな VLESS プロトコルで構築されています — 安定して高速な接続のために設計されました。他のアプリが速度を落とす場所でも動作します。" },
       { q: "鍵やコンフィグを入力する必要は？", a: "いいえ。それが wharp のポイントです — アプリをダウンロードして開けば、すぐに使える試用が得られます。鍵もリンクも 10 ページのマニュアルも不要。" },
       { q: "試用アクセスはどう得る？", a: "インストール後にアプリを開くだけ。試用は自動で付与 — 登録もカードもメールも不要。ただ使うだけ。" },
       { q: "速度は？", a: "あなたのインターネットのフルスピード。YouTube 4K、遅延のないビデオ通話、シングルストリームのダウンロード。VLESS はスループットにほぼ影響しません。" },
@@ -495,7 +495,7 @@ const ko: Dict = {
   hero: {
     badge: "러시아 앱 톱 10",
     titleA: "인터넷", titleB: "국경 없이",
-    sub: "현대적인 VPN. 다운로드하고 열어서 켜기만 하면 됩니다. 키도, 설정도, 두통도 없습니다.",
+    sub: "현대적인 네트워크 가속기. 다운로드하고 열어서 켜기만 하면 됩니다. 키도, 설정도, 두통도 없습니다.",
     ctaPrimary: "iOS용 다운로드", ctaSecondary: "작동 방식", version: "v2.4",
     stats: [
       { v: "5초", l: "설치부터 접속까지" },
@@ -511,24 +511,24 @@ const ko: Dict = {
     step: "단계",
     steps: [
       { n: "01", title: "앱 다운로드", body: "App Store 또는 Google Play를 열어 폰에 wharp를 설치하세요." },
-      { n: "02", title: "VPN 켜기", body: "앱을 열고 큰 버튼을 한 번 탭하세요 — 모든 게 즉시 작동합니다." },
+      { n: "02", title: "켜기", body: "앱을 열고 큰 버튼을 한 번 탭하세요 — 모든 게 즉시 작동합니다." },
     ],
   },
   why: {
     tag: "/ 왜 wharp인가", titleA: "간단", titleB: "빠름",
     items: [
-      { title: "VLESS 기술", body: "2026년 가장 현대적인 프로토콜. 차단에는 보이지 않고, 속도 제한에는 닿지 않습니다." },
+      { title: "VLESS 기술", body: "2026년 가장 현대적인 프로토콜. 어떤 네트워크에서도 안정적이며, 속도 제한의 영향을 받지 않습니다." },
       { title: "키 없음", body: "설정, VMess 링크, 구독형 텔레그램 봇은 잊으세요. 앱을 열면 — 그냥 작동합니다." },
       { title: "무료 체험", body: "체험 접속은 앱 안에서 바로 부여됩니다. 카드, 가입, 약속 없음." },
-      { title: "손실 없는 속도", body: "4K YouTube, 지연 없는 통화, 전속 다운로드. VPN이 없는 것 같습니다." },
-      { title: "어디서나 작동", body: "경쟁사들이 차단되는 동안 — VLESS 기반의 wharp는 어떤 네트워크에서도 계속 작동합니다." },
+      { title: "손실 없는 속도", body: "4K YouTube, 지연 없는 통화, 전속 다운로드. 중간에 아무것도 없는 것 같습니다." },
+      { title: "어디서나 작동", body: "다른 앱들이 연결을 잃는 동안 — VLESS 기반의 wharp는 어떤 네트워크에서도 안정적으로 작동합니다." },
       { title: "제로 로그", body: "당신이 누구인지, 무엇을 보는지, 어디로 가는지 모릅니다. 알고 싶지도 않습니다 — 그게 더 안전합니다." },
     ],
   },
   faq: {
     tag: "/ 질문", titleA: "자주 묻는", titleB: "질문",
     items: [
-      { q: "정말로 차단을 우회하나요?", a: "네. wharp는 VLESS 위에 만들어졌습니다 — 차단 시스템에 보이지 않도록 설계된 기술입니다. 일반 VPN이 포기한 곳에서 작동합니다." },
+      { q: "연결이 정말 그렇게 안정적인가요?", a: "네. wharp는 현대적인 VLESS 프로토콜로 만들어졌습니다 — 안정적이고 빠른 연결을 위해 설계되었습니다. 다른 앱들이 속도를 잃는 곳에서도 작동합니다." },
       { q: "키나 설정을 입력해야 하나요?", a: "아니요. 그것이 wharp의 핵심입니다 — 앱을 다운로드해서 열면 즉시 작동하는 체험을 얻습니다. 키, 링크, 10페이지 매뉴얼 없음." },
       { q: "체험 접속은 어떻게 얻나요?", a: "설치 후 앱을 열기만 하세요. 체험은 자동으로 부여됩니다 — 가입, 카드, 이메일 없음. 그냥 사용하세요." },
       { q: "속도는요?", a: "당신 인터넷의 전속. 4K YouTube, 지연 없는 영상통화, 단일 스트림 다운로드. VLESS는 처리량에 거의 영향을 주지 않습니다." },
@@ -548,7 +548,7 @@ const hi: Dict = {
   hero: {
     badge: "रूस के टॉप-10 ऐप्स में",
     titleA: "इंटरनेट", titleB: "बिना सीमाओं के",
-    sub: "एक आधुनिक VPN। डाउनलोड करें, खोलें और चालू करें। कोई कुंजी, कोई सेटिंग्स, कोई परेशानी नहीं।",
+    sub: "एक आधुनिक नेटवर्क एक्सेलरेटर। डाउनलोड करें, खोलें और चालू करें। कोई कुंजी, कोई सेटिंग्स, कोई परेशानी नहीं।",
     ctaPrimary: "iOS के लिए डाउनलोड करें", ctaSecondary: "यह कैसे काम करता है", version: "v2.4",
     stats: [
       { v: "5 सेकंड", l: "इंस्टॉल से ऑनलाइन तक" },
@@ -564,24 +564,24 @@ const hi: Dict = {
     step: "चरण",
     steps: [
       { n: "01", title: "ऐप डाउनलोड करें", body: "App Store या Google Play खोलें और अपने फ़ोन पर wharp इंस्टॉल करें।" },
-      { n: "02", title: "VPN चालू करें", body: "ऐप खोलें और एक बड़ा बटन दबाएं — सब कुछ तुरंत काम करता है।" },
+      { n: "02", title: "इसे चालू करें", body: "ऐप खोलें और एक बड़ा बटन दबाएं — सब कुछ तुरंत काम करता है।" },
     ],
   },
   why: {
     tag: "/ wharp क्यों", titleA: "सरल", titleB: "तेज़",
     items: [
-      { title: "VLESS तकनीक", body: "2026 का सबसे आधुनिक प्रोटोकॉल। ब्लॉक्स के लिए अदृश्य, थ्रॉटलिंग की पहुँच से बाहर।" },
+      { title: "VLESS तकनीक", body: "2026 का सबसे आधुनिक प्रोटोकॉल। किसी भी नेटवर्क पर स्थिर, थ्रॉटलिंग से अप्रभावित।" },
       { title: "कोई कुंजी नहीं", body: "कॉन्फ़िग, VMess लिंक और सब्सक्रिप्शन वाले टेलीग्राम बॉट्स भूल जाइए। ऐप खोलें — यह बस काम करता है।" },
       { title: "मुफ्त ट्रायल", body: "ट्रायल एक्सेस सीधे ऐप के अंदर दिया जाता है। कोई कार्ड नहीं, कोई साइनअप नहीं, कोई वादे नहीं।" },
-      { title: "बिना नुकसान की स्पीड", body: "4K में YouTube, बिना लैग के कॉल, अपने पूरे इंटरनेट की स्पीड पर डाउनलोड। जैसे VPN ही न हो।" },
-      { title: "हर जगह काम करता है", body: "जब प्रतिस्पर्धी ब्लॉक हो जाते हैं — VLESS पर wharp किसी भी नेटवर्क पर काम करता रहता है।" },
+      { title: "बिना नुकसान की स्पीड", body: "4K में YouTube, बिना लैग के कॉल, अपने पूरे इंटरनेट की स्पीड पर डाउनलोड। जैसे बीच में कुछ हो ही न।" },
+      { title: "हर जगह काम करता है", body: "जब अन्य ऐप्स कनेक्शन खो देते हैं — VLESS पर wharp किसी भी नेटवर्क पर स्थिर रूप से काम करता रहता है।" },
       { title: "शून्य लॉग", body: "हम नहीं जानते आप कौन हैं, क्या देखते हैं या कहाँ जाते हैं। और जानना नहीं चाहते — इसी में सुरक्षा है।" },
     ],
   },
   faq: {
     tag: "/ प्रश्न", titleA: "अक्सर पूछे जाने वाले", titleB: "प्रश्न",
     items: [
-      { q: "क्या यह वास्तव में ब्लॉक्स को बायपास करता है?", a: "हाँ। wharp VLESS पर बना है — एक तकनीक जो ब्लॉकिंग सिस्टम के लिए अदृश्य रहने के लिए डिज़ाइन की गई है। यह वहाँ काम करती है जहाँ सामान्य VPN हार चुके हैं।" },
+      { q: "क्या कनेक्शन वाकई इतना स्थिर है?", a: "हाँ। wharp आधुनिक VLESS प्रोटोकॉल पर बना है — स्थिर और तेज़ कनेक्शन के लिए डिज़ाइन किया गया। यह वहाँ काम करता है जहाँ अन्य ऐप्स अपनी गति खो देते हैं।" },
       { q: "क्या मुझे कोई कुंजी या कॉन्फ़िग दर्ज करनी होगी?", a: "नहीं। यही तो wharp का मतलब है — ऐप डाउनलोड करें, खोलें और तुरंत काम करने वाला ट्रायल पाएं। कोई कुंजी नहीं, लिंक नहीं, 10 पेज की मैनुअल नहीं।" },
       { q: "ट्रायल एक्सेस कैसे प्राप्त करें?", a: "इंस्टॉल करने के बाद बस ऐप खोलें। ट्रायल स्वचालित रूप से मिलता है — कोई साइनअप, कार्ड, ईमेल नहीं। बस उपयोग करें।" },
       { q: "स्पीड कैसी है?", a: "आपके इंटरनेट की पूरी स्पीड। 4K में YouTube, बिना लैग के वीडियो कॉल, सिंगल-स्ट्रीम डाउनलोड। VLESS आपकी थ्रूपुट को मुश्किल से छूता है।" },
@@ -601,7 +601,7 @@ const ar: Dict = {
   hero: {
     badge: "ضمن أفضل 10 تطبيقات في روسيا",
     titleA: "إنترنت", titleB: "بلا حدود",
-    sub: "VPN حديث. حمّل، افتح وشغّل. بدون مفاتيح، بدون إعدادات، بدون صداع.",
+    sub: "مُسرّع شبكة حديث. حمّل، افتح وشغّل. بدون مفاتيح، بدون إعدادات، بدون صداع.",
     ctaPrimary: "تحميل لـ iOS", ctaSecondary: "كيف يعمل", version: "v2.4",
     stats: [
       { v: "5 ثوانٍ", l: "من التثبيت إلى الاتصال" },
@@ -617,24 +617,24 @@ const ar: Dict = {
     step: "خطوة",
     steps: [
       { n: "01", title: "حمّل التطبيق", body: "افتح App Store أو Google Play وثبّت wharp على هاتفك." },
-      { n: "02", title: "شغّل VPN", body: "افتح التطبيق وانقر زرًا كبيرًا — كل شيء يعمل فورًا." },
+      { n: "02", title: "شغّله", body: "افتح التطبيق وانقر زرًا كبيرًا — كل شيء يعمل فورًا." },
     ],
   },
   why: {
     tag: "/ لماذا wharp", titleA: "بسيط", titleB: "سريع",
     items: [
-      { title: "تقنية VLESS", body: "أحدث بروتوكول لعام 2026. غير مرئي للحجب، وبعيد عن قيود السرعة." },
+      { title: "تقنية VLESS", body: "أحدث بروتوكول لعام 2026. مستقر على أي شبكة، ولا يتأثر بقيود السرعة." },
       { title: "بدون مفاتيح", body: "انسَ الإعدادات وروابط VMess وبوتات تيليجرام بالاشتراكات. افتح التطبيق — يعمل ببساطة." },
       { title: "تجربة مجانية", body: "الوصول التجريبي يُمنح داخل التطبيق مباشرة. بدون بطاقات، بدون تسجيل، بدون وعود." },
-      { title: "سرعة بدون خسارة", body: "YouTube بدقة 4K، مكالمات بدون تأخير، تنزيلات بسرعة الإنترنت الكاملة. كأن لا VPN على الإطلاق." },
-      { title: "يعمل في كل مكان", body: "بينما يتم حجب المنافسين — يستمر wharp على VLESS بالعمل على أي شبكة." },
+      { title: "سرعة بدون خسارة", body: "YouTube بدقة 4K، مكالمات بدون تأخير، تنزيلات بسرعة الإنترنت الكاملة. كأن لا شيء بينك وبين الإنترنت." },
+      { title: "يعمل في كل مكان", body: "بينما تفقد التطبيقات الأخرى الاتصال — يستمر wharp على VLESS بالعمل بثبات على أي شبكة." },
       { title: "صفر سجلات", body: "لا نعرف من أنت، ولا ماذا تشاهد، ولا أين تذهب. ولا نريد أن نعرف — هكذا أكثر أمانًا." },
     ],
   },
   faq: {
     tag: "/ أسئلة", titleA: "أسئلة", titleB: "متكررة",
     items: [
-      { q: "هل يتجاوز الحجب فعلًا؟", a: "نعم. wharp مبني على VLESS — تقنية مصممة لتكون غير مرئية لأنظمة الحجب. يعمل حيث استسلمت شبكات VPN العادية." },
+      { q: "هل الاتصال مستقر إلى هذه الدرجة فعلًا؟", a: "نعم. wharp مبني على بروتوكول VLESS الحديث — مصمم لاتصال مستقر وسريع. يعمل حيث تفقد التطبيقات الأخرى سرعتها." },
       { q: "هل عليّ إدخال مفتاح أو إعداد؟", a: "لا. هذا هو جوهر wharp — تحمّل التطبيق وتفتحه فتحصل على تجربة عاملة فورًا. بدون مفاتيح أو روابط أو أدلة من 10 صفحات." },
       { q: "كيف أحصل على وصول تجريبي؟", a: "فقط افتح التطبيق بعد التثبيت. التجربة تُمنح تلقائيًا — بدون تسجيل، بدون بطاقة، بدون بريد. فقط استخدمه." },
       { q: "ماذا عن السرعة؟", a: "السرعة الكاملة لإنترنتك. YouTube بدقة 4K، مكالمات فيديو بدون تأخير، تنزيلات بتدفق واحد. VLESS لا يكاد يؤثر على سرعتك." },
@@ -654,7 +654,7 @@ const tr: Dict = {
   hero: {
     badge: "Rusya'da ilk 10 uygulama",
     titleA: "İnternet", titleB: "Sınırsız",
-    sub: "Modern bir VPN. İndir, aç ve çalıştır. Anahtar yok, ayar yok, baş ağrısı yok.",
+    sub: "Modern bir ağ hızlandırıcı. İndir, aç ve çalıştır. Anahtar yok, ayar yok, baş ağrısı yok.",
     ctaPrimary: "iOS için indir", ctaSecondary: "Nasıl çalışır", version: "v2.4",
     stats: [
       { v: "5 sn", l: "Kurulumdan bağlantıya" },
@@ -670,24 +670,24 @@ const tr: Dict = {
     step: "Adım",
     steps: [
       { n: "01", title: "Uygulamayı indir", body: "App Store veya Google Play'i aç ve telefonuna wharp'ı kur." },
-      { n: "02", title: "VPN'i aç", body: "Uygulamayı aç ve büyük bir düğmeye dokun — her şey anında çalışır." },
+      { n: "02", title: "Aç", body: "Uygulamayı aç ve büyük bir düğmeye dokun — her şey anında çalışır." },
     ],
   },
   why: {
     tag: "/ neden wharp", titleA: "Basit", titleB: "Hızlı",
     items: [
-      { title: "VLESS teknolojisi", body: "2026'nın en modern protokolü. Engellemelere görünmez, hız kısıtlamalarına erişilmez." },
+      { title: "VLESS teknolojisi", body: "2026'nın en modern protokolü. Her ağda stabil, hız kısıtlamalarından etkilenmez." },
       { title: "Anahtar yok", body: "Yapılandırmaları, VMess bağlantılarını ve aboneli Telegram botlarını unut. Uygulamayı aç — çalışıyor." },
       { title: "Ücretsiz deneme", body: "Deneme erişimi doğrudan uygulama içinde verilir. Kart yok, kayıt yok, vaat yok." },
-      { title: "Kayıpsız hız", body: "4K YouTube, gecikmesiz aramalar, tam internet hızında indirmeler. Sanki VPN yokmuş gibi." },
-      { title: "Her yerde çalışır", body: "Rakipler engellenirken — VLESS üzerindeki wharp herhangi bir ağda çalışmaya devam eder." },
+      { title: "Kayıpsız hız", body: "4K YouTube, gecikmesiz aramalar, tam internet hızında indirmeler. Sanki arada hiçbir şey yokmuş gibi." },
+      { title: "Her yerde çalışır", body: "Diğer uygulamalar bağlantıyı kaybederken — VLESS üzerindeki wharp herhangi bir ağda stabil çalışmaya devam eder." },
       { title: "Sıfır kayıt", body: "Kim olduğunu, ne izlediğini ya da nereye gittiğini bilmiyoruz. Bilmek de istemiyoruz — böylesi daha güvenli." },
     ],
   },
   faq: {
     tag: "/ sorular", titleA: "Sık sorulan", titleB: "sorular",
     items: [
-      { q: "Engelleri gerçekten aşıyor mu?", a: "Evet. wharp, VLESS üzerine inşa edilmiştir — engelleme sistemleri için görünmez olacak şekilde tasarlanmış bir teknolojidir. Sıradan VPN'lerin pes ettiği yerlerde çalışır." },
+      { q: "Bağlantı gerçekten bu kadar stabil mi?", a: "Evet. wharp, modern VLESS protokolü üzerine inşa edilmiştir — stabil ve hızlı bir bağlantı için tasarlanmıştır. Diğer uygulamaların hız kaybettiği yerlerde çalışır." },
       { q: "Anahtar veya yapılandırma girmem gerekiyor mu?", a: "Hayır. wharp'ın bütün amacı bu — uygulamayı indirir, açar ve anında çalışan bir deneme alırsınız. Anahtar, bağlantı veya 10 sayfalık kılavuz yok." },
       { q: "Deneme erişimini nasıl alırım?", a: "Kurulumdan sonra uygulamayı açmanız yeterli. Deneme otomatik olarak verilir — kayıt, kart, e-posta yok. Sadece kullanın." },
       { q: "Hız nasıl?", a: "İnternetinizin tam hızı. 4K YouTube, gecikmesiz görüntülü aramalar, tek akışlı indirmeler. VLESS hızınızı neredeyse hiç etkilemez." },
