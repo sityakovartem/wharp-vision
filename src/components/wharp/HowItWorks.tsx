@@ -26,10 +26,10 @@ export function HowItWorks({ d }: { d: Dict }) {
               key={s.n}
               className="relative flex flex-col overflow-hidden rounded-3xl border border-border bg-surface"
             >
-              <div className="relative flex h-[680px] items-center justify-center overflow-hidden bg-gradient-to-b from-surface-elevated via-surface to-background p-8">
+              <div className="relative flex h-[420px] items-center justify-center overflow-hidden bg-gradient-to-b from-surface-elevated via-surface to-background p-4 sm:h-[520px] sm:p-6 md:h-[680px] md:p-8">
                 <div className="absolute inset-x-0 top-1/3 h-80 bg-primary/25 blur-[140px]" />
-                <div className="absolute left-6 top-6 z-10 flex items-center gap-3">
-                  <span className="text-display text-5xl text-primary md:text-6xl">{s.n}</span>
+                <div className="absolute left-4 top-4 z-10 flex items-center gap-2 sm:left-6 sm:top-6 sm:gap-3">
+                  <span className="text-display text-4xl text-primary sm:text-5xl md:text-6xl">{s.n}</span>
                   <span className="rounded-full border border-border bg-background/80 px-3 py-1 text-mono text-[10px] uppercase tracking-widest text-muted-foreground backdrop-blur">
                     {d.how.step}
                   </span>
@@ -42,10 +42,11 @@ export function HowItWorks({ d }: { d: Dict }) {
                 />
               </div>
 
-              <div className="p-10">
-                <h3 className="text-display text-4xl md:text-5xl">{s.title}</h3>
+              <div className="p-6 sm:p-8 md:p-10">
+                <h3 className="text-display text-3xl sm:text-4xl md:text-5xl">{s.title}</h3>
                 <p className="mt-4 max-w-md text-base text-muted-foreground md:text-lg">{s.body}</p>
               </div>
+
             </article>
           ))}
         </div>
