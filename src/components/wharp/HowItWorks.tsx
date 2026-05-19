@@ -1,7 +1,8 @@
 import phoneMockup from "@/assets/wharp-phone-mockup.png";
+import step1 from "@/assets/wharp-step-1.png";
 import type { Dict } from "@/lib/i18n";
 
-const images = [phoneMockup, phoneMockup];
+const images = [step1, phoneMockup];
 
 export function HowItWorks({ d }: { d: Dict }) {
   return (
