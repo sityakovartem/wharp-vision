@@ -11,7 +11,7 @@ import { APP_STORE_URL, notifyAndroidSoon } from "@/lib/download";
 export function Hero({ d, locale }: { d: Dict; locale: Locale }) {
   const isRu = locale === "ru";
   return (
-    <section className="relative isolate pt-32 pb-24">
+    <section className="relative isolate pt-24 pb-16 md:pt-32 md:pb-24">
       <div className="absolute inset-0 -z-20 bg-grid mask-fade-y opacity-60" />
       <div className="absolute left-1/2 top-1/3 -z-20 h-[600px] w-[900px] -translate-x-1/2 rounded-full bg-primary/20 blur-[160px]" />
 
@@ -26,7 +26,7 @@ export function Hero({ d, locale }: { d: Dict; locale: Locale }) {
         />
       </div>
 
-      <div className="relative mx-auto max-w-[1600px] px-6">
+      <div className="relative mx-auto max-w-[1600px] px-4 sm:px-6">
         <div className="mb-8 flex justify-center">
           <span className="inline-flex items-center gap-2 rounded-full border border-border bg-surface/60 px-5 py-2 text-sm text-muted-foreground backdrop-blur md:text-base">
             <span className="relative flex h-1.5 w-1.5">
@@ -72,7 +72,7 @@ export function Hero({ d, locale }: { d: Dict; locale: Locale }) {
         </div>
 
 
-        <div aria-hidden className="h-[18rem] md:h-[min(34rem,42vw)]" />
+        <div aria-hidden className="h-[10rem] md:h-[min(34rem,42vw)]" />
       </div>
     </section>
 
