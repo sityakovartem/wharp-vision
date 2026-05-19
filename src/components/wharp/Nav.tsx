@@ -14,7 +14,7 @@ import {
   type Locale,
 } from "@/lib/i18n";
 import { useState, useEffect, useRef } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+
 
 const sectionLinks = (d: Dict) => [
   { href: "#why", label: d.nav.why },
@@ -133,41 +133,61 @@ export function Nav({ d, locale }: { d: Dict; locale: Locale }) {
         </div>
       </div>
 
-      <Dialog open={downloadOpen} onOpenChange={setDownloadOpen}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader className="items-center text-center sm:items-center sm:text-center">
-            <DialogTitle className="flex items-center justify-center gap-3 text-3xl">
-              <span>{isRu ? "Скачать приложение" : "Download the app"}</span>
-              <img src={logo} alt="wharp" className="h-8 w-auto" />
-            </DialogTitle>
-            <DialogDescription className="text-base md:text-lg">
-              {isRu
-                ? "Выбери свою платформу — приложение работает на iOS и Android."
-                : "Choose your platform — the app works on both iOS and Android."}
-            </DialogDescription>
-          </DialogHeader>
-          <div className="mt-2 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-            <a
-              href="#"
-              className="inline-flex transition-transform hover:scale-[1.03]"
-              aria-label="App Store"
+      {downloadOpen && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 p-4 backdrop-blur-md animate-in fade-in-0"
+          onClick={() => setDownloadOpen(false)}
+          role="dialog"
+          aria-modal="true"
+        >
+          <div
+            className="relative w-full max-w-xl rounded-3xl border border-border bg-background p-10 shadow-2xl animate-in zoom-in-95"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setDownloadOpen(false)}
+              aria-label="Close"
+              className="absolute right-4 top-4 rounded-full p-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
             >
-              <img
-                src={isRu ? appStoreBadgeRu : appStoreBadge}
-                alt="App Store"
-                className="h-14 w-auto"
-              />
-            </a>
-            <a
-              href="#"
-              className="inline-flex transition-transform hover:scale-[1.03]"
-              aria-label="Google Play"
-            >
-              <img src={googlePlayBadgeRu} alt="Google Play" className="h-14 w-auto" />
-            </a>
+              ✕
+            </button>
+
+            <div className="flex flex-col items-center text-center">
+              <div className="flex items-center justify-center gap-3 text-3xl md:text-4xl font-semibold tracking-tight">
+                <span>{isRu ? "Скачай" : "Download"}</span>
+                <img src={logo} alt="wharp" className="h-9 w-auto md:h-10" />
+              </div>
+              <p className="mt-4 text-base text-muted-foreground md:text-lg">
+                {isRu
+                  ? "Приложение доступно на iOS и Android — выбери свою платформу."
+                  : "The app is available on iOS and Android — pick your platform."}
+              </p>
+
+              <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+                <a
+                  href="#"
+                  className="inline-flex transition-transform hover:scale-[1.03]"
+                  aria-label="App Store"
+                >
+                  <img
+                    src={isRu ? appStoreBadgeRu : appStoreBadge}
+                    alt="App Store"
+                    className="h-14 w-auto"
+                  />
+                </a>
+                <a
+                  href="#"
+                  className="inline-flex transition-transform hover:scale-[1.03]"
+                  aria-label="Google Play"
+                >
+                  <img src={googlePlayBadgeRu} alt="Google Play" className="h-14 w-auto" />
+                </a>
+              </div>
+            </div>
           </div>
-        </DialogContent>
-      </Dialog>
+        </div>
+      )}
     </header>
   );
 }
