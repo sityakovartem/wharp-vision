@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
-import { LOCALES, DEFAULT_LOCALE } from "@/lib/i18n";
 
 const BASE_URL = "https://wharp.pro";
 
@@ -14,16 +13,12 @@ export const Route = createFileRoute("/sitemap.xml")({
   server: {
     handlers: {
       GET: async () => {
-        const entries: SitemapEntry[] = [];
+        const entries: SitemapEntry[] = [
+          { path: "/", changefreq: "weekly", priority: "1.0" },
+          { path: "/privacy", changefreq: "yearly", priority: "0.3" },
+          { path: "/terms", changefreq: "yearly", priority: "0.3" },
+        ];
 
-        for (const locale of LOCALES) {
-          const prefix = locale === DEFAULT_LOCALE ? "" : `/${locale}`;
-          entries.push(
-            { path: `${prefix}/` || "/", changefreq: "weekly", priority: locale === DEFAULT_LOCALE ? "1.0" : "0.8" },
-            { path: `${prefix}/privacy`, changefreq: "yearly", priority: "0.3" },
-            { path: `${prefix}/terms`, changefreq: "yearly", priority: "0.3" },
-          );
-        }
 
         const urls = entries.map((e) =>
           [
