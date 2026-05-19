@@ -38,7 +38,7 @@
   --color-ring: var(--ring);
 
   --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Inter", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-mono: ui-monospace, "SF Mono", "Menlo", "Consolas", monospace;
 
   --shadow-glow: 0 0 80px 0 color-mix(in oklab, var(--primary) 60%, transparent);
   --shadow-glow-sm: 0 0 40px 0 color-mix(in oklab, var(--primary) 40%, transparent);
