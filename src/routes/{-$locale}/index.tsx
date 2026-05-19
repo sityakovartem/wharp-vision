@@ -5,6 +5,7 @@ import { Marquee } from "@/components/wharp/Marquee";
 import { HowItWorks } from "@/components/wharp/HowItWorks";
 import { WhyUs } from "@/components/wharp/WhyUs";
 import { Trial } from "@/components/wharp/Trial";
+import { Servers } from "@/components/wharp/Servers";
 import { Faq } from "@/components/wharp/Faq";
 import { Cta } from "@/components/wharp/Cta";
 import { Footer } from "@/components/wharp/Footer";
@@ -42,6 +43,7 @@ function Index() {
         <Marquee d={d} />
         <WhyUs d={d} />
         <Trial d={d} locale={locale} />
+        <Servers d={d} />
         <Faq d={d} />
         <Cta d={d} locale={locale} />
       </main>

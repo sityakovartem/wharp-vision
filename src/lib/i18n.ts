@@ -50,6 +50,7 @@ export type Dict = {
   faq: { tag: string; titleA: string; titleB: string; items: { q: string; a: string }[] };
   cta: { tag: string; titleA: string; titleB: string; primary: string; secondary: string };
   trial?: { tag: string; titleA: string; titleB: string; body: string; ctaPrimary: string };
+  servers?: { tag: string; titleA: string; titleB: string; body: string };
   footer: { rights: string; privacy: string; terms: string; support: string };
   meta: { title: string; description: string };
 };
@@ -157,6 +158,12 @@ const ru: Dict = {
     titleB: "пробный доступ",
     body: "Скачай прямо сейчас — и уже через минуту будешь подключён. Без карты, без регистрации, без подписок.",
     ctaPrimary: "Скачать",
+  },
+  servers: {
+    tag: "/ выбор серверов",
+    titleA: "Серверы",
+    titleB: "по всему миру",
+    body: "Переключайся между нужными странами в один тап или выбирай локацию с самым низким пингом — wharp сам отсортирует серверы по скорости отклика.",
   },
   footer: { rights: "© 2026 wharp. Все права защищены.", privacy: "Конфиденциальность", terms: "Условия", support: "Поддержка" },
   meta: { title: "wharp — VLESS-приложение. Интернет без границ за 3 секунды.", description: "Скачай wharp на смартфон, нажми одну кнопку и получи весь интернет обратно. Технология VLESS, бесплатный тестовый доступ, без ключей и настроек." },
