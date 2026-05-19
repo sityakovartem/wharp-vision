@@ -2,6 +2,7 @@ import wave from "@/assets/wave-ribbon.jpg";
 
 import appStoreBadge from "@/assets/app-store-badge.svg";
 import appStoreBadgeRu from "@/assets/app-store-badge-ru.svg";
+import googlePlayBadge from "@/assets/google-play-badge.svg";
 import googlePlayBadgeRu from "@/assets/google-play-badge-ru.svg";
 import type { Dict, Locale } from "@/lib/i18n";
 
