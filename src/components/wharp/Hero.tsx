@@ -8,7 +8,7 @@ import type { Dict, Locale } from "@/lib/i18n";
 export function Hero({ d, locale }: { d: Dict; locale: Locale }) {
   const isRu = locale === "ru";
   return (
-    <section className="relative isolate overflow-hidden pt-32 pb-24">
+    <section className="relative isolate pt-32 pb-24">
       <div className="absolute inset-0 -z-20 bg-grid mask-fade-y opacity-60" />
       <div className="absolute left-1/2 top-1/3 -z-20 h-[600px] w-[900px] -translate-x-1/2 rounded-full bg-primary/20 blur-[160px]" />
 
