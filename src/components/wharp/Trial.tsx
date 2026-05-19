@@ -1,4 +1,4 @@
-import mockup from "@/assets/test-access-mockup.png";
+import mockup from "@/assets/test-access-mockup.webp";
 import appStoreBadge from "@/assets/app-store-badge.svg";
 import appStoreBadgeRu from "@/assets/app-store-badge-ru.svg";
 import googlePlayBadge from "@/assets/google-play-badge.svg";
