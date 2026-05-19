@@ -21,6 +21,8 @@ export function HowItWorks({ d }: { d: Dict }) {
           {d.how.steps.map((s, i) => (
             <article
               key={s.n}
+              className="relative flex flex-col overflow-hidden rounded-3xl border border-border bg-surface"
+            >
               <div className="relative flex h-[680px] items-center justify-center overflow-hidden bg-gradient-to-b from-surface-elevated via-surface to-background p-8">
                 <div className="absolute inset-x-0 top-1/3 h-80 bg-primary/25 blur-[140px]" />
                 <div className="absolute left-6 top-6 z-10 flex items-center gap-3">
@@ -35,7 +37,6 @@ export function HowItWorks({ d }: { d: Dict }) {
                   loading="lazy"
                   className="pointer-events-none relative max-h-full w-auto select-none object-contain"
                 />
-              </div>
               </div>
 
               <div className="p-10">
