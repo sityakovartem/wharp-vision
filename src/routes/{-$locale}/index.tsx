@@ -57,12 +57,12 @@ function Index() {
       <main>
         <Hero d={d} locale={locale} />
         <HowItWorks d={d} />
-        <Marquee d={d} />
-        <WhyUs d={d} />
         <Trial d={d} locale={locale} />
         <Servers d={d} />
-        <Faq d={d} />
+        <WhyUs d={d} />
         <Cta d={d} locale={locale} />
+        <Faq d={d} />
+
       </main>
       <Footer d={d} locale={locale} />
     </div>
