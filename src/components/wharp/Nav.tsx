@@ -2,6 +2,7 @@ import { Link, useParams } from "@tanstack/react-router";
 import logo from "@/assets/wharp-logo.svg";
 import appStoreBadge from "@/assets/app-store-badge.svg";
 import appStoreBadgeRu from "@/assets/app-store-badge-ru.svg";
+import googlePlayBadge from "@/assets/google-play-badge.svg";
 import googlePlayBadgeRu from "@/assets/google-play-badge-ru.svg";
 import {
   LOCALES,
@@ -181,7 +182,7 @@ export function Nav({ d, locale }: { d: Dict; locale: Locale }) {
                   className="inline-flex transition-transform hover:scale-[1.03]"
                   aria-label="Google Play"
                 >
-                  <img src={googlePlayBadgeRu} alt="Google Play" className="h-14 w-auto" />
+                  <img src={isRu ? googlePlayBadgeRu : googlePlayBadge} alt="Google Play" className="h-14 w-auto" />
                 </a>
               </div>
             </div>

@@ -1,5 +1,6 @@
 import appStoreBadge from "@/assets/app-store-badge.svg";
 import appStoreBadgeRu from "@/assets/app-store-badge-ru.svg";
+import googlePlayBadge from "@/assets/google-play-badge.svg";
 import googlePlayBadgeRu from "@/assets/google-play-badge-ru.svg";
 import type { Dict, Locale } from "@/lib/i18n";
 
@@ -32,15 +33,13 @@ export function Cta({ d, locale }: { d: Dict; locale: Locale }) {
                   className="h-12 w-auto"
                 />
               </a>
-              {isRu && (
-                <a
-                  href="#"
-                  className="inline-flex transition-transform hover:scale-[1.03]"
-                  aria-label="Google Play"
-                >
-                  <img src={googlePlayBadgeRu} alt="Google Play" className="h-12 w-auto" />
-                </a>
-              )}
+              <a
+                href="#"
+                className="inline-flex transition-transform hover:scale-[1.03]"
+                aria-label="Google Play"
+              >
+                <img src={isRu ? googlePlayBadgeRu : googlePlayBadge} alt="Google Play" className="h-12 w-auto" />
+              </a>
             </div>
           </div>
         </div>
