@@ -1,5 +1,8 @@
 import { Link, useParams } from "@tanstack/react-router";
 import logo from "@/assets/wharp-logo.svg";
+import appStoreBadge from "@/assets/app-store-badge.svg";
+import appStoreBadgeRu from "@/assets/app-store-badge-ru.svg";
+import googlePlayBadgeRu from "@/assets/google-play-badge-ru.svg";
 import {
   LOCALES,
   LOCALE_LABELS,
@@ -11,6 +14,7 @@ import {
   type Locale,
 } from "@/lib/i18n";
 import { useState, useEffect, useRef } from "react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
 const sectionLinks = (d: Dict) => [
   { href: "#why", label: d.nav.why },
@@ -38,7 +42,9 @@ function Flag({ code, className = "" }: { code: string; className?: string }) {
 
 export function Nav({ d, locale }: { d: Dict; locale: Locale }) {
   const [open, setOpen] = useState(false);
+  const [downloadOpen, setDownloadOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const isRu = locale === "ru";
 
   useEffect(() => {
     function onClick(e: MouseEvent) {
@@ -54,7 +60,7 @@ export function Nav({ d, locale }: { d: Dict; locale: Locale }) {
         <Link
           to={localeTo(locale)}
           params={locale === DEFAULT_LOCALE ? undefined : { locale }}
-          className="flex items-center gap-2"
+          className="ml-2 flex items-center gap-2 md:ml-4"
         >
           <img src={logo} alt="wharp" className="h-7 w-auto md:h-8" />
         </Link>
@@ -116,15 +122,51 @@ export function Nav({ d, locale }: { d: Dict; locale: Locale }) {
             )}
           </div>
 
-          <a
-            href="#download"
-            className="group hidden items-center gap-2 rounded-full bg-primary px-4 py-1.5 text-sm font-medium text-primary-foreground transition-all hover:glow-primary-sm sm:flex"
+          <button
+            type="button"
+            onClick={() => setDownloadOpen(true)}
+            className="group hidden items-center gap-2 rounded-full bg-primary px-5 py-2 text-base font-semibold text-primary-foreground transition-all hover:glow-primary-sm sm:flex"
           >
             {d.nav.download}
             <span className="transition-transform group-hover:translate-x-0.5">→</span>
-          </a>
+          </button>
         </div>
       </div>
+
+      <Dialog open={downloadOpen} onOpenChange={setDownloadOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-2xl">
+              {isRu ? "Скачать wharp" : "Download wharp"}
+            </DialogTitle>
+            <DialogDescription>
+              {isRu
+                ? "Выбери свою платформу — приложение работает на iOS и Android."
+                : "Choose your platform — the app works on both iOS and Android."}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="mt-2 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+            <a
+              href="#"
+              className="inline-flex transition-transform hover:scale-[1.03]"
+              aria-label="App Store"
+            >
+              <img
+                src={isRu ? appStoreBadgeRu : appStoreBadge}
+                alt="App Store"
+                className="h-14 w-auto"
+              />
+            </a>
+            <a
+              href="#"
+              className="inline-flex transition-transform hover:scale-[1.03]"
+              aria-label="Google Play"
+            >
+              <img src={googlePlayBadgeRu} alt="Google Play" className="h-14 w-auto" />
+            </a>
+          </div>
+        </DialogContent>
+      </Dialog>
     </header>
   );
 }
