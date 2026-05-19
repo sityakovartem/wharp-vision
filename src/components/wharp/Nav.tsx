@@ -136,9 +136,9 @@ export function Nav({ d, locale }: { d: Dict; locale: Locale }) {
       <Dialog open={downloadOpen} onOpenChange={setDownloadOpen}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader className="items-center text-center sm:items-center sm:text-center">
-            <img src={logo} alt="wharp" className="mx-auto mb-3 h-10 w-auto" />
-            <DialogTitle className="text-3xl">
-              {isRu ? "Скачать приложение" : "Download the app"}
+            <DialogTitle className="flex items-center justify-center gap-3 text-3xl">
+              <span>{isRu ? "Скачать приложение" : "Download the app"}</span>
+              <img src={logo} alt="wharp" className="h-8 w-auto" />
             </DialogTitle>
             <DialogDescription className="text-base md:text-lg">
               {isRu
