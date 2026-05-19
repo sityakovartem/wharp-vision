@@ -26,7 +26,7 @@ export function Hero({ d, locale }: { d: Dict; locale: Locale }) {
         />
       </div>
 
-      <div className="relative mx-auto max-w-[1600px] px-6">
+      <div className="relative mx-auto max-w-[1600px] px-4 sm:px-6">
         <div className="mb-8 flex justify-center">
           <span className="inline-flex items-center gap-2 rounded-full border border-border bg-surface/60 px-5 py-2 text-sm text-muted-foreground backdrop-blur md:text-base">
             <span className="relative flex h-1.5 w-1.5">
