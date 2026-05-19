@@ -9,17 +9,21 @@ export const Route = createFileRoute("/{-$locale}/terms")({
     const locale = resolveLocale(params.locale);
     const d = DICTS[locale];
     const title = `${d.footer.terms} — wharp`;
+    const isRu = locale === "ru";
+    const description = isRu
+      ? "Условия использования wharp: что такое сервис, допустимое использование, тестовый доступ, оплата и гарантии. Простым языком, без юридического тумана."
+      : "wharp terms of service: what the app is, acceptable use, trial access, payments, and warranty. Written in plain language, no legalese.";
+    const path = locale === DEFAULT_LOCALE ? "/terms" : `/${locale}/terms`;
     return {
       meta: [
         { title },
-        { name: "description", content: `${d.footer.terms} wharp` },
+        { name: "description", content: description },
         { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:url", content: `https://wharp.pro${path}` },
       ],
       links: [
-        {
-          rel: "canonical",
-          href: locale === DEFAULT_LOCALE ? "/terms" : `/${locale}/terms`,
-        },
+        { rel: "canonical", href: `https://wharp.pro${path}` },
       ],
     };
   },

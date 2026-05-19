@@ -1,0 +1,9 @@
+# wharp
+
+> wharp is a modern VLESS VPN — fast, private, no logs, no signup. A minimalist client app for free internet access.
+
+## Pages
+
+- [Home](/): Product overview, how it works, why wharp, server network, FAQ, download links.
+- [Privacy Policy](/privacy): What we collect (nothing), traffic logs, cookies, contact.
+- [Terms of Service](/terms): What wharp is, acceptable use, trial and payments, warranty.

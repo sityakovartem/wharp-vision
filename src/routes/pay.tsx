@@ -5,9 +5,13 @@ export const Route = createFileRoute("/pay")({
   head: () => ({
     meta: [
       { title: "Оплата — wharp" },
-      { name: "description", content: "Переходим на страницу оплаты wharp." },
+      { name: "description", content: "Перенаправляем тебя на безопасную страницу оплаты подписки wharp. Это займёт пару секунд — оставайся на странице." },
+      { property: "og:title", content: "Оплата — wharp" },
+      { property: "og:description", content: "Безопасный переход на страницу оплаты подписки wharp. Никаких лишних шагов — только быстрый редирект." },
+      { property: "og:url", content: "https://wharp.pro/pay" },
       { name: "robots", content: "noindex, nofollow" },
     ],
+    links: [{ rel: "canonical", href: "https://wharp.pro/pay" }],
   }),
   component: PayPage,
 });

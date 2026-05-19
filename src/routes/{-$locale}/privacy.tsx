@@ -9,17 +9,21 @@ export const Route = createFileRoute("/{-$locale}/privacy")({
     const locale = resolveLocale(params.locale);
     const d = DICTS[locale];
     const title = `${d.footer.privacy} — wharp`;
+    const isRu = locale === "ru";
+    const description = isRu
+      ? "Политика конфиденциальности wharp: мы не собираем личные данные, не пишем логи трафика и не используем трекинговые cookies. Никаких аккаунтов и сливов."
+      : "wharp privacy policy: no personal data, no traffic logs, no tracking cookies, no accounts. Nothing stored means nothing to leak.";
+    const path = locale === DEFAULT_LOCALE ? "/privacy" : `/${locale}/privacy`;
     return {
       meta: [
         { title },
-        { name: "description", content: `${d.footer.privacy} wharp` },
+        { name: "description", content: description },
         { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:url", content: `https://wharp.pro${path}` },
       ],
       links: [
-        {
-          rel: "canonical",
-          href: locale === DEFAULT_LOCALE ? "/privacy" : `/${locale}/privacy`,
-        },
+        { rel: "canonical", href: `https://wharp.pro${path}` },
       ],
     };
   },
