@@ -49,6 +49,7 @@ export type Dict = {
   why: { tag: string; titleA: string; titleB: string; items: { title: string; body: string }[] };
   faq: { tag: string; titleA: string; titleB: string; items: { q: string; a: string }[] };
   cta: { tag: string; titleA: string; titleB: string; primary: string; secondary: string };
+  trial?: { tag: string; titleA: string; titleB: string; body: string; ctaPrimary: string };
   footer: { rights: string; privacy: string; terms: string; support: string };
   meta: { title: string; description: string };
 };
@@ -150,6 +151,13 @@ const ru: Dict = {
     ],
   },
   cta: { tag: "/ интернет за 3 секунды", titleA: "Скачай", titleB: "Пользуйся", primary: "Скачать для iOS", secondary: "Скачать для Android" },
+  trial: {
+    tag: "/ бесплатный тест",
+    titleA: "Полностью бесплатный",
+    titleB: "пробный доступ",
+    body: "Скачай прямо сейчас — и уже через минуту будешь подключён. Без карты, без регистрации, без подписок.",
+    ctaPrimary: "Скачать",
+  },
   footer: { rights: "© 2026 wharp. Все права защищены.", privacy: "Конфиденциальность", terms: "Условия", support: "Поддержка" },
   meta: { title: "wharp — VLESS-приложение. Интернет без границ за 3 секунды.", description: "Скачай wharp на смартфон, нажми одну кнопку и получи весь интернет обратно. Технология VLESS, бесплатный тестовый доступ, без ключей и настроек." },
 };
