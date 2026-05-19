@@ -57,15 +57,13 @@ export function Hero({ d, locale }: { d: Dict; locale: Locale }) {
               className="h-12 w-auto"
             />
           </a>
-          {isRu && (
-            <a
-              href="#download"
-              className="inline-flex transition-transform hover:scale-[1.03]"
-              aria-label="Google Play"
-            >
-              <img src={googlePlayBadgeRu} alt="Google Play" className="h-12 w-auto" />
-            </a>
-          )}
+          <a
+            href="#download"
+            className="inline-flex transition-transform hover:scale-[1.03]"
+            aria-label="Google Play"
+          >
+            <img src={isRu ? googlePlayBadgeRu : googlePlayBadge} alt="Google Play" className="h-12 w-auto" />
+          </a>
         </div>
 
         <div aria-hidden className="h-[18rem] md:h-[min(34rem,42vw)]" />
