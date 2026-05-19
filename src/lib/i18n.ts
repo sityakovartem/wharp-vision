@@ -50,6 +50,7 @@ export type Dict = {
   faq: { tag: string; titleA: string; titleB: string; items: { q: string; a: string }[] };
   cta: { tag: string; titleA: string; titleB: string; primary: string; secondary: string };
   trial?: { tag: string; titleA: string; titleB: string; body: string; ctaPrimary: string };
+  servers?: { tag: string; titleA: string; titleB: string; body: string };
   footer: { rights: string; privacy: string; terms: string; support: string };
   meta: { title: string; description: string };
 };
