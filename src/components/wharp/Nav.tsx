@@ -53,49 +53,7 @@ export function Nav({ d, locale }: { d: Dict; locale: Locale }) {
         </nav>
 
         <div className="flex items-center gap-1.5 sm:gap-2">
-          {/* Language picker */}
-          <div ref={ref} className="relative">
-            <button
-              type="button"
-              onClick={() => setOpen((v) => !v)}
-              className="flex items-center gap-1.5 rounded-full border border-border bg-surface/60 px-3 py-2 text-sm text-muted-foreground backdrop-blur transition-colors hover:bg-surface-elevated hover:text-foreground sm:gap-2 sm:px-5 sm:text-base"
-              aria-haspopup="menu"
-              aria-expanded={open}
-            >
-              <Flag code={LOCALE_FLAG_CODES[locale]} />
-              <span className="text-mono">{LOCALE_LABELS[locale]}</span>
-              <span className={`transition-transform ${open ? "rotate-180" : ""}`}>▾</span>
-            </button>
-            {open && (
-              <div
-                role="menu"
-                className="absolute right-0 top-full mt-2 max-h-[60vh] min-w-[200px] overflow-y-auto rounded-2xl border border-border bg-popover p-1 shadow-2xl backdrop-blur-xl sm:min-w-[220px]"
-              >
-                {LOCALES.map((l) => {
-                  const active = l === locale;
-                  return (
-                    <Link
-                      key={l}
-                      to={localeTo(l)}
-                      params={l === DEFAULT_LOCALE ? undefined : { locale: l }}
-                      onClick={() => setOpen(false)}
-                      className={`flex items-center justify-between gap-3 rounded-xl px-3 py-2 text-sm transition-colors ${
-                        active
-                          ? "bg-primary text-primary-foreground"
-                          : "text-foreground hover:bg-surface"
-                      }`}
-                    >
-                      <span className="flex items-center gap-2.5">
-                        <Flag code={LOCALE_FLAG_CODES[l]} />
-                        <span>{LOCALE_FULL[l]}</span>
-                      </span>
-                      <span className="text-mono text-xs opacity-60">{LOCALE_LABELS[l]}</span>
-                    </Link>
-                  );
-                })}
-              </div>
-            )}
-          </div>
+
 
           <button
             type="button"
