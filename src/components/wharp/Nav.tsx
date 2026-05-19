@@ -181,7 +181,7 @@ export function Nav({ d, locale }: { d: Dict; locale: Locale }) {
                   <img
                     src={isRu ? appStoreBadgeRu : appStoreBadge}
                     alt="App Store"
-                    className="h-14 w-auto"
+                    className="h-12 w-auto sm:h-14"
                   />
                 </a>
                 <button
@@ -190,7 +190,8 @@ export function Nav({ d, locale }: { d: Dict; locale: Locale }) {
                   className="inline-flex transition-transform hover:scale-[1.03]"
                   aria-label="Google Play"
                 >
-                  <img src={isRu ? googlePlayBadgeRu : googlePlayBadge} alt="Google Play" className="h-14 w-auto" />
+                  <img src={isRu ? googlePlayBadgeRu : googlePlayBadge} alt="Google Play" className="h-12 w-auto sm:h-14" />
+
                 </button>
 
               </div>
