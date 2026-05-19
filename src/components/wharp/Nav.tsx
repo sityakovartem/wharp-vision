@@ -83,12 +83,12 @@ export function Nav({ d, locale }: { d: Dict; locale: Locale }) {
             <button
               type="button"
               onClick={() => setOpen((v) => !v)}
-              className="flex items-center gap-2 rounded-full border border-border bg-surface/60 px-3 py-1.5 text-xs text-muted-foreground backdrop-blur transition-colors hover:bg-surface-elevated hover:text-foreground"
+              className="flex items-center gap-2 rounded-full border border-border bg-surface/60 px-5 py-2 text-base text-muted-foreground backdrop-blur transition-colors hover:bg-surface-elevated hover:text-foreground"
               aria-haspopup="menu"
               aria-expanded={open}
             >
               <Flag code={LOCALE_FLAG_CODES[locale]} />
-              <span className="text-mono font-medium">{LOCALE_LABELS[locale]}</span>
+              <span className="text-mono font-semibold">{LOCALE_LABELS[locale]}</span>
               <span className={`transition-transform ${open ? "rotate-180" : ""}`}>▾</span>
             </button>
             {open && (
