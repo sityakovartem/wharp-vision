@@ -9,15 +9,16 @@ export function HowItWorks({ d }: { d: Dict }) {
     <section id="how" className="relative py-20 md:py-32">
       <div className="mx-auto max-w-[1600px] px-4 sm:px-6">
 
-        <div className="mb-20 max-w-3xl">
+        <div className="mb-12 max-w-3xl md:mb-20">
           <div className="text-mono text-xs uppercase tracking-widest text-primary">{d.how.tag}</div>
-          <h2 className="text-display mt-5 text-6xl uppercase leading-[0.95] md:text-8xl">
+          <h2 className="text-display mt-5 text-5xl uppercase leading-[0.95] sm:text-6xl md:text-8xl">
             {d.how.titleA}
             <br />
             <span className="text-primary">{d.how.titleB}</span>
           </h2>
-          <p className="mt-6 text-lg text-muted-foreground md:text-xl">{d.how.intro}</p>
+          <p className="mt-6 text-base text-muted-foreground sm:text-lg md:text-xl">{d.how.intro}</p>
         </div>
+
 
         <div className="grid gap-8 md:grid-cols-2">
           {d.how.steps.map((s, i) => (
