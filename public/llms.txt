@@ -1,6 +1,6 @@
 # wharp
 
-> wharp is a modern VLESS VPN — fast, private, no logs, no signup. A minimalist client app for free internet access.
+> wharp is a modern VLESS-based network accelerator — fast, private, no logs, no signup. A minimalist client app for a stable connection.
 
 ## Pages
 

@@ -78,7 +78,7 @@ function TermsPage() {
                 <h2 className="text-display text-2xl text-foreground">Гарантии</h2>
                 <p>
                   Мы делаем всё, чтобы сервис работал стабильно и быстро. Но в
-                  интернете случаются сбои — провайдеры, блокировки, погода на
+                  интернете случаются сбои — провайдеры, перебои, погода на
                   Марсе. Мы не можем гарантировать 100% аптайм.
                 </p>
                 <h2 className="text-display text-2xl text-foreground">Изменения</h2>
@@ -115,7 +115,7 @@ function TermsPage() {
                 <h2 className="text-display text-2xl text-foreground">Warranty</h2>
                 <p>
                   We do everything to keep the service stable and fast. But the
-                  internet has bad days — ISPs, blocks, weather on Mars. We
+                  internet has bad days — ISPs, outages, weather on Mars. We
                   cannot guarantee 100% uptime.
                 </p>
                 <h2 className="text-display text-2xl text-foreground">Changes</h2>
