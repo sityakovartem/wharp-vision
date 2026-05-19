@@ -7,16 +7,12 @@ import googlePlayBadgeRu from "@/assets/google-play-badge-ru.svg";
 import { APP_STORE_URL, notifyAndroidSoon } from "@/lib/download";
 
 import {
-  LOCALES,
-  LOCALE_LABELS,
-  LOCALE_FULL,
-  LOCALE_FLAG_CODES,
   DEFAULT_LOCALE,
   resolveLocale,
   type Dict,
   type Locale,
 } from "@/lib/i18n";
-import { useState, useEffect, useRef } from "react";
+import { useState } from "react";
 
 
 const sectionLinks = (d: Dict) => [
@@ -29,33 +25,9 @@ function localeTo(loc: Locale): "/" | "/$locale" {
   return loc === DEFAULT_LOCALE ? "/" : "/$locale";
 }
 
-function Flag({ code, className = "" }: { code: string; className?: string }) {
-  return (
-    <img
-      src={`https://flagcdn.com/w40/${code}.png`}
-      srcSet={`https://flagcdn.com/w80/${code}.png 2x`}
-      width={20}
-      height={15}
-      alt=""
-      loading="lazy"
-      className={`inline-block h-[14px] w-[20px] rounded-[2px] object-cover shadow-[0_0_0_1px_rgba(255,255,255,0.08)] ${className}`}
-    />
-  );
-}
-
 export function Nav({ d, locale }: { d: Dict; locale: Locale }) {
-  const [open, setOpen] = useState(false);
   const [downloadOpen, setDownloadOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
   const isRu = locale === "ru";
-
-  useEffect(() => {
-    function onClick(e: MouseEvent) {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
-    }
-    document.addEventListener("mousedown", onClick);
-    return () => document.removeEventListener("mousedown", onClick);
-  }, []);
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 px-3 sm:px-4">
