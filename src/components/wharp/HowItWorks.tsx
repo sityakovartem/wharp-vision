@@ -1,5 +1,5 @@
-import phoneMockup from "@/assets/wharp-phone-mockup.png";
-import step1 from "@/assets/wharp-step-1.png";
+import phoneMockup from "@/assets/wharp-phone-mockup.webp";
+import step1 from "@/assets/wharp-step-1.webp";
 import type { Dict } from "@/lib/i18n";
 
 const images = [step1, phoneMockup];
