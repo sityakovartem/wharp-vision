@@ -24,43 +24,35 @@ function PayPage() {
         }}
       />
 
-      <div className="flex min-h-screen flex-col items-center justify-center gap-12 px-6">
+      <div className="flex min-h-screen flex-col items-center justify-center gap-10 px-6">
         <img src={wharpLogo} alt="wharp" className="h-12 w-auto" />
 
-        <div className="relative flex h-20 w-20 items-center justify-center">
-          {/* Conic-gradient ring spinner */}
-          <div
-            className="absolute inset-0 rounded-full animate-[spin_1.2s_linear_infinite]"
-            style={{
-              background:
-                "conic-gradient(from 0deg, transparent 0deg, color-mix(in oklab, var(--primary) 80%, transparent) 300deg, var(--primary) 360deg)",
-              WebkitMask:
-                "radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px))",
-              mask: "radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px))",
-            }}
-          />
-          {/* Soft pulsing glow */}
-          <div
-            className="absolute h-16 w-16 rounded-full animate-pulse"
-            style={{
-              background:
-                "radial-gradient(circle, color-mix(in oklab, var(--primary) 40%, transparent), transparent 70%)",
-              filter: "blur(10px)",
-            }}
-          />
-        </div>
-
-        <div className="flex flex-col items-center gap-3">
+        <div className="flex flex-col items-center gap-8">
           <p className="text-sm tracking-wide text-muted-foreground">
             Перенаправляем на страницу оплаты
           </p>
-          <div className="flex gap-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-primary animate-[pulse_1.2s_ease-in-out_infinite]" />
-            <span className="h-1.5 w-1.5 rounded-full bg-primary animate-[pulse_1.2s_ease-in-out_0.2s_infinite]" />
-            <span className="h-1.5 w-1.5 rounded-full bg-primary animate-[pulse_1.2s_ease-in-out_0.4s_infinite]" />
+
+          {/* Bouncing bars spinner */}
+          <div className="flex h-10 items-center gap-1.5">
+            {[0, 1, 2, 3, 4].map((i) => (
+              <span
+                key={i}
+                className="block w-1.5 rounded-full bg-primary"
+                style={{
+                  animation: `payBars 1s ease-in-out ${i * 0.12}s infinite`,
+                }}
+              />
+            ))}
           </div>
         </div>
       </div>
+
+      <style>{`
+        @keyframes payBars {
+          0%, 100% { height: 25%; opacity: 0.5; }
+          50% { height: 100%; opacity: 1; }
+        }
+      `}</style>
     </main>
   );
 }
