@@ -145,8 +145,9 @@ export function Nav({ d, locale }: { d: Dict; locale: Locale }) {
           aria-modal="true"
         >
           <div
-            className="relative w-full max-w-xl rounded-3xl border border-border bg-background p-10 shadow-2xl animate-in zoom-in-95"
+            className="relative w-full max-w-xl rounded-3xl border border-border bg-background p-6 shadow-2xl animate-in zoom-in-95 sm:p-10"
             onClick={(e) => e.stopPropagation()}
+
           >
             <button
               type="button"
