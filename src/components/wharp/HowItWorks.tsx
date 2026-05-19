@@ -22,10 +22,10 @@ export function HowItWorks({ d }: { d: Dict }) {
           {d.how.steps.map((s, i) => (
             <article
               key={s.n}
-              className="group relative flex flex-col overflow-hidden rounded-3xl border border-border bg-surface"
+              className="relative flex flex-col overflow-hidden rounded-3xl border border-border bg-surface"
             >
-              <div className="relative flex h-[560px] items-end justify-center overflow-hidden bg-gradient-to-b from-surface-elevated via-surface to-background">
-                <div className="absolute inset-x-0 top-1/4 h-72 bg-primary/20 blur-[120px]" />
+              <div className="relative flex h-[680px] items-center justify-center overflow-hidden bg-gradient-to-b from-surface-elevated via-surface to-background">
+                <div className="absolute inset-x-0 top-1/3 h-80 bg-primary/25 blur-[140px]" />
                 <div className="absolute left-6 top-6 z-10 flex items-center gap-3">
                   <span className="text-display text-5xl text-primary md:text-6xl">{s.n}</span>
                   <span className="rounded-full border border-border bg-background/80 px-3 py-1 text-mono text-[10px] uppercase tracking-widest text-muted-foreground backdrop-blur">
@@ -36,7 +36,7 @@ export function HowItWorks({ d }: { d: Dict }) {
                   src={images[i]}
                   alt={s.title}
                   loading="lazy"
-                  className="relative h-[105%] w-auto translate-y-4 transition-transform duration-700 group-hover:translate-y-0"
+                  className="pointer-events-none relative h-[120%] w-auto select-none"
                 />
               </div>
 
