@@ -1,6 +1,6 @@
 import { toast } from "sonner";
 import { createElement } from "react";
-import { AlertTriangle } from "lucide-react";
+import { Info } from "lucide-react";
 import type { Locale } from "@/lib/i18n";
 
 export const APP_STORE_URL = "https://apps.apple.com/ru/app/wharp/id6768300875";
@@ -38,6 +38,6 @@ const ANDROID_TITLE: Record<string, string> = {
 export function notifyAndroidSoon(locale: Locale) {
   toast(ANDROID_TITLE[locale] ?? ANDROID_TITLE.en, {
     description: ANDROID_SOON[locale] ?? ANDROID_SOON.en,
-    icon: createElement(AlertTriangle, { className: "h-5 w-5 text-primary" }),
+    icon: createElement(Info, { className: "h-5 w-5" }),
   });
 }
