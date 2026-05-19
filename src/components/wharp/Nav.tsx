@@ -64,7 +64,7 @@ export function Nav({ d, locale }: { d: Dict; locale: Locale }) {
             <a
               key={l.href}
               href={l.href}
-              className="rounded-full px-4 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+              className="rounded-full px-5 py-2 text-base text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
             >
               {l.label}
             </a>
