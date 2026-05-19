@@ -6,8 +6,9 @@ const images = [step1, phoneMockup];
 
 export function HowItWorks({ d }: { d: Dict }) {
   return (
-    <section id="how" className="relative py-32">
-      <div className="mx-auto max-w-[1600px] px-6">
+    <section id="how" className="relative py-20 md:py-32">
+      <div className="mx-auto max-w-[1600px] px-4 sm:px-6">
+
         <div className="mb-20 max-w-3xl">
           <div className="text-mono text-xs uppercase tracking-widest text-primary">{d.how.tag}</div>
           <h2 className="text-display mt-5 text-6xl uppercase leading-[0.95] md:text-8xl">
