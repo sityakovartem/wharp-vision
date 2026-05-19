@@ -10,7 +10,7 @@ export function Footer({ d, locale }: { d: Dict; locale: Locale }) {
   const params = locale === DEFAULT_LOCALE ? undefined : { locale };
   return (
     <footer className="border-t border-border py-12">
-      <div className="mx-auto flex max-w-[1600px] flex-col items-start gap-10 px-6">
+      <div className="mx-auto flex max-w-[1600px] flex-col items-start gap-8 px-4 sm:gap-10 sm:px-6">
         <img src={logo} alt="wharp" className="h-8 w-auto" />
         <div className="flex w-full flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
           <span>{d.footer.rights}</span>
