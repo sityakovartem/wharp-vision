@@ -4,16 +4,17 @@ import type { Dict } from "@/lib/i18n";
 export function Faq({ d }: { d: Dict }) {
   const [open, setOpen] = useState<number | null>(0);
   return (
-    <section id="faq" className="relative py-32">
-      <div className="mx-auto max-w-5xl px-6">
-        <div className="mb-12">
+    <section id="faq" className="relative py-20 md:py-32">
+      <div className="mx-auto max-w-5xl px-4 sm:px-6">
+        <div className="mb-10 md:mb-12">
           <div className="text-mono text-xs uppercase tracking-widest text-primary">{d.faq.tag}</div>
-          <h2 className="text-display mt-4 text-5xl uppercase md:text-6xl">
+          <h2 className="text-display mt-4 text-4xl uppercase sm:text-5xl md:text-6xl">
             {d.faq.titleA}
             <br />
             {d.faq.titleB}
           </h2>
         </div>
+
 
         <div className="divide-y divide-border overflow-hidden rounded-3xl border border-border bg-surface">
           {d.faq.items.map((it, i) => {
