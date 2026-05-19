@@ -97,7 +97,7 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-display);
-    font-feature-settings: "ss01", "cv11";
+    font-feature-settings: normal;
     -webkit-font-smoothing: antialiased;
   }
 
