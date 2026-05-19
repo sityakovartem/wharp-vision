@@ -4,14 +4,7 @@
 
 @custom-variant dark (&:is(.dark *));
 
-@layer base {
-  @font-face {
-    font-family: "GeneralSans";
-    src: url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap");
-  }
-}
-
-@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
+/* Fonts are loaded async via <link rel="preload"> in __root.tsx — keeps CSS non-blocking. */
 
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
