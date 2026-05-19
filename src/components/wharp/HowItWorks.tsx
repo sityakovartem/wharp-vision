@@ -1,8 +1,7 @@
-import phoneConnected from "@/assets/wharp-phone-connected.png";
-import phoneHero from "@/assets/wharp-phone-hero.png";
+import phoneMockup from "@/assets/wharp-phone-mockup.png";
 import type { Dict } from "@/lib/i18n";
 
-const images = [phoneHero, phoneConnected];
+const images = [phoneMockup, phoneMockup];
 
 export function HowItWorks({ d }: { d: Dict }) {
   return (
