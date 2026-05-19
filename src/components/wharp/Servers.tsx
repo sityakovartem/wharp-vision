@@ -1,4 +1,4 @@
-import mockup from "@/assets/servers-mockup.png";
+import mockup from "@/assets/servers-mockup.webp";
 import type { Dict } from "@/lib/i18n";
 
 export function Servers({ d }: { d: Dict }) {
