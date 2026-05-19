@@ -173,9 +173,10 @@ const en: Dict = {
 };
 
 // Temporary: other locales fall back to English until full translations are added.
-const es = en, de = en, fr = en, pt = en, zh = en, ja = en, ko = en, hi = en, ar = en, tr = en;
-
-export const DICTS: Record<Locale, Dict> = { en, ru, es, de, fr, pt, zh, ja, ko, hi, ar, tr };
+export const DICTS: Record<Locale, Dict> = {
+  ru, en,
+  es: en, de: en, fr: en, pt: en, zh: en, ja: en, ko: en, hi: en, ar: en, tr: en,
+};
 
 export function resolveLocale(input: string | undefined): Locale {
   if (!input) return DEFAULT_LOCALE;
