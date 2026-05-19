@@ -60,7 +60,7 @@ const ru: Dict = {
   hero: {
     badge: "В топ-10 приложений в России",
     titleA: "Интернет", titleB: "Без границ",
-    sub: "Современный ускоритель сети. Скачай, открой и включи. Без ключей, настроек и головной боли.",
+    sub: "Современное приложение. Скачай, открой и включи. Без ключей, настроек и головной боли.",
     ctaPrimary: "Скачать для iOS", ctaSecondary: "Как это работает", version: "v2.4",
     stats: [
       { v: "5 сек", l: "От скачивания до сети" },
@@ -124,7 +124,7 @@ const en: Dict = {
   hero: {
     badge: "Top-10 apps in Russia",
     titleA: "Internet", titleB: "Without borders",
-    sub: "A modern network accelerator. Download, open and turn it on. No keys, no settings, no headaches.",
+    sub: "A modern app. Download, open and turn it on. No keys, no settings, no headaches.",
     ctaPrimary: "Download for iOS", ctaSecondary: "How it works", version: "v2.4",
     stats: [
       { v: "5 sec", l: "From install to online" },
@@ -177,7 +177,7 @@ const es: Dict = {
   hero: {
     badge: "Top-10 apps en Rusia",
     titleA: "Internet", titleB: "Sin fronteras",
-    sub: "Un acelerador de red moderno. Descarga, abre y enciende. Sin claves, sin ajustes, sin dolores de cabeza.",
+    sub: "Una app moderna. Descarga, abre y enciende. Sin claves, sin ajustes, sin dolores de cabeza.",
     ctaPrimary: "Descargar para iOS", ctaSecondary: "Cómo funciona", version: "v2.4",
     stats: [
       { v: "5 seg", l: "De la instalación a la red" },
@@ -230,7 +230,7 @@ const de: Dict = {
   hero: {
     badge: "Top-10 Apps in Russland",
     titleA: "Internet", titleB: "Ohne Grenzen",
-    sub: "Ein moderner Netzwerk-Beschleuniger. Herunterladen, öffnen und einschalten. Keine Schlüssel, keine Einstellungen, keine Kopfschmerzen.",
+    sub: "Eine moderne App. Herunterladen, öffnen und einschalten. Keine Schlüssel, keine Einstellungen, keine Kopfschmerzen.",
     ctaPrimary: "Für iOS herunterladen", ctaSecondary: "So funktioniert's", version: "v2.4",
     stats: [
       { v: "5 Sek", l: "Von Installation bis online" },
@@ -283,7 +283,7 @@ const fr: Dict = {
   hero: {
     badge: "Top-10 des apps en Russie",
     titleA: "Internet", titleB: "Sans frontières",
-    sub: "Un accélérateur réseau moderne. Téléchargez, ouvrez et activez. Sans clés, sans réglages, sans tracas.",
+    sub: "Une app moderne. Téléchargez, ouvrez et activez. Sans clés, sans réglages, sans tracas.",
     ctaPrimary: "Télécharger pour iOS", ctaSecondary: "Comment ça marche", version: "v2.4",
     stats: [
       { v: "5 sec", l: "De l'installation à la connexion" },
@@ -336,7 +336,7 @@ const pt: Dict = {
   hero: {
     badge: "Top-10 apps na Rússia",
     titleA: "Internet", titleB: "Sem fronteiras",
-    sub: "Um acelerador de rede moderno. Baixe, abra e ligue. Sem chaves, sem configurações, sem dor de cabeça.",
+    sub: "Um app moderno. Baixe, abra e ligue. Sem chaves, sem configurações, sem dor de cabeça.",
     ctaPrimary: "Baixar para iOS", ctaSecondary: "Como funciona", version: "v2.4",
     stats: [
       { v: "5 seg", l: "Da instalação à conexão" },
@@ -389,7 +389,7 @@ const zh: Dict = {
   hero: {
     badge: "俄罗斯应用前 10",
     titleA: "互联网", titleB: "无边界",
-    sub: "现代网络加速器。下载、打开、开启。无密钥、无设置、无烦恼。",
+    sub: "现代应用。下载、打开、开启。无密钥、无设置、无烦恼。",
     ctaPrimary: "下载 iOS 版", ctaSecondary: "工作原理", version: "v2.4",
     stats: [
       { v: "5 秒", l: "从安装到上网" },
@@ -442,7 +442,7 @@ const ja: Dict = {
   hero: {
     badge: "ロシアのアプリ トップ10",
     titleA: "インターネット", titleB: "国境なし",
-    sub: "モダンなネットワーク・アクセラレーター。ダウンロードして開いてオンにするだけ。鍵も設定も頭痛もなし。",
+    sub: "モダンなアプリ。ダウンロードして開いてオンにするだけ。鍵も設定も頭痛もなし。",
     ctaPrimary: "iOS 版をダウンロード", ctaSecondary: "仕組み", version: "v2.4",
     stats: [
       { v: "5 秒", l: "インストールから接続まで" },
@@ -495,7 +495,7 @@ const ko: Dict = {
   hero: {
     badge: "러시아 앱 톱 10",
     titleA: "인터넷", titleB: "국경 없이",
-    sub: "현대적인 네트워크 가속기. 다운로드하고 열어서 켜기만 하면 됩니다. 키도, 설정도, 두통도 없습니다.",
+    sub: "현대적인 앱. 다운로드하고 열어서 켜기만 하면 됩니다. 키도, 설정도, 두통도 없습니다.",
     ctaPrimary: "iOS용 다운로드", ctaSecondary: "작동 방식", version: "v2.4",
     stats: [
       { v: "5초", l: "설치부터 접속까지" },
@@ -548,7 +548,7 @@ const hi: Dict = {
   hero: {
     badge: "रूस के टॉप-10 ऐप्स में",
     titleA: "इंटरनेट", titleB: "बिना सीमाओं के",
-    sub: "एक आधुनिक नेटवर्क एक्सेलरेटर। डाउनलोड करें, खोलें और चालू करें। कोई कुंजी, कोई सेटिंग्स, कोई परेशानी नहीं।",
+    sub: "एक आधुनिक ऐप। डाउनलोड करें, खोलें और चालू करें। कोई कुंजी, कोई सेटिंग्स, कोई परेशानी नहीं।",
     ctaPrimary: "iOS के लिए डाउनलोड करें", ctaSecondary: "यह कैसे काम करता है", version: "v2.4",
     stats: [
       { v: "5 सेकंड", l: "इंस्टॉल से ऑनलाइन तक" },
@@ -601,7 +601,7 @@ const ar: Dict = {
   hero: {
     badge: "ضمن أفضل 10 تطبيقات في روسيا",
     titleA: "إنترنت", titleB: "بلا حدود",
-    sub: "مُسرّع شبكة حديث. حمّل، افتح وشغّل. بدون مفاتيح، بدون إعدادات، بدون صداع.",
+    sub: "تطبيق حديث. حمّل، افتح وشغّل. بدون مفاتيح، بدون إعدادات، بدون صداع.",
     ctaPrimary: "تحميل لـ iOS", ctaSecondary: "كيف يعمل", version: "v2.4",
     stats: [
       { v: "5 ثوانٍ", l: "من التثبيت إلى الاتصال" },
@@ -654,7 +654,7 @@ const tr: Dict = {
   hero: {
     badge: "Rusya'da ilk 10 uygulama",
     titleA: "İnternet", titleB: "Sınırsız",
-    sub: "Modern bir ağ hızlandırıcı. İndir, aç ve çalıştır. Anahtar yok, ayar yok, baş ağrısı yok.",
+    sub: "Modern bir uygulama. İndir, aç ve çalıştır. Anahtar yok, ayar yok, baş ağrısı yok.",
     ctaPrimary: "iOS için indir", ctaSecondary: "Nasıl çalışır", version: "v2.4",
     stats: [
       { v: "5 sn", l: "Kurulumdan bağlantıya" },
