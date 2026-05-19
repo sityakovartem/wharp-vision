@@ -11,10 +11,11 @@ export function Trial({ d, locale }: { d: Dict; locale: Locale }) {
   if (!d.trial) return null;
   const isRu = locale === "ru";
   return (
-    <section className="relative isolate overflow-hidden py-24">
+    <section className="relative isolate overflow-hidden py-16 md:py-24">
       <div className="absolute left-1/2 top-1/2 -z-10 h-[500px] w-[700px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/15 blur-[140px]" />
 
-      <div className="mx-auto grid max-w-[1600px] grid-cols-1 items-center gap-12 px-6 md:grid-cols-2 md:gap-16">
+      <div className="mx-auto grid max-w-[1600px] grid-cols-1 items-center gap-10 px-4 sm:px-6 md:grid-cols-2 md:gap-16">
+
         <div className="flex justify-center md:justify-end">
           <img
             src={mockup}
