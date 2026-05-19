@@ -38,12 +38,13 @@ function PrivacyPage() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Nav d={d} locale={locale} />
-      <main className="pt-32 pb-24">
-        <article className="mx-auto max-w-3xl px-6">
+      <main className="pt-24 pb-16 sm:pt-32 sm:pb-24">
+        <article className="mx-auto max-w-3xl px-4 sm:px-6">
           <div className="text-mono text-xs uppercase tracking-widest text-primary">
             / {d.footer.privacy.toLowerCase()}
           </div>
-          <h1 className="text-display mt-5 text-5xl uppercase md:text-7xl">
+          <h1 className="text-display mt-5 text-4xl uppercase sm:text-5xl md:text-7xl">
+
             {d.footer.privacy}
           </h1>
 
