@@ -37,11 +37,12 @@ export function Faq({ d }: { d: Dict }) {
                   </span>
                 </div>
                 <div
-                  className={`grid overflow-hidden px-6 transition-all duration-300 md:px-8 ${
-                    isOpen ? "grid-rows-[1fr] pb-6" : "grid-rows-[0fr]"
+                  className={`grid overflow-hidden px-5 transition-all duration-300 sm:px-6 md:px-8 ${
+                    isOpen ? "grid-rows-[1fr] pb-5 sm:pb-6" : "grid-rows-[0fr]"
                   }`}
                 >
                   <p className="min-h-0 max-w-3xl text-base text-muted-foreground md:text-lg">{it.a}</p>
+
                 </div>
               </button>
             );
