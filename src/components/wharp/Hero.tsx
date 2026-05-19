@@ -67,7 +67,7 @@ export function Hero({ d, locale }: { d: Dict; locale: Locale }) {
           )}
         </div>
 
-        <div aria-hidden className="mt-[18rem] md:mt-[24rem]" />
+        <div aria-hidden className="h-[18rem] md:h-[min(34rem,42vw)]" />
       </div>
     </section>
 
