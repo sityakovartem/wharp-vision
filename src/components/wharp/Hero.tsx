@@ -67,9 +67,7 @@ export function Hero({ d, locale }: { d: Dict; locale: Locale }) {
           )}
         </div>
 
-        <div className="mt-56 md:mt-80" />
-
-        <div className="mt-40 grid grid-cols-2 gap-8 md:grid-cols-4">
+        <div className="mt-[40rem] md:mt-[56rem] grid grid-cols-2 gap-8 md:grid-cols-4">
           {d.hero.stats.map((s) => (
             <div key={s.l} className="px-2 py-2 text-center md:text-left">
               <div className="text-display text-4xl text-foreground md:text-5xl">{s.v}</div>
