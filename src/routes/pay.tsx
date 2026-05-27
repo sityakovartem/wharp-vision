@@ -3,6 +3,7 @@ import { useState } from "react";
 import wharpLogo from "@/assets/wharp-logo.svg";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { SUPPORT_URL } from "@/lib/support";
 
 export const Route = createFileRoute("/pay")({
   head: () => ({
