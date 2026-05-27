@@ -1,0 +1,146 @@
+import { useEffect, useState } from "react";
+import {
+  createFileRoute,
+  Outlet,
+  Link,
+  useNavigate,
+  useRouterState,
+} from "@tanstack/react-router";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Headset, LayoutDashboard, BarChart3, LogOut, Loader2 } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+export const Route = createFileRoute("/admin")({
+  component: AdminLayout,
+  head: () => ({
+    meta: [
+      { title: "Поддержка — панель оператора" },
+      { name: "robots", content: "noindex, nofollow" },
+    ],
+  }),
+});
+
+type Guard = "checking" | "ok" | "no-auth" | "no-role";
+
+function AdminLayout() {
+  const navigate = useNavigate();
+  const { location } = useRouterState();
+  const [guard, setGuard] = useState<Guard>("checking");
+  const [email, setEmail] = useState<string>("");
+
+  useEffect(() => {
+    let cancelled = false;
+    const check = async () => {
+      const { data: u } = await supabase.auth.getUser();
+      if (cancelled) return;
+      if (!u.user) {
+        setGuard("no-auth");
+        navigate({ to: "/login", replace: true });
+        return;
+      }
+      setEmail(u.user.email ?? "");
+      const { data: roles } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", u.user.id);
+      if (cancelled) return;
+      const ok = (roles ?? []).some((r) => r.role === "operator" || r.role === "admin");
+      setGuard(ok ? "ok" : "no-role");
+    };
+    check();
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
+      if (!session) navigate({ to: "/login", replace: true });
+    });
+    return () => {
+      cancelled = true;
+      sub.subscription.unsubscribe();
+    };
+  }, [navigate]);
+
+  const signOut = async () => {
+    await supabase.auth.signOut();
+    navigate({ to: "/login", replace: true });
+  };
+
+  if (guard === "checking" || guard === "no-auth") {
+    return (
+      <div className="min-h-[100dvh] grid place-items-center bg-background text-muted-foreground">
+        <Loader2 className="h-6 w-6 animate-spin" />
+      </div>
+    );
+  }
+
+  if (guard === "no-role") {
+    return (
+      <div className="min-h-[100dvh] grid place-items-center bg-background px-4">
+        <div className="max-w-md text-center space-y-4">
+          <h1 className="text-2xl font-semibold">Нет доступа</h1>
+          <p className="text-muted-foreground">
+            Аккаунт <span className="font-mono">{email}</span> не имеет роли оператора.
+            Попросите администратора добавить роль <code>operator</code> для вашего пользователя.
+          </p>
+          <Button variant="outline" onClick={signOut}>Выйти</Button>
+        </div>
+      </div>
+    );
+  }
+
+  const isActive = (to: string) =>
+    to === "/admin"
+      ? location.pathname === "/admin"
+      : location.pathname.startsWith(to);
+
+  return (
+    <div className="min-h-[100dvh] bg-muted/30">
+      <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur">
+        <div className="mx-auto max-w-7xl flex items-center justify-between px-4 sm:px-6 h-14">
+          <div className="flex items-center gap-6">
+            <Link to="/admin" className="flex items-center gap-2 font-semibold">
+              <span className="grid place-items-center h-7 w-7 rounded-lg bg-primary/10 text-primary">
+                <Headset className="h-4 w-4" />
+              </span>
+              wharp support
+            </Link>
+            <nav className="flex items-center gap-1">
+              <Link
+                to="/admin"
+                className={cn(
+                  "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm transition-colors",
+                  isActive("/admin") && !isActive("/admin/stats")
+                    ? "bg-muted text-foreground"
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted/50",
+                )}
+              >
+                <LayoutDashboard className="h-4 w-4" />
+                Тикеты
+              </Link>
+              <Link
+                to="/admin/stats"
+                className={cn(
+                  "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm transition-colors",
+                  isActive("/admin/stats")
+                    ? "bg-muted text-foreground"
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted/50",
+                )}
+              >
+                <BarChart3 className="h-4 w-4" />
+                Статистика
+              </Link>
+            </nav>
+          </div>
+          <div className="flex items-center gap-3">
+            <span className="text-xs text-muted-foreground hidden sm:inline">{email}</span>
+            <Button variant="ghost" size="sm" onClick={signOut} className="gap-1.5">
+              <LogOut className="h-4 w-4" />
+              Выйти
+            </Button>
+          </div>
+        </div>
+      </header>
+      <main className="mx-auto max-w-7xl px-4 sm:px-6 py-6">
+        <Outlet />
+      </main>
+    </div>
+  );
+}

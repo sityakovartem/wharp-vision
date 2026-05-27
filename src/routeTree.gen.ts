@@ -9,10 +9,25 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SupportIndexRouteImport } from './routes/support.index'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as SupportIdRouteImport } from './routes/support.$id'
+import { Route as AdminStatsRouteImport } from './routes/admin.stats'
+import { Route as AdminTicketsIdRouteImport } from './routes/admin.tickets.$id'
 
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -23,44 +38,113 @@ const SupportIndexRoute = SupportIndexRouteImport.update({
   path: '/support/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
 const SupportIdRoute = SupportIdRouteImport.update({
   id: '/support/$id',
   path: '/support/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminStatsRoute = AdminStatsRouteImport.update({
+  id: '/stats',
+  path: '/stats',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminTicketsIdRoute = AdminTicketsIdRouteImport.update({
+  id: '/tickets/$id',
+  path: '/tickets/$id',
+  getParentRoute: () => AdminRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
+  '/login': typeof LoginRoute
+  '/admin/stats': typeof AdminStatsRoute
   '/support/$id': typeof SupportIdRoute
+  '/admin/': typeof AdminIndexRoute
   '/support/': typeof SupportIndexRoute
+  '/admin/tickets/$id': typeof AdminTicketsIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/login': typeof LoginRoute
+  '/admin/stats': typeof AdminStatsRoute
   '/support/$id': typeof SupportIdRoute
+  '/admin': typeof AdminIndexRoute
   '/support': typeof SupportIndexRoute
+  '/admin/tickets/$id': typeof AdminTicketsIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
+  '/login': typeof LoginRoute
+  '/admin/stats': typeof AdminStatsRoute
   '/support/$id': typeof SupportIdRoute
+  '/admin/': typeof AdminIndexRoute
   '/support/': typeof SupportIndexRoute
+  '/admin/tickets/$id': typeof AdminTicketsIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/support/$id' | '/support/'
+  fullPaths:
+    | '/'
+    | '/admin'
+    | '/login'
+    | '/admin/stats'
+    | '/support/$id'
+    | '/admin/'
+    | '/support/'
+    | '/admin/tickets/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/support/$id' | '/support'
-  id: '__root__' | '/' | '/support/$id' | '/support/'
+  to:
+    | '/'
+    | '/login'
+    | '/admin/stats'
+    | '/support/$id'
+    | '/admin'
+    | '/support'
+    | '/admin/tickets/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/admin'
+    | '/login'
+    | '/admin/stats'
+    | '/support/$id'
+    | '/admin/'
+    | '/support/'
+    | '/admin/tickets/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRouteWithChildren
+  LoginRoute: typeof LoginRoute
   SupportIdRoute: typeof SupportIdRoute
   SupportIndexRoute: typeof SupportIndexRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -75,6 +159,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SupportIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/support/$id': {
       id: '/support/$id'
       path: '/support/$id'
@@ -82,11 +173,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SupportIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/stats': {
+      id: '/admin/stats'
+      path: '/stats'
+      fullPath: '/admin/stats'
+      preLoaderRoute: typeof AdminStatsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/tickets/$id': {
+      id: '/admin/tickets/$id'
+      path: '/tickets/$id'
+      fullPath: '/admin/tickets/$id'
+      preLoaderRoute: typeof AdminTicketsIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
   }
 }
 
+interface AdminRouteChildren {
+  AdminStatsRoute: typeof AdminStatsRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+  AdminTicketsIdRoute: typeof AdminTicketsIdRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminStatsRoute: AdminStatsRoute,
+  AdminIndexRoute: AdminIndexRoute,
+  AdminTicketsIdRoute: AdminTicketsIdRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRouteWithChildren,
+  LoginRoute: LoginRoute,
   SupportIdRoute: SupportIdRoute,
   SupportIndexRoute: SupportIndexRoute,
 }
