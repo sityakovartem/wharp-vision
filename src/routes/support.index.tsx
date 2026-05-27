@@ -77,7 +77,7 @@ function SupportPage() {
     try {
       const { data: ticket, error: tErr } = await supabase
         .from("support_tickets")
-        .insert({ subject: subject.slice(0, 200) || null })
+        .insert({ subject: subject.slice(0, 200) || null, topic: topic.slice(0, 100) })
         .select("id")
         .single();
       if (tErr || !ticket) throw tErr ?? new Error("ticket");
