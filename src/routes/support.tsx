@@ -120,15 +120,35 @@ function SupportPage() {
           <form onSubmit={onSubmit} className="mt-10 space-y-5">
             <div className="space-y-2">
               <label className="text-mono text-xs uppercase tracking-widest text-muted-foreground">
-                Тема (необязательно)
+                Тема обращения
               </label>
-              <Input
-                value={subject}
-                onChange={(e) => setSubject(e.target.value)}
-                maxLength={200}
-                placeholder="Например: не подключается"
-              />
+              <Select value={topic} onValueChange={setTopic}>
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="Выбери тему" />
+                </SelectTrigger>
+                <SelectContent>
+                  {TOPICS.map((t) => (
+                    <SelectItem key={t} value={t}>
+                      {t}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
+            {isOther && (
+              <div className="space-y-2">
+                <label className="text-mono text-xs uppercase tracking-widest text-muted-foreground">
+                  Своя тема
+                </label>
+                <Input
+                  value={customSubject}
+                  onChange={(e) => setCustomSubject(e.target.value)}
+                  maxLength={200}
+                  placeholder="Опиши кратко проблему"
+                  required
+                />
+              </div>
+            )}
             <div className="space-y-2">
               <label className="text-mono text-xs uppercase tracking-widest text-muted-foreground">
                 Сообщение
@@ -142,7 +162,11 @@ function SupportPage() {
                 required
               />
             </div>
-            <Button type="submit" disabled={submitting} size="lg">
+            <Button
+              type="submit"
+              disabled={submitting}
+              className="w-full h-14 text-base font-semibold rounded-2xl"
+            >
               {submitting ? "Создаём…" : "Создать обращение"}
             </Button>
           </form>
