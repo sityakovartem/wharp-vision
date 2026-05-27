@@ -564,47 +564,12 @@ function SupportChatPage() {
                         )}
                       </Button>
                     </div>
-
-                    <div className="mt-2 flex items-center justify-between">
-                      <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            className="gap-1.5 text-xs text-muted-foreground hover:text-destructive"
-                          >
-                            <LockKeyhole className="h-3.5 w-3.5" />
-                            Закрыть обращение
-                          </Button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent>
-                          <AlertDialogHeader>
-                            <AlertDialogTitle>Закрыть обращение?</AlertDialogTitle>
-                            <AlertDialogDescription>
-                              После закрытия отправка сообщений будет невозможна.
-                              Если проблема вернётся — создайте новое обращение.
-                            </AlertDialogDescription>
-                          </AlertDialogHeader>
-                          <AlertDialogFooter>
-                            <AlertDialogCancel>Отмена</AlertDialogCancel>
-                            <AlertDialogAction onClick={onClose} disabled={closing}>
-                              {closing ? "Закрываем…" : "Закрыть"}
-                            </AlertDialogAction>
-                          </AlertDialogFooter>
-                        </AlertDialogContent>
-                      </AlertDialog>
-                    </div>
                   </>
                 )}
               </form>
             </div>
           )}
         </div>
-
-        <p className="mt-3 text-center text-[11px] leading-relaxed text-muted-foreground">
-          Сохраните ссылку на чат, чтобы вернуться к обращению позже.
-        </p>
       </div>
     </div>
   );
