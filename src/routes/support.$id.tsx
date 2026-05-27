@@ -440,13 +440,13 @@ function SupportChatPage() {
                           </div>
                         )}
                         {m.body && (
-                          <div className="whitespace-pre-wrap break-words text-sm leading-relaxed">
+                          <div className="whitespace-pre-wrap break-words text-[15px] leading-relaxed">
                             {m.body}
                           </div>
                         )}
                         <div
                           className={cn(
-                            "mt-1 flex items-center justify-end gap-1 text-[10px]",
+                            "mt-1 flex items-center justify-end gap-1 text-[11px]",
                             isUser
                               ? "text-primary-foreground/70"
                               : "text-muted-foreground",
