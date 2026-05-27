@@ -1,22 +1,39 @@
 import { useEffect, useRef, useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { Nav } from "@/components/wharp/Nav";
-import { Footer } from "@/components/wharp/Footer";
-import { DICTS, DEFAULT_LOCALE } from "@/lib/i18n";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import {
+  ArrowLeft,
+  Paperclip,
+  Send,
+  X,
+  FileText,
+  Image as ImageIcon,
+  Check,
+} from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
-const locale = DEFAULT_LOCALE;
-const d = DICTS[locale];
+type Attachment = { url: string; name: string; type: string; size: number };
 
 type Message = {
   id: string;
   ticket_id: string;
   sender: "user" | "operator";
   body: string;
+  attachments: Attachment[] | null;
   created_at: string;
 };
 
@@ -30,30 +47,53 @@ export const Route = createFileRoute("/support/$id")({
   }),
 });
 
+const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
+const MAX_FILES = 5;
+
+function formatTime(iso: string) {
+  try {
+    return new Date(iso).toLocaleTimeString("ru-RU", {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  } catch {
+    return "";
+  }
+}
+
 function SupportChatPage() {
   const { id } = Route.useParams();
+  const navigate = useNavigate();
   const [messages, setMessages] = useState<Message[] | null>(null);
+  const [ticket, setTicket] = useState<{ id: string; status: string } | null>(
+    null,
+  );
   const [ticketExists, setTicketExists] = useState<boolean | null>(null);
   const [body, setBody] = useState("");
+  const [pending, setPending] = useState<File[]>([]);
   const [sending, setSending] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [closing, setClosing] = useState(false);
+  const fileRef = useRef<HTMLInputElement | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+
+  const isClosed = ticket?.status === "closed";
 
   useEffect(() => {
     let cancelled = false;
-
     (async () => {
-      const { data: ticket } = await supabase
+      const { data: t } = await supabase
         .from("support_tickets")
-        .select("id")
+        .select("id,status")
         .eq("id", id)
         .maybeSingle();
       if (cancelled) return;
-      if (!ticket) {
+      if (!t) {
         setTicketExists(false);
         return;
       }
       setTicketExists(true);
+      setTicket(t as { id: string; status: string });
 
       const { data, error } = await supabase
         .from("support_messages")
@@ -88,6 +128,18 @@ function SupportChatPage() {
           });
         },
       )
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "support_tickets",
+          filter: `id=eq.${id}`,
+        },
+        (payload) => {
+          setTicket(payload.new as { id: string; status: string });
+        },
+      )
       .subscribe();
 
     return () => {
@@ -100,136 +152,373 @@ function SupportChatPage() {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages?.length]);
 
+  const onPickFiles = (files: FileList | null) => {
+    if (!files) return;
+    const incoming = Array.from(files);
+    const next: File[] = [...pending];
+    for (const f of incoming) {
+      if (next.length >= MAX_FILES) {
+        toast.error(`Максимум ${MAX_FILES} файлов`);
+        break;
+      }
+      if (f.size > MAX_FILE_SIZE) {
+        toast.error(`${f.name}: больше 10 МБ`);
+        continue;
+      }
+      next.push(f);
+    }
+    setPending(next);
+    if (fileRef.current) fileRef.current.value = "";
+  };
+
+  const removePending = (i: number) => {
+    setPending((p) => p.filter((_, idx) => idx !== i));
+  };
+
+  const uploadAll = async (): Promise<Attachment[]> => {
+    if (pending.length === 0) return [];
+    const out: Attachment[] = [];
+    for (const f of pending) {
+      const ext = f.name.split(".").pop() || "bin";
+      const path = `${id}/${crypto.randomUUID()}.${ext}`;
+      const { error } = await supabase.storage
+        .from("support-attachments")
+        .upload(path, f, { contentType: f.type, upsert: false });
+      if (error) {
+        console.error(error);
+        toast.error(`Не удалось загрузить ${f.name}`);
+        throw error;
+      }
+      const { data } = supabase.storage
+        .from("support-attachments")
+        .getPublicUrl(path);
+      out.push({
+        url: data.publicUrl,
+        name: f.name,
+        type: f.type || "application/octet-stream",
+        size: f.size,
+      });
+    }
+    return out;
+  };
+
   const onSend = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isClosed) return;
     const trimmed = body.trim();
-    if (!trimmed) return;
+    if (!trimmed && pending.length === 0) return;
     if (trimmed.length > 4000) {
       toast.error("Слишком длинное сообщение (максимум 4000 символов)");
       return;
     }
     setSending(true);
-    const { error } = await supabase
-      .from("support_messages")
-      .insert({ ticket_id: id, sender: "user", body: trimmed });
-    setSending(false);
-    if (error) {
-      console.error(error);
+    try {
+      const attachments = await uploadAll();
+      const { error } = await supabase.from("support_messages").insert({
+        ticket_id: id,
+        sender: "user",
+        body: trimmed,
+        attachments,
+      });
+      if (error) throw error;
+      setBody("");
+      setPending([]);
+    } catch (err) {
+      console.error(err);
       toast.error("Не удалось отправить сообщение");
-      return;
+    } finally {
+      setSending(false);
     }
-    setBody("");
   };
 
-  const copyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch {
-      toast.error("Не удалось скопировать ссылку");
+  const onClose = async () => {
+    setClosing(true);
+    const { error } = await supabase
+      .from("support_tickets")
+      .update({ status: "closed", updated_at: new Date().toISOString() })
+      .eq("id", id);
+    setClosing(false);
+    if (error) {
+      console.error(error);
+      toast.error("Не удалось закрыть обращение");
+      return;
     }
+    toast.success("Обращение закрыто");
+    setTicket((t) => (t ? { ...t, status: "closed" } : t));
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <Nav d={d} locale={locale} />
-      <main className="pt-24 pb-16 sm:pt-32 sm:pb-24">
-        <section className="mx-auto max-w-2xl px-4 sm:px-6">
-          <div className="flex items-center justify-between gap-4">
-            <div>
-              <div className="text-mono text-xs uppercase tracking-widest text-primary">
-                / диалог
-              </div>
-              <h1 className="text-display mt-3 text-3xl uppercase sm:text-4xl">
-                Чат с поддержкой
-              </h1>
-            </div>
-            <Link
-              to="/support"
-              className="text-mono text-xs uppercase tracking-widest text-muted-foreground hover:text-foreground"
-            >
-              + новое
-            </Link>
+    <div className="flex h-[100dvh] flex-col bg-background text-foreground">
+      {/* Header */}
+      <header className="flex items-center justify-between gap-3 border-b border-border bg-background/95 px-3 py-3 backdrop-blur sm:px-6">
+        <Link
+          to="/"
+          className="flex items-center gap-2 rounded-xl px-2 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          aria-label="На главную"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          <span className="hidden sm:inline">На главную</span>
+        </Link>
+        <div className="min-w-0 flex-1 text-center">
+          <div className="truncate text-sm font-semibold sm:text-base">
+            Поддержка wharp
           </div>
+          <div className="text-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+            {isClosed ? "обращение закрыто" : "онлайн"}
+          </div>
+        </div>
+        {ticketExists && !isClosed ? (
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-muted-foreground hover:text-destructive"
+              >
+                <X className="h-4 w-4 sm:mr-1.5" />
+                <span className="hidden sm:inline">Закрыть</span>
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Закрыть обращение?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  После закрытия писать сюда будет нельзя. Если проблема
+                  вернётся — создай новое обращение.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Отмена</AlertDialogCancel>
+                <AlertDialogAction onClick={onClose} disabled={closing}>
+                  {closing ? "Закрываем…" : "Закрыть"}
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        ) : (
+          <div className="w-[88px]" />
+        )}
+      </header>
 
+      {/* Messages */}
+      <div ref={scrollRef} className="flex-1 overflow-y-auto px-3 py-4 sm:px-6">
+        <div className="mx-auto max-w-2xl space-y-2">
           {ticketExists === false ? (
-            <div className="mt-10 rounded-2xl border border-border p-6">
+            <div className="mx-auto mt-16 max-w-md rounded-2xl border border-border p-6 text-center">
               <p className="text-muted-foreground">
                 Обращение не найдено. Возможно, ссылка повреждена.
               </p>
-              <Link to="/support" className="mt-4 inline-block">
-                <Button>Создать новое обращение</Button>
-              </Link>
+              <Button
+                className="mt-4"
+                onClick={() => navigate({ to: "/support" })}
+              >
+                Создать новое
+              </Button>
             </div>
+          ) : messages === null ? (
+            <p className="py-10 text-center text-sm text-muted-foreground">
+              Загрузка…
+            </p>
+          ) : messages.length === 0 ? (
+            <p className="py-10 text-center text-sm text-muted-foreground">
+              Напиши первое сообщение — оператор скоро ответит.
+            </p>
           ) : (
-            <>
-              <div className="mt-6 flex items-center gap-3 rounded-xl border border-border bg-muted/30 px-4 py-3">
-                <div className="min-w-0 flex-1">
-                  <div className="text-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-                    Сохрани ссылку, чтобы вернуться к диалогу
-                  </div>
-                  <div className="mt-1 truncate text-sm">
-                    {typeof window !== "undefined" ? window.location.href : ""}
-                  </div>
-                </div>
-                <Button type="button" variant="outline" size="sm" onClick={copyLink}>
-                  {copied ? "Скопировано" : "Копировать"}
-                </Button>
-              </div>
-
-              <div className="mt-6 min-h-[300px] space-y-3 rounded-2xl border border-border p-4 sm:p-6">
-                {messages === null ? (
-                  <p className="text-sm text-muted-foreground">Загрузка…</p>
-                ) : messages.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">Сообщений пока нет.</p>
-                ) : (
-                  messages.map((m) => (
-                    <div
-                      key={m.id}
-                      className={cn(
-                        "flex",
-                        m.sender === "user" ? "justify-end" : "justify-start",
-                      )}
-                    >
+            messages.map((m, idx) => {
+              const prev = messages[idx - 1];
+              const grouped = prev && prev.sender === m.sender;
+              const atts = Array.isArray(m.attachments) ? m.attachments : [];
+              const isUser = m.sender === "user";
+              return (
+                <div
+                  key={m.id}
+                  className={cn(
+                    "flex",
+                    isUser ? "justify-end" : "justify-start",
+                    grouped ? "mt-0.5" : "mt-3",
+                  )}
+                >
+                  <div
+                    className={cn(
+                      "max-w-[78%] rounded-2xl px-3.5 py-2 shadow-sm",
+                      isUser
+                        ? "rounded-br-md bg-primary text-primary-foreground"
+                        : "rounded-bl-md bg-muted text-foreground",
+                    )}
+                  >
+                    {atts.length > 0 && (
                       <div
                         className={cn(
-                          "max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-2 text-sm leading-relaxed",
-                          m.sender === "user"
-                            ? "bg-primary text-primary-foreground"
-                            : "bg-muted text-foreground",
+                          "mb-1.5 space-y-1.5",
+                          m.body ? "" : "mb-0",
                         )}
                       >
-                        <div className="text-mono mb-1 text-[10px] uppercase tracking-widest opacity-70">
-                          {m.sender === "user" ? "Ты" : "Оператор"}
-                        </div>
+                        {atts.map((a, i) =>
+                          a.type.startsWith("image/") ? (
+                            <a
+                              key={i}
+                              href={a.url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="block overflow-hidden rounded-xl"
+                            >
+                              <img
+                                src={a.url}
+                                alt={a.name}
+                                className="max-h-72 w-full object-cover"
+                                loading="lazy"
+                              />
+                            </a>
+                          ) : (
+                            <a
+                              key={i}
+                              href={a.url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className={cn(
+                                "flex items-center gap-2 rounded-xl px-2.5 py-2 text-xs",
+                                isUser
+                                  ? "bg-primary-foreground/15 hover:bg-primary-foreground/25"
+                                  : "bg-background/60 hover:bg-background",
+                              )}
+                            >
+                              <FileText className="h-4 w-4 shrink-0" />
+                              <span className="truncate">{a.name}</span>
+                            </a>
+                          ),
+                        )}
+                      </div>
+                    )}
+                    {m.body && (
+                      <div className="whitespace-pre-wrap break-words text-sm leading-relaxed">
                         {m.body}
                       </div>
+                    )}
+                    <div
+                      className={cn(
+                        "mt-1 flex items-center justify-end gap-1 text-[10px]",
+                        isUser
+                          ? "text-primary-foreground/70"
+                          : "text-muted-foreground",
+                      )}
+                    >
+                      {formatTime(m.created_at)}
+                      {isUser && <Check className="h-3 w-3" />}
                     </div>
-                  ))
-                )}
-                <div ref={bottomRef} />
-              </div>
+                  </div>
+                </div>
+              );
+            })
+          )}
+          <div ref={bottomRef} />
+        </div>
+      </div>
 
-              <form onSubmit={onSend} className="mt-4 space-y-3">
-                <Textarea
-                  value={body}
-                  onChange={(e) => setBody(e.target.value)}
-                  maxLength={4000}
-                  rows={3}
-                  placeholder="Напиши сообщение…"
-                />
-                <div className="flex justify-end">
-                  <Button type="submit" disabled={sending || !body.trim()}>
-                    {sending ? "Отправляем…" : "Отправить"}
+      {/* Composer */}
+      {ticketExists && (
+        <div className="border-t border-border bg-background/95 px-3 py-3 backdrop-blur sm:px-6">
+          <form onSubmit={onSend} className="mx-auto max-w-2xl">
+            {isClosed ? (
+              <div className="rounded-2xl bg-muted px-4 py-3 text-center text-sm text-muted-foreground">
+                Обращение закрыто.{" "}
+                <Link
+                  to="/support"
+                  className="font-medium text-foreground underline underline-offset-4"
+                >
+                  Создать новое
+                </Link>
+              </div>
+            ) : (
+              <>
+                {pending.length > 0 && (
+                  <div className="mb-2 flex flex-wrap gap-2">
+                    {pending.map((f, i) => {
+                      const isImg = f.type.startsWith("image/");
+                      const url = isImg ? URL.createObjectURL(f) : null;
+                      return (
+                        <div
+                          key={i}
+                          className="group relative flex items-center gap-2 rounded-xl border border-border bg-muted/50 py-1.5 pl-2 pr-7 text-xs"
+                        >
+                          {isImg && url ? (
+                            <img
+                              src={url}
+                              alt={f.name}
+                              className="h-8 w-8 rounded-md object-cover"
+                            />
+                          ) : (
+                            <FileText className="h-4 w-4 text-muted-foreground" />
+                          )}
+                          <span className="max-w-[140px] truncate">
+                            {f.name}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => removePending(i)}
+                            className="absolute right-1 top-1 rounded-full p-0.5 text-muted-foreground hover:bg-background hover:text-foreground"
+                            aria-label="Убрать"
+                          >
+                            <X className="h-3 w-3" />
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+                <div className="flex items-end gap-2 rounded-3xl border border-border bg-muted/40 px-2 py-1.5">
+                  <input
+                    ref={fileRef}
+                    type="file"
+                    multiple
+                    accept="image/*,application/pdf,.doc,.docx,.txt,.zip,.log"
+                    className="hidden"
+                    onChange={(e) => onPickFiles(e.target.files)}
+                  />
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="ghost"
+                    onClick={() => fileRef.current?.click()}
+                    className="h-10 w-10 shrink-0 rounded-full text-muted-foreground hover:text-foreground"
+                    aria-label="Прикрепить файл"
+                  >
+                    <Paperclip className="h-5 w-5" />
+                  </Button>
+                  <Textarea
+                    value={body}
+                    onChange={(e) => setBody(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && !e.shiftKey) {
+                        e.preventDefault();
+                        onSend(e as unknown as React.FormEvent);
+                      }
+                    }}
+                    maxLength={4000}
+                    rows={1}
+                    placeholder="Сообщение"
+                    className="max-h-40 min-h-[40px] flex-1 resize-none border-0 bg-transparent px-1 py-2 text-base shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
+                  />
+                  <Button
+                    type="submit"
+                    size="icon"
+                    disabled={
+                      sending || (!body.trim() && pending.length === 0)
+                    }
+                    className="h-10 w-10 shrink-0 rounded-full"
+                    aria-label="Отправить"
+                  >
+                    {sending ? (
+                      <ImageIcon className="h-4 w-4 animate-pulse" />
+                    ) : (
+                      <Send className="h-4 w-4" />
+                    )}
                   </Button>
                 </div>
-              </form>
-            </>
-          )}
-        </section>
-      </main>
-      <Footer d={d} locale={locale} />
+              </>
+            )}
+          </form>
+        </div>
+      )}
     </div>
   );
 }
