@@ -13,6 +13,9 @@ import {
   FileText,
   Image as ImageIcon,
   Check,
+  Link2,
+  Copy,
+  LockKeyhole,
 } from "lucide-react";
 import {
   AlertDialog,
@@ -47,7 +50,7 @@ export const Route = createFileRoute("/support/$id")({
   }),
 });
 
-const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
+const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const MAX_FILES = 5;
 
 function formatTime(iso: string) {
@@ -73,11 +76,18 @@ function SupportChatPage() {
   const [pending, setPending] = useState<File[]>([]);
   const [sending, setSending] = useState(false);
   const [closing, setClosing] = useState(false);
+  const [chatUrl, setChatUrl] = useState("");
   const fileRef = useRef<HTMLInputElement | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
   const isClosed = ticket?.status === "closed";
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      setChatUrl(`${window.location.origin}/support/${id}`);
+    }
+  }, [id]);
 
   useEffect(() => {
     let cancelled = false;
@@ -247,278 +257,316 @@ function SupportChatPage() {
     setTicket((t) => (t ? { ...t, status: "closed" } : t));
   };
 
-  return (
-    <div className="flex h-[100dvh] flex-col bg-background text-foreground">
-      {/* Header */}
-      <header className="flex items-center justify-between gap-3 border-b border-border bg-background/95 px-3 py-3 backdrop-blur sm:px-6">
-        <Link
-          to="/"
-          className="flex items-center gap-2 rounded-xl px-2 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-          aria-label="На главную"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          <span className="hidden sm:inline">На главную</span>
-        </Link>
-        <div className="min-w-0 flex-1 text-center">
-          <div className="truncate text-sm font-semibold sm:text-base">
-            Поддержка wharp
-          </div>
-          <div className="text-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-            {isClosed ? "обращение закрыто" : "онлайн"}
-          </div>
-        </div>
-        {ticketExists && !isClosed ? (
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="text-muted-foreground hover:text-destructive"
-              >
-                <X className="h-4 w-4 sm:mr-1.5" />
-                <span className="hidden sm:inline">Закрыть</span>
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Закрыть обращение?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  После закрытия писать сюда будет нельзя. Если проблема
-                  вернётся — создай новое обращение.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Отмена</AlertDialogCancel>
-                <AlertDialogAction onClick={onClose} disabled={closing}>
-                  {closing ? "Закрываем…" : "Закрыть"}
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-        ) : (
-          <div className="w-[88px]" />
-        )}
-      </header>
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(chatUrl);
+      toast.success("Ссылка скопирована");
+    } catch {
+      toast.error("Не удалось скопировать");
+    }
+  };
 
-      {/* Messages */}
-      <div ref={scrollRef} className="flex-1 overflow-y-auto px-3 py-4 sm:px-6">
-        <div className="mx-auto max-w-2xl space-y-2">
-          {ticketExists === false ? (
-            <div className="mx-auto mt-16 max-w-md rounded-2xl border border-border p-6 text-center">
-              <p className="text-muted-foreground">
-                Обращение не найдено. Возможно, ссылка повреждена.
-              </p>
-              <Button
-                className="mt-4"
-                onClick={() => navigate({ to: "/support" })}
-              >
-                Создать новое
-              </Button>
+  return (
+    <div className="min-h-[100dvh] bg-background py-6 px-3 sm:py-10 sm:px-6">
+      <div className="mx-auto w-full max-w-2xl">
+        {/* Top bar */}
+        <div className="mb-4 flex items-center justify-between">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 rounded-xl px-2 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            На главную
+          </Link>
+          <button
+            type="button"
+            onClick={copyLink}
+            className="inline-flex items-center gap-2 rounded-xl px-2 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            aria-label="Скопировать ссылку на чат"
+          >
+            <Link2 className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Ссылка на чат</span>
+            <Copy className="h-3.5 w-3.5" />
+          </button>
+        </div>
+
+        {/* Chat card */}
+        <div className="flex h-[78dvh] min-h-[520px] flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-xl">
+          {/* Header */}
+          <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
+            <div className="min-w-0">
+              <div className="truncate text-base font-semibold">
+                Поддержка wharp
+              </div>
+              <div className="text-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                обращение #{id.slice(0, 8)}
+              </div>
             </div>
-          ) : messages === null ? (
-            <p className="py-10 text-center text-sm text-muted-foreground">
-              Загрузка…
-            </p>
-          ) : messages.length === 0 ? (
-            <p className="py-10 text-center text-sm text-muted-foreground">
-              Напиши первое сообщение — оператор скоро ответит.
-            </p>
-          ) : (
-            messages.map((m, idx) => {
-              const prev = messages[idx - 1];
-              const grouped = prev && prev.sender === m.sender;
-              const atts = Array.isArray(m.attachments) ? m.attachments : [];
-              const isUser = m.sender === "user";
-              return (
-                <div
-                  key={m.id}
-                  className={cn(
-                    "flex",
-                    isUser ? "justify-end" : "justify-start",
-                    grouped ? "mt-0.5" : "mt-3",
-                  )}
-                >
-                  <div
-                    className={cn(
-                      "max-w-[78%] rounded-2xl px-3.5 py-2 shadow-sm",
-                      isUser
-                        ? "rounded-br-md bg-primary text-primary-foreground"
-                        : "rounded-bl-md bg-muted text-foreground",
-                    )}
+            {ticketExists && !isClosed ? (
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="gap-1.5 border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive"
                   >
-                    {atts.length > 0 && (
-                      <div
-                        className={cn(
-                          "mb-1.5 space-y-1.5",
-                          m.body ? "" : "mb-0",
-                        )}
-                      >
-                        {atts.map((a, i) =>
-                          a.type.startsWith("image/") ? (
-                            <a
-                              key={i}
-                              href={a.url}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="block overflow-hidden rounded-xl"
-                            >
-                              <img
-                                src={a.url}
-                                alt={a.name}
-                                className="max-h-72 w-full object-cover"
-                                loading="lazy"
-                              />
-                            </a>
-                          ) : (
-                            <a
-                              key={i}
-                              href={a.url}
-                              target="_blank"
-                              rel="noreferrer"
-                              className={cn(
-                                "flex items-center gap-2 rounded-xl px-2.5 py-2 text-xs",
-                                isUser
-                                  ? "bg-primary-foreground/15 hover:bg-primary-foreground/25"
-                                  : "bg-background/60 hover:bg-background",
-                              )}
-                            >
-                              <FileText className="h-4 w-4 shrink-0" />
-                              <span className="truncate">{a.name}</span>
-                            </a>
-                          ),
-                        )}
-                      </div>
-                    )}
-                    {m.body && (
-                      <div className="whitespace-pre-wrap break-words text-sm leading-relaxed">
-                        {m.body}
-                      </div>
-                    )}
+                    <LockKeyhole className="h-3.5 w-3.5" />
+                    Завершить обращение
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Завершить обращение?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      После завершения писать сюда будет нельзя. Если проблема
+                      вернётся — создай новое обращение.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Отмена</AlertDialogCancel>
+                    <AlertDialogAction onClick={onClose} disabled={closing}>
+                      {closing ? "Завершаем…" : "Завершить"}
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            ) : isClosed ? (
+              <span className="rounded-full bg-muted px-3 py-1 text-[11px] uppercase tracking-wider text-muted-foreground">
+                завершено
+              </span>
+            ) : null}
+          </header>
+
+          {/* Messages */}
+          <div
+            ref={scrollRef}
+            className="flex-1 overflow-y-auto bg-muted/20 px-3 py-4 sm:px-5"
+          >
+            <div className="space-y-2">
+              {ticketExists === false ? (
+                <div className="mx-auto mt-12 max-w-md rounded-2xl border border-border bg-background p-6 text-center">
+                  <p className="text-muted-foreground">
+                    Обращение не найдено. Возможно, ссылка повреждена.
+                  </p>
+                  <Button
+                    className="mt-4"
+                    onClick={() => navigate({ to: "/support" })}
+                  >
+                    Создать новое
+                  </Button>
+                </div>
+              ) : messages === null ? (
+                <p className="py-10 text-center text-sm text-muted-foreground">
+                  Загрузка…
+                </p>
+              ) : messages.length === 0 ? (
+                <p className="py-10 text-center text-sm text-muted-foreground">
+                  Напиши первое сообщение — оператор скоро ответит.
+                </p>
+              ) : (
+                messages.map((m, idx) => {
+                  const prev = messages[idx - 1];
+                  const grouped = prev && prev.sender === m.sender;
+                  const atts = Array.isArray(m.attachments)
+                    ? m.attachments
+                    : [];
+                  const isUser = m.sender === "user";
+                  return (
                     <div
+                      key={m.id}
                       className={cn(
-                        "mt-1 flex items-center justify-end gap-1 text-[10px]",
-                        isUser
-                          ? "text-primary-foreground/70"
-                          : "text-muted-foreground",
+                        "flex",
+                        isUser ? "justify-end" : "justify-start",
+                        grouped ? "mt-0.5" : "mt-3",
                       )}
                     >
-                      {formatTime(m.created_at)}
-                      {isUser && <Check className="h-3 w-3" />}
-                    </div>
-                  </div>
-                </div>
-              );
-            })
-          )}
-          <div ref={bottomRef} />
-        </div>
-      </div>
-
-      {/* Composer */}
-      {ticketExists && (
-        <div className="border-t border-border bg-background/95 px-3 py-3 backdrop-blur sm:px-6">
-          <form onSubmit={onSend} className="mx-auto max-w-2xl">
-            {isClosed ? (
-              <div className="rounded-2xl bg-muted px-4 py-3 text-center text-sm text-muted-foreground">
-                Обращение закрыто.{" "}
-                <Link
-                  to="/support"
-                  className="font-medium text-foreground underline underline-offset-4"
-                >
-                  Создать новое
-                </Link>
-              </div>
-            ) : (
-              <>
-                {pending.length > 0 && (
-                  <div className="mb-2 flex flex-wrap gap-2">
-                    {pending.map((f, i) => {
-                      const isImg = f.type.startsWith("image/");
-                      const url = isImg ? URL.createObjectURL(f) : null;
-                      return (
-                        <div
-                          key={i}
-                          className="group relative flex items-center gap-2 rounded-xl border border-border bg-muted/50 py-1.5 pl-2 pr-7 text-xs"
-                        >
-                          {isImg && url ? (
-                            <img
-                              src={url}
-                              alt={f.name}
-                              className="h-8 w-8 rounded-md object-cover"
-                            />
-                          ) : (
-                            <FileText className="h-4 w-4 text-muted-foreground" />
-                          )}
-                          <span className="max-w-[140px] truncate">
-                            {f.name}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => removePending(i)}
-                            className="absolute right-1 top-1 rounded-full p-0.5 text-muted-foreground hover:bg-background hover:text-foreground"
-                            aria-label="Убрать"
+                      <div
+                        className={cn(
+                          "max-w-[78%] rounded-2xl px-3.5 py-2 shadow-sm",
+                          isUser
+                            ? "rounded-br-md bg-primary text-primary-foreground"
+                            : "rounded-bl-md bg-background text-foreground",
+                        )}
+                      >
+                        {atts.length > 0 && (
+                          <div
+                            className={cn(
+                              "mb-1.5 space-y-1.5",
+                              m.body ? "" : "mb-0",
+                            )}
                           >
-                            <X className="h-3 w-3" />
-                          </button>
+                            {atts.map((a, i) =>
+                              a.type.startsWith("image/") ? (
+                                <a
+                                  key={i}
+                                  href={a.url}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="block overflow-hidden rounded-xl"
+                                >
+                                  <img
+                                    src={a.url}
+                                    alt={a.name}
+                                    className="max-h-72 w-full object-cover"
+                                    loading="lazy"
+                                  />
+                                </a>
+                              ) : (
+                                <a
+                                  key={i}
+                                  href={a.url}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className={cn(
+                                    "flex items-center gap-2 rounded-xl px-2.5 py-2 text-xs",
+                                    isUser
+                                      ? "bg-primary-foreground/15 hover:bg-primary-foreground/25"
+                                      : "bg-muted hover:bg-muted/70",
+                                  )}
+                                >
+                                  <FileText className="h-4 w-4 shrink-0" />
+                                  <span className="truncate">{a.name}</span>
+                                </a>
+                              ),
+                            )}
+                          </div>
+                        )}
+                        {m.body && (
+                          <div className="whitespace-pre-wrap break-words text-sm leading-relaxed">
+                            {m.body}
+                          </div>
+                        )}
+                        <div
+                          className={cn(
+                            "mt-1 flex items-center justify-end gap-1 text-[10px]",
+                            isUser
+                              ? "text-primary-foreground/70"
+                              : "text-muted-foreground",
+                          )}
+                        >
+                          {formatTime(m.created_at)}
+                          {isUser && <Check className="h-3 w-3" />}
                         </div>
-                      );
-                    })}
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+              <div ref={bottomRef} />
+            </div>
+          </div>
+
+          {/* Composer */}
+          {ticketExists && (
+            <div className="border-t border-border bg-card px-3 py-3 sm:px-5">
+              <form onSubmit={onSend}>
+                {isClosed ? (
+                  <div className="rounded-2xl bg-muted px-4 py-3 text-center text-sm text-muted-foreground">
+                    Обращение завершено.{" "}
+                    <Link
+                      to="/support"
+                      className="font-medium text-foreground underline underline-offset-4"
+                    >
+                      Создать новое
+                    </Link>
                   </div>
-                )}
-                <div className="flex items-end gap-2 rounded-3xl border border-border bg-muted/40 px-2 py-1.5">
-                  <input
-                    ref={fileRef}
-                    type="file"
-                    multiple
-                    accept="image/*,application/pdf,.doc,.docx,.txt,.zip,.log"
-                    className="hidden"
-                    onChange={(e) => onPickFiles(e.target.files)}
-                  />
-                  <Button
-                    type="button"
-                    size="icon"
-                    variant="ghost"
-                    onClick={() => fileRef.current?.click()}
-                    className="h-10 w-10 shrink-0 rounded-full text-muted-foreground hover:text-foreground"
-                    aria-label="Прикрепить файл"
-                  >
-                    <Paperclip className="h-5 w-5" />
-                  </Button>
-                  <Textarea
-                    value={body}
-                    onChange={(e) => setBody(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" && !e.shiftKey) {
-                        e.preventDefault();
-                        onSend(e as unknown as React.FormEvent);
-                      }
-                    }}
-                    maxLength={4000}
-                    rows={1}
-                    placeholder="Сообщение"
-                    className="max-h-40 min-h-[40px] flex-1 resize-none border-0 bg-transparent px-1 py-2 text-base shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
-                  />
-                  <Button
-                    type="submit"
-                    size="icon"
-                    disabled={
-                      sending || (!body.trim() && pending.length === 0)
-                    }
-                    className="h-10 w-10 shrink-0 rounded-full"
-                    aria-label="Отправить"
-                  >
-                    {sending ? (
-                      <ImageIcon className="h-4 w-4 animate-pulse" />
-                    ) : (
-                      <Send className="h-4 w-4" />
+                ) : (
+                  <>
+                    {pending.length > 0 && (
+                      <div className="mb-2 flex flex-wrap gap-2">
+                        {pending.map((f, i) => {
+                          const isImg = f.type.startsWith("image/");
+                          const url = isImg ? URL.createObjectURL(f) : null;
+                          return (
+                            <div
+                              key={i}
+                              className="group relative flex items-center gap-2 rounded-xl border border-border bg-muted/50 py-1.5 pl-2 pr-7 text-xs"
+                            >
+                              {isImg && url ? (
+                                <img
+                                  src={url}
+                                  alt={f.name}
+                                  className="h-8 w-8 rounded-md object-cover"
+                                />
+                              ) : (
+                                <FileText className="h-4 w-4 text-muted-foreground" />
+                              )}
+                              <span className="max-w-[140px] truncate">
+                                {f.name}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => removePending(i)}
+                                className="absolute right-1 top-1 rounded-full p-0.5 text-muted-foreground hover:bg-background hover:text-foreground"
+                                aria-label="Убрать"
+                              >
+                                <X className="h-3 w-3" />
+                              </button>
+                            </div>
+                          );
+                        })}
+                      </div>
                     )}
-                  </Button>
-                </div>
-              </>
-            )}
-          </form>
+                    <div className="flex items-end gap-2 rounded-3xl border border-border bg-muted/40 px-2 py-1.5">
+                      <input
+                        ref={fileRef}
+                        type="file"
+                        multiple
+                        accept="image/*,application/pdf,.doc,.docx,.txt,.zip,.log"
+                        className="hidden"
+                        onChange={(e) => onPickFiles(e.target.files)}
+                      />
+                      <Button
+                        type="button"
+                        size="icon"
+                        variant="ghost"
+                        onClick={() => fileRef.current?.click()}
+                        className="h-10 w-10 shrink-0 rounded-full text-muted-foreground hover:text-foreground"
+                        aria-label="Прикрепить файл"
+                      >
+                        <Paperclip className="h-5 w-5" />
+                      </Button>
+                      <Textarea
+                        value={body}
+                        onChange={(e) => setBody(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" && !e.shiftKey) {
+                            e.preventDefault();
+                            onSend(e as unknown as React.FormEvent);
+                          }
+                        }}
+                        maxLength={4000}
+                        rows={1}
+                        placeholder="Сообщение"
+                        className="max-h-40 min-h-[40px] flex-1 resize-none border-0 bg-transparent px-1 py-2 text-base shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
+                      />
+                      <Button
+                        type="submit"
+                        size="icon"
+                        disabled={
+                          sending || (!body.trim() && pending.length === 0)
+                        }
+                        className="h-10 w-10 shrink-0 rounded-full"
+                        aria-label="Отправить"
+                      >
+                        {sending ? (
+                          <ImageIcon className="h-4 w-4 animate-pulse" />
+                        ) : (
+                          <Send className="h-4 w-4" />
+                        )}
+                      </Button>
+                    </div>
+                  </>
+                )}
+              </form>
+            </div>
+          )}
         </div>
-      )}
+
+        <p className="mt-3 text-center text-[11px] text-muted-foreground">
+          Сохрани ссылку на чат — по ней можно вернуться к обращению позже.
+        </p>
+      </div>
     </div>
   );
 }
