@@ -179,7 +179,6 @@ function SupportPage() {
           </form>
         </section>
       </main>
-      <Footer d={d} locale={locale} />
     </div>
   );
 }
