@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { SUPPORT_URL } from "@/lib/support";
 
-export const Route = createFileRoute("/pay")({
+export const Route = createFileRoute("/pay/")({
   head: () => {
     const title = "Оплата подписки — wharp";
     const description = "Выбери срок подписки wharp и переходи к безопасной оплате.";

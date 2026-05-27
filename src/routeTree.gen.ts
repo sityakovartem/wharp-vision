@@ -13,8 +13,8 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as PrivacyRouteImport } from './routes/privacy'
-import { Route as PayRouteImport } from './routes/pay'
 import { Route as Char123LocaleChar125IndexRouteImport } from './routes/{-$locale}/index'
+import { Route as PayIndexRouteImport } from './routes/pay.index'
 import { Route as SupportIdRouteImport } from './routes/support.$id'
 import { Route as PaySuccessRouteImport } from './routes/pay.success'
 import { Route as PayFailedRouteImport } from './routes/pay.failed'
@@ -39,17 +39,17 @@ const PrivacyRoute = PrivacyRouteImport.update({
   path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PayRoute = PayRouteImport.update({
-  id: '/pay',
-  path: '/pay',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const Char123LocaleChar125IndexRoute =
   Char123LocaleChar125IndexRouteImport.update({
     id: '/{-$locale}/',
     path: '/{-$locale}/',
     getParentRoute: () => rootRouteImport,
   } as any)
+const PayIndexRoute = PayIndexRouteImport.update({
+  id: '/pay/',
+  path: '/pay/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SupportIdRoute = SupportIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -67,7 +67,6 @@ const PayFailedRoute = PayFailedRouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/pay': typeof PayRouteWithChildren
   '/privacy': typeof PrivacyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/support': typeof SupportRouteWithChildren
@@ -75,10 +74,10 @@ export interface FileRoutesByFullPath {
   '/pay/failed': typeof PayFailedRoute
   '/pay/success': typeof PaySuccessRoute
   '/support/$id': typeof SupportIdRoute
+  '/pay/': typeof PayIndexRoute
   '/{-$locale}/': typeof Char123LocaleChar125IndexRoute
 }
 export interface FileRoutesByTo {
-  '/pay': typeof PayRouteWithChildren
   '/privacy': typeof PrivacyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/support': typeof SupportRouteWithChildren
@@ -86,11 +85,11 @@ export interface FileRoutesByTo {
   '/pay/failed': typeof PayFailedRoute
   '/pay/success': typeof PaySuccessRoute
   '/support/$id': typeof SupportIdRoute
+  '/pay': typeof PayIndexRoute
   '/{-$locale}': typeof Char123LocaleChar125IndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/pay': typeof PayRouteWithChildren
   '/privacy': typeof PrivacyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/support': typeof SupportRouteWithChildren
@@ -98,12 +97,12 @@ export interface FileRoutesById {
   '/pay/failed': typeof PayFailedRoute
   '/pay/success': typeof PaySuccessRoute
   '/support/$id': typeof SupportIdRoute
+  '/pay/': typeof PayIndexRoute
   '/{-$locale}/': typeof Char123LocaleChar125IndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    | '/pay'
     | '/privacy'
     | '/sitemap.xml'
     | '/support'
@@ -111,10 +110,10 @@ export interface FileRouteTypes {
     | '/pay/failed'
     | '/pay/success'
     | '/support/$id'
+    | '/pay/'
     | '/{-$locale}/'
   fileRoutesByTo: FileRoutesByTo
   to:
-    | '/pay'
     | '/privacy'
     | '/sitemap.xml'
     | '/support'
@@ -122,10 +121,10 @@ export interface FileRouteTypes {
     | '/pay/failed'
     | '/pay/success'
     | '/support/$id'
+    | '/pay'
     | '/{-$locale}'
   id:
     | '__root__'
-    | '/pay'
     | '/privacy'
     | '/sitemap.xml'
     | '/support'
@@ -133,15 +132,16 @@ export interface FileRouteTypes {
     | '/pay/failed'
     | '/pay/success'
     | '/support/$id'
+    | '/pay/'
     | '/{-$locale}/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  PayRoute: typeof PayRouteWithChildren
   PrivacyRoute: typeof PrivacyRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SupportRoute: typeof SupportRouteWithChildren
   TermsRoute: typeof TermsRoute
+  PayIndexRoute: typeof PayIndexRoute
   Char123LocaleChar125IndexRoute: typeof Char123LocaleChar125IndexRoute
 }
 
@@ -175,18 +175,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/pay': {
-      id: '/pay'
-      path: '/pay'
-      fullPath: '/pay'
-      preLoaderRoute: typeof PayRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/{-$locale}/': {
       id: '/{-$locale}/'
       path: '/{-$locale}'
       fullPath: '/{-$locale}/'
       preLoaderRoute: typeof Char123LocaleChar125IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pay/': {
+      id: '/pay/'
+      path: '/pay'
+      fullPath: '/pay/'
+      preLoaderRoute: typeof PayIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/support/$id': {
@@ -213,18 +213,6 @@ declare module '@tanstack/react-router' {
   }
 }
 
-interface PayRouteChildren {
-  PayFailedRoute: typeof PayFailedRoute
-  PaySuccessRoute: typeof PaySuccessRoute
-}
-
-const PayRouteChildren: PayRouteChildren = {
-  PayFailedRoute: PayFailedRoute,
-  PaySuccessRoute: PaySuccessRoute,
-}
-
-const PayRouteWithChildren = PayRoute._addFileChildren(PayRouteChildren)
-
 interface SupportRouteChildren {
   SupportIdRoute: typeof SupportIdRoute
 }
@@ -237,13 +225,23 @@ const SupportRouteWithChildren =
   SupportRoute._addFileChildren(SupportRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
-  PayRoute: PayRouteWithChildren,
   PrivacyRoute: PrivacyRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SupportRoute: SupportRouteWithChildren,
   TermsRoute: TermsRoute,
+  PayIndexRoute: PayIndexRoute,
   Char123LocaleChar125IndexRoute: Char123LocaleChar125IndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
