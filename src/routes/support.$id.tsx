@@ -268,37 +268,54 @@ function SupportChatPage() {
   return (
     <div className="min-h-[100dvh] bg-background py-6 px-3 sm:py-10 sm:px-6">
       <div className="mx-auto w-full max-w-2xl">
-        {/* Top bar */}
-        <div className="mb-4">
-          <button
-            type="button"
-            onClick={copyLink}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-primary/20 bg-primary/5 px-3 py-2.5 text-sm font-medium text-primary transition-colors hover:bg-primary/10"
-            aria-label="Скопировать ссылку на чат"
-          >
-            <Link2 className="h-4 w-4" />
-            Ссылка на чат
-            <Copy className="h-3.5 w-3.5 opacity-70" />
-          </button>
-        </div>
-
         {/* Chat card */}
-        <div className="flex h-[78dvh] min-h-[520px] flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-xl">
+        <div className="flex h-[82dvh] min-h-[520px] flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-xl">
           {/* Header */}
           <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
             <div className="min-w-0">
-              <div className="truncate text-base font-semibold">
+              <div className="truncate text-lg font-semibold">
                 Поддержка wharp
               </div>
-              <div className="text-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+              <div className="text-mono text-[11px] uppercase tracking-widest text-muted-foreground">
                 обращение #{id.slice(0, 8)}
               </div>
             </div>
-            {isClosed ? (
-              <span className="rounded-full bg-muted px-3 py-1 text-[11px] uppercase tracking-wider text-muted-foreground">
-                завершено
-              </span>
-            ) : null}
+            <div className="flex items-center gap-2">
+              {isClosed ? (
+                <span className="rounded-full bg-muted px-3 py-1 text-xs uppercase tracking-wider text-muted-foreground">
+                  завершено
+                </span>
+              ) : ticketExists ? (
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="gap-1.5 rounded-full"
+                    >
+                      <LockKeyhole className="h-4 w-4" />
+                      Закрыть обращение
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Закрыть обращение?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        После закрытия отправка сообщений будет невозможна.
+                        Если проблема вернётся — создайте новое обращение.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Отмена</AlertDialogCancel>
+                      <AlertDialogAction onClick={onClose} disabled={closing}>
+                        {closing ? "Закрываем…" : "Закрыть"}
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+              ) : null}
+            </div>
           </header>
 
           {/* Messages */}
