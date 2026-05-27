@@ -5,8 +5,15 @@ import { Footer } from "@/components/wharp/Footer";
 import { DICTS, DEFAULT_LOCALE } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 
 const locale = DEFAULT_LOCALE;
@@ -33,11 +40,25 @@ export const Route = createFileRoute("/support")({
   },
 });
 
+const TOPICS = [
+  "Не работает ВПН",
+  "Не могу оплатить",
+  "Низкая скорость",
+  "Не открываются сайты",
+  "Не работает Telegram",
+  "Проблема с приложением",
+  "Другая",
+];
+
 function SupportPage() {
   const navigate = useNavigate();
-  const [subject, setSubject] = useState("");
+  const [topic, setTopic] = useState("");
+  const [customSubject, setCustomSubject] = useState("");
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
+
+  const isOther = topic === "Другая";
+  const subject = isOther ? customSubject.trim() : topic;
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -50,11 +71,19 @@ function SupportPage() {
       toast.error("Слишком длинное сообщение (максимум 4000 символов)");
       return;
     }
+    if (!topic) {
+      toast.error("Выбери тему обращения");
+      return;
+    }
+    if (isOther && !subject) {
+      toast.error("Укажи тему обращения");
+      return;
+    }
     setSubmitting(true);
     try {
       const { data: ticket, error: tErr } = await supabase
         .from("support_tickets")
-        .insert({ subject: subject.trim().slice(0, 200) || null })
+        .insert({ subject: subject.slice(0, 200) || null })
         .select("id")
         .single();
       if (tErr || !ticket) throw tErr ?? new Error("ticket");
@@ -91,15 +120,35 @@ function SupportPage() {
           <form onSubmit={onSubmit} className="mt-10 space-y-5">
             <div className="space-y-2">
               <label className="text-mono text-xs uppercase tracking-widest text-muted-foreground">
-                Тема (необязательно)
+                Тема обращения
               </label>
-              <Input
-                value={subject}
-                onChange={(e) => setSubject(e.target.value)}
-                maxLength={200}
-                placeholder="Например: не подключается"
-              />
+              <Select value={topic} onValueChange={setTopic}>
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="Выбери тему" />
+                </SelectTrigger>
+                <SelectContent>
+                  {TOPICS.map((t) => (
+                    <SelectItem key={t} value={t}>
+                      {t}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
+            {isOther && (
+              <div className="space-y-2">
+                <label className="text-mono text-xs uppercase tracking-widest text-muted-foreground">
+                  Своя тема
+                </label>
+                <Input
+                  value={customSubject}
+                  onChange={(e) => setCustomSubject(e.target.value)}
+                  maxLength={200}
+                  placeholder="Опиши кратко проблему"
+                  required
+                />
+              </div>
+            )}
             <div className="space-y-2">
               <label className="text-mono text-xs uppercase tracking-widest text-muted-foreground">
                 Сообщение
@@ -113,7 +162,11 @@ function SupportPage() {
                 required
               />
             </div>
-            <Button type="submit" disabled={submitting} size="lg">
+            <Button
+              type="submit"
+              disabled={submitting}
+              className="w-full h-14 text-base font-semibold rounded-2xl"
+            >
               {submitting ? "Создаём…" : "Создать обращение"}
             </Button>
           </form>
