@@ -161,7 +161,7 @@ function SupportPage() {
                 rows={6}
                 placeholder="Расскажи, что произошло. Чем подробнее — тем быстрее поможем."
                 required
-                className="text-base rounded-xl"
+                className="text-lg rounded-xl py-3 px-4"
               />
             </div>
             <Button
