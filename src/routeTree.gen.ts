@@ -9,45 +9,18 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as TermsRouteImport } from './routes/terms'
-import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as PrivacyRouteImport } from './routes/privacy'
-import { Route as Char123LocaleChar125IndexRouteImport } from './routes/{-$locale}/index'
+import { Route as IndexRouteImport } from './routes/index'
 import { Route as SupportIndexRouteImport } from './routes/support.index'
-import { Route as PayIndexRouteImport } from './routes/pay.index'
 import { Route as SupportIdRouteImport } from './routes/support.$id'
-import { Route as PaySuccessRouteImport } from './routes/pay.success'
-import { Route as PayFailedRouteImport } from './routes/pay.failed'
 
-const TermsRoute = TermsRouteImport.update({
-  id: '/terms',
-  path: '/terms',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
-  id: '/sitemap.xml',
-  path: '/sitemap.xml',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PrivacyRoute = PrivacyRouteImport.update({
-  id: '/privacy',
-  path: '/privacy',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const Char123LocaleChar125IndexRoute =
-  Char123LocaleChar125IndexRouteImport.update({
-    id: '/{-$locale}/',
-    path: '/{-$locale}/',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 const SupportIndexRoute = SupportIndexRouteImport.update({
   id: '/support/',
   path: '/support/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PayIndexRoute = PayIndexRouteImport.update({
-  id: '/pay/',
-  path: '/pay/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SupportIdRoute = SupportIdRouteImport.update({
@@ -55,127 +28,44 @@ const SupportIdRoute = SupportIdRouteImport.update({
   path: '/support/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PaySuccessRoute = PaySuccessRouteImport.update({
-  id: '/pay/success',
-  path: '/pay/success',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PayFailedRoute = PayFailedRouteImport.update({
-  id: '/pay/failed',
-  path: '/pay/failed',
-  getParentRoute: () => rootRouteImport,
-} as any)
 
 export interface FileRoutesByFullPath {
-  '/privacy': typeof PrivacyRoute
-  '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/terms': typeof TermsRoute
-  '/pay/failed': typeof PayFailedRoute
-  '/pay/success': typeof PaySuccessRoute
+  '/': typeof IndexRoute
   '/support/$id': typeof SupportIdRoute
-  '/pay/': typeof PayIndexRoute
   '/support/': typeof SupportIndexRoute
-  '/{-$locale}/': typeof Char123LocaleChar125IndexRoute
 }
 export interface FileRoutesByTo {
-  '/privacy': typeof PrivacyRoute
-  '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/terms': typeof TermsRoute
-  '/pay/failed': typeof PayFailedRoute
-  '/pay/success': typeof PaySuccessRoute
+  '/': typeof IndexRoute
   '/support/$id': typeof SupportIdRoute
-  '/pay': typeof PayIndexRoute
   '/support': typeof SupportIndexRoute
-  '/{-$locale}': typeof Char123LocaleChar125IndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/privacy': typeof PrivacyRoute
-  '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/terms': typeof TermsRoute
-  '/pay/failed': typeof PayFailedRoute
-  '/pay/success': typeof PaySuccessRoute
+  '/': typeof IndexRoute
   '/support/$id': typeof SupportIdRoute
-  '/pay/': typeof PayIndexRoute
   '/support/': typeof SupportIndexRoute
-  '/{-$locale}/': typeof Char123LocaleChar125IndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths:
-    | '/privacy'
-    | '/sitemap.xml'
-    | '/terms'
-    | '/pay/failed'
-    | '/pay/success'
-    | '/support/$id'
-    | '/pay/'
-    | '/support/'
-    | '/{-$locale}/'
+  fullPaths: '/' | '/support/$id' | '/support/'
   fileRoutesByTo: FileRoutesByTo
-  to:
-    | '/privacy'
-    | '/sitemap.xml'
-    | '/terms'
-    | '/pay/failed'
-    | '/pay/success'
-    | '/support/$id'
-    | '/pay'
-    | '/support'
-    | '/{-$locale}'
-  id:
-    | '__root__'
-    | '/privacy'
-    | '/sitemap.xml'
-    | '/terms'
-    | '/pay/failed'
-    | '/pay/success'
-    | '/support/$id'
-    | '/pay/'
-    | '/support/'
-    | '/{-$locale}/'
+  to: '/' | '/support/$id' | '/support'
+  id: '__root__' | '/' | '/support/$id' | '/support/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  PrivacyRoute: typeof PrivacyRoute
-  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
-  TermsRoute: typeof TermsRoute
-  PayFailedRoute: typeof PayFailedRoute
-  PaySuccessRoute: typeof PaySuccessRoute
+  IndexRoute: typeof IndexRoute
   SupportIdRoute: typeof SupportIdRoute
-  PayIndexRoute: typeof PayIndexRoute
   SupportIndexRoute: typeof SupportIndexRoute
-  Char123LocaleChar125IndexRoute: typeof Char123LocaleChar125IndexRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/terms': {
-      id: '/terms'
-      path: '/terms'
-      fullPath: '/terms'
-      preLoaderRoute: typeof TermsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sitemap.xml': {
-      id: '/sitemap.xml'
-      path: '/sitemap.xml'
-      fullPath: '/sitemap.xml'
-      preLoaderRoute: typeof SitemapDotxmlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/privacy': {
-      id: '/privacy'
-      path: '/privacy'
-      fullPath: '/privacy'
-      preLoaderRoute: typeof PrivacyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/{-$locale}/': {
-      id: '/{-$locale}/'
-      path: '/{-$locale}'
-      fullPath: '/{-$locale}/'
-      preLoaderRoute: typeof Char123LocaleChar125IndexRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/support/': {
@@ -185,13 +75,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SupportIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/pay/': {
-      id: '/pay/'
-      path: '/pay'
-      fullPath: '/pay/'
-      preLoaderRoute: typeof PayIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/support/$id': {
       id: '/support/$id'
       path: '/support/$id'
@@ -199,33 +82,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SupportIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/pay/success': {
-      id: '/pay/success'
-      path: '/pay/success'
-      fullPath: '/pay/success'
-      preLoaderRoute: typeof PaySuccessRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/pay/failed': {
-      id: '/pay/failed'
-      path: '/pay/failed'
-      fullPath: '/pay/failed'
-      preLoaderRoute: typeof PayFailedRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
-  PrivacyRoute: PrivacyRoute,
-  SitemapDotxmlRoute: SitemapDotxmlRoute,
-  TermsRoute: TermsRoute,
-  PayFailedRoute: PayFailedRoute,
-  PaySuccessRoute: PaySuccessRoute,
+  IndexRoute: IndexRoute,
   SupportIdRoute: SupportIdRoute,
-  PayIndexRoute: PayIndexRoute,
   SupportIndexRoute: SupportIndexRoute,
-  Char123LocaleChar125IndexRoute: Char123LocaleChar125IndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
