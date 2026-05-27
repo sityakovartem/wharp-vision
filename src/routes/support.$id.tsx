@@ -269,23 +269,16 @@ function SupportChatPage() {
     <div className="min-h-[100dvh] bg-background py-6 px-3 sm:py-10 sm:px-6">
       <div className="mx-auto w-full max-w-2xl">
         {/* Top bar */}
-        <div className="mb-4 flex items-center justify-between">
-          <Link
-            to="/"
-            className="inline-flex items-center gap-2 rounded-xl px-2 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            На главную
-          </Link>
+        <div className="mb-4">
           <button
             type="button"
             onClick={copyLink}
-            className="inline-flex items-center gap-2 rounded-xl px-2 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-primary/20 bg-primary/5 px-3 py-2.5 text-sm font-medium text-primary transition-colors hover:bg-primary/10"
             aria-label="Скопировать ссылку на чат"
           >
-            <Link2 className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Ссылка на чат</span>
-            <Copy className="h-3.5 w-3.5" />
+            <Link2 className="h-4 w-4" />
+            Ссылка на чат
+            <Copy className="h-3.5 w-3.5 opacity-70" />
           </button>
         </div>
 
