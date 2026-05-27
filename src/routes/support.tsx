@@ -40,11 +40,25 @@ export const Route = createFileRoute("/support")({
   },
 });
 
+const TOPICS = [
+  "Не работает ВПН",
+  "Не могу оплатить",
+  "Низкая скорость",
+  "Не открываются сайты",
+  "Не работает Telegram",
+  "Проблема с приложением",
+  "Другая",
+];
+
 function SupportPage() {
   const navigate = useNavigate();
-  const [subject, setSubject] = useState("");
+  const [topic, setTopic] = useState("");
+  const [customSubject, setCustomSubject] = useState("");
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
+
+  const isOther = topic === "Другая";
+  const subject = isOther ? customSubject.trim() : topic;
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -57,11 +71,19 @@ function SupportPage() {
       toast.error("Слишком длинное сообщение (максимум 4000 символов)");
       return;
     }
+    if (!topic) {
+      toast.error("Выбери тему обращения");
+      return;
+    }
+    if (isOther && !subject) {
+      toast.error("Укажи тему обращения");
+      return;
+    }
     setSubmitting(true);
     try {
       const { data: ticket, error: tErr } = await supabase
         .from("support_tickets")
-        .insert({ subject: subject.trim().slice(0, 200) || null })
+        .insert({ subject: subject.slice(0, 200) || null })
         .select("id")
         .single();
       if (tErr || !ticket) throw tErr ?? new Error("ticket");
