@@ -1,7 +1,5 @@
 import { useState } from "react";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Nav } from "@/components/wharp/Nav";
-import { Footer } from "@/components/wharp/Footer";
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { DICTS, DEFAULT_LOCALE } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -14,6 +12,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
+import { ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
 
 const locale = DEFAULT_LOCALE;
