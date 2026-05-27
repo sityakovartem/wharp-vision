@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import logo from "@/assets/wharp-logo.svg";
+import { SUPPORT_URL } from "@/lib/support";
 import type { Dict, Locale } from "@/lib/i18n";
 
 export function Footer({ d }: { d: Dict; locale: Locale }) {
@@ -16,7 +17,7 @@ export function Footer({ d }: { d: Dict; locale: Locale }) {
             <Link to="/terms" className="hover:text-foreground">
               {d.footer.terms}
             </Link>
-            <a href="#" className="hover:text-foreground">
+            <a href={SUPPORT_URL || "#"} className="hover:text-foreground">
               {d.footer.support}
             </a>
           </div>
@@ -25,4 +26,3 @@ export function Footer({ d }: { d: Dict; locale: Locale }) {
     </footer>
   );
 }
-
