@@ -97,10 +97,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://wharp.pro/" },
       { property: "og:locale", content: "ru_RU" },
-      { property: "og:image", content: "https://wharp.pro/og-image.jpg" },
-      { property: "og:image:width", content: "1200" },
-      { property: "og:image:height", content: "630" },
-      { property: "og:image:alt", content: "wharp — интернет без границ" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "wharp — Быстрый интернет на смартфоне" },
       {
@@ -162,7 +158,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="ru">
       <head>
         <HeadContent />
       </head>
