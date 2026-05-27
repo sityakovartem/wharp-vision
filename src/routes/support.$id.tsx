@@ -290,9 +290,9 @@ function SupportChatPage() {
                   <AlertDialogTrigger asChild>
                     <Button
                       type="button"
-                      variant="outline"
+                      variant="destructive"
                       size="sm"
-                      className="gap-1.5 rounded-full"
+                      className="gap-1.5 rounded-md"
                     >
                       <LockKeyhole className="h-4 w-4" />
                       Закрыть обращение
