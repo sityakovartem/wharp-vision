@@ -26,6 +26,11 @@ export const Route = createFileRoute("/{-$locale}/")({
         { property: "og:description", content: d.meta.description },
         { property: "og:locale", content: locale },
         { property: "og:url", content: url },
+        { property: "og:image", content: "https://wharp.pro/og-image.jpg" },
+        { property: "og:image:width", content: "1200" },
+        { property: "og:image:height", content: "630" },
+        { property: "og:image:alt", content: "wharp — быстрый интернет на смартфоне" },
+        { name: "twitter:image", content: "https://wharp.pro/og-image.jpg" },
       ],
       links: [{ rel: "canonical", href: url }],
       scripts: [

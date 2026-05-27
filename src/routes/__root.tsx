@@ -74,19 +74,37 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "wharp — Современный сетевой ускоритель" },
-      { name: "description", content: "wharp — быстрый и приватный сетевой ускоритель на протоколе VLESS. Без логов, без регистрации и моментальный доступ." },
+      { title: "wharp — Быстрый интернет на смартфоне. Без ограничений." },
+      {
+        name: "description",
+        content:
+          "wharp — современное приложение для быстрого и стабильного интернета на iPhone и Android. YouTube в 4K, Telegram и Instagram без тормозов. Без регистрации, без логов, без настроек.",
+      },
+      {
+        name: "keywords",
+        content:
+          "wharp, быстрый интернет, стабильный интернет, ускоритель сети, прокси, VLESS, доступ к YouTube, Telegram без тормозов, Instagram, TikTok, приложение для iPhone, приложение для Android, без регистрации, без логов",
+      },
       { name: "author", content: "wharp" },
+      { name: "theme-color", content: "#000000" },
       { property: "og:site_name", content: "wharp" },
-      { property: "og:title", content: "wharp — Современный сетевой ускоритель" },
-      { property: "og:description", content: "Быстрое и приватное приложение для стабильного соединения на протоколе VLESS. Без логов, без регистрации, мгновенное подключение." },
+      { property: "og:title", content: "wharp — Быстрый интернет на смартфоне" },
+      {
+        property: "og:description",
+        content:
+          "Скачай, открой и включи — и любимые сервисы снова летают. YouTube в 4K, Telegram, Instagram без тормозов. Без регистрации и без логов.",
+      },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://wharp.pro/" },
+      { property: "og:locale", content: "ru_RU" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "wharp — Современный сетевой ускоритель" },
-      { name: "twitter:description", content: "Быстрое и приватное приложение для стабильного соединения на протоколе VLESS. Без логов, без регистрации, мгновенное подключение." },
-      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/7a3a1355-725f-4fbe-a250-0167b2a1bfbb/id-preview-1d0b31c2--736dc1fb-be27-4306-b3d2-3806d6b625da.lovable.app-1779117878410.png" },
-      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/7a3a1355-725f-4fbe-a250-0167b2a1bfbb/id-preview-1d0b31c2--736dc1fb-be27-4306-b3d2-3806d6b625da.lovable.app-1779117878410.png" },
+      { name: "twitter:title", content: "wharp — Быстрый интернет на смартфоне" },
+      {
+        name: "twitter:description",
+        content:
+          "Скачай, открой и включи — и любимые сервисы снова летают. YouTube в 4K, Telegram, Instagram без тормозов.",
+      },
+      { name: "twitter:image", content: "https://wharp.pro/og-image.jpg" },
     ],
     links: [
       {
@@ -112,6 +130,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
               "@type": "WebSite",
               name: "wharp",
               url: "https://wharp.pro/",
+              inLanguage: "ru-RU",
+            },
+            {
+              "@type": "SoftwareApplication",
+              name: "wharp",
+              operatingSystem: "iOS, Android",
+              applicationCategory: "UtilitiesApplication",
+              description:
+                "Современное приложение для быстрого и стабильного интернета на смартфоне. YouTube в 4K, Telegram и Instagram без тормозов.",
+              offers: {
+                "@type": "Offer",
+                price: "0",
+                priceCurrency: "RUB",
+              },
             },
           ],
         }),
@@ -126,7 +158,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="ru">
       <head>
         <HeadContent />
       </head>
