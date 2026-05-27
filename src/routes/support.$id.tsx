@@ -325,10 +325,29 @@ function SupportChatPage() {
           >
             <div className="space-y-2">
               {ticketExists === true && (
-                <div className="mb-3 flex items-start gap-2.5 rounded-xl border border-primary/10 bg-primary/5 px-3 py-2.5 text-xs text-primary">
-                  <Link2 className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                  <div className="leading-relaxed">
-                    Сохраните ссылку на чат, чтобы увидеть ответ поддержки позже.
+                <div className="mb-3 rounded-2xl border border-primary/20 bg-primary/5 px-4 py-3 text-primary">
+                  <div className="flex items-start gap-2.5">
+                    <Link2 className="mt-0.5 h-4 w-4 shrink-0" />
+                    <div className="min-w-0 flex-1 space-y-2">
+                      <div className="text-sm font-medium leading-relaxed">
+                        Сохраните ссылку на этот чат — по ней вы вернётесь сюда и увидите ответ поддержки.
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <code className="min-w-0 flex-1 truncate rounded-lg bg-background/80 px-2.5 py-1.5 text-xs text-foreground">
+                          {chatUrl}
+                        </code>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={copyLink}
+                          className="h-8 shrink-0 gap-1.5 rounded-lg text-xs"
+                        >
+                          <Copy className="h-3.5 w-3.5" />
+                          Копировать
+                        </Button>
+                      </div>
+                    </div>
                   </div>
                 </div>
               )}
