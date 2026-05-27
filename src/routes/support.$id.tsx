@@ -268,37 +268,54 @@ function SupportChatPage() {
   return (
     <div className="min-h-[100dvh] bg-background py-6 px-3 sm:py-10 sm:px-6">
       <div className="mx-auto w-full max-w-2xl">
-        {/* Top bar */}
-        <div className="mb-4">
-          <button
-            type="button"
-            onClick={copyLink}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-primary/20 bg-primary/5 px-3 py-2.5 text-sm font-medium text-primary transition-colors hover:bg-primary/10"
-            aria-label="Скопировать ссылку на чат"
-          >
-            <Link2 className="h-4 w-4" />
-            Ссылка на чат
-            <Copy className="h-3.5 w-3.5 opacity-70" />
-          </button>
-        </div>
-
         {/* Chat card */}
-        <div className="flex h-[78dvh] min-h-[520px] flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-xl">
+        <div className="flex h-[82dvh] min-h-[520px] flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-xl">
           {/* Header */}
           <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
             <div className="min-w-0">
-              <div className="truncate text-base font-semibold">
+              <div className="truncate text-lg font-semibold">
                 Поддержка wharp
               </div>
-              <div className="text-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+              <div className="text-mono text-[11px] uppercase tracking-widest text-muted-foreground">
                 обращение #{id.slice(0, 8)}
               </div>
             </div>
-            {isClosed ? (
-              <span className="rounded-full bg-muted px-3 py-1 text-[11px] uppercase tracking-wider text-muted-foreground">
-                завершено
-              </span>
-            ) : null}
+            <div className="flex items-center gap-2">
+              {isClosed ? (
+                <span className="rounded-full bg-muted px-3 py-1 text-xs uppercase tracking-wider text-muted-foreground">
+                  завершено
+                </span>
+              ) : ticketExists ? (
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="gap-1.5 rounded-full"
+                    >
+                      <LockKeyhole className="h-4 w-4" />
+                      Закрыть обращение
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Закрыть обращение?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        После закрытия отправка сообщений будет невозможна.
+                        Если проблема вернётся — создайте новое обращение.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Отмена</AlertDialogCancel>
+                      <AlertDialogAction onClick={onClose} disabled={closing}>
+                        {closing ? "Закрываем…" : "Закрыть"}
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+              ) : null}
+            </div>
           </header>
 
           {/* Messages */}
@@ -308,10 +325,29 @@ function SupportChatPage() {
           >
             <div className="space-y-2">
               {ticketExists === true && (
-                <div className="mb-3 flex items-start gap-2.5 rounded-xl border border-primary/10 bg-primary/5 px-3 py-2.5 text-xs text-primary">
-                  <Link2 className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                  <div className="leading-relaxed">
-                    Сохраните ссылку на чат, чтобы увидеть ответ поддержки позже.
+                <div className="mb-3 rounded-2xl border border-primary/20 bg-primary/5 px-4 py-3 text-primary">
+                  <div className="flex items-start gap-2.5">
+                    <Link2 className="mt-0.5 h-4 w-4 shrink-0" />
+                    <div className="min-w-0 flex-1 space-y-2">
+                      <div className="text-sm font-medium leading-relaxed">
+                        Сохраните ссылку на этот чат — по ней вы вернётесь сюда и увидите ответ поддержки.
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <code className="min-w-0 flex-1 truncate rounded-lg bg-background/80 px-2.5 py-1.5 text-xs text-foreground">
+                          {chatUrl}
+                        </code>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={copyLink}
+                          className="h-8 shrink-0 gap-1.5 rounded-lg text-xs"
+                        >
+                          <Copy className="h-3.5 w-3.5" />
+                          Копировать
+                        </Button>
+                      </div>
+                    </div>
                   </div>
                 </div>
               )}
@@ -404,13 +440,13 @@ function SupportChatPage() {
                           </div>
                         )}
                         {m.body && (
-                          <div className="whitespace-pre-wrap break-words text-sm leading-relaxed">
+                          <div className="whitespace-pre-wrap break-words text-[15px] leading-relaxed">
                             {m.body}
                           </div>
                         )}
                         <div
                           className={cn(
-                            "mt-1 flex items-center justify-end gap-1 text-[10px]",
+                            "mt-1 flex items-center justify-end gap-1 text-[11px]",
                             isUser
                               ? "text-primary-foreground/70"
                               : "text-muted-foreground",
@@ -528,47 +564,12 @@ function SupportChatPage() {
                         )}
                       </Button>
                     </div>
-
-                    <div className="mt-2 flex items-center justify-between">
-                      <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            className="gap-1.5 text-xs text-muted-foreground hover:text-destructive"
-                          >
-                            <LockKeyhole className="h-3.5 w-3.5" />
-                            Закрыть обращение
-                          </Button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent>
-                          <AlertDialogHeader>
-                            <AlertDialogTitle>Закрыть обращение?</AlertDialogTitle>
-                            <AlertDialogDescription>
-                              После закрытия отправка сообщений будет невозможна.
-                              Если проблема вернётся — создайте новое обращение.
-                            </AlertDialogDescription>
-                          </AlertDialogHeader>
-                          <AlertDialogFooter>
-                            <AlertDialogCancel>Отмена</AlertDialogCancel>
-                            <AlertDialogAction onClick={onClose} disabled={closing}>
-                              {closing ? "Закрываем…" : "Закрыть"}
-                            </AlertDialogAction>
-                          </AlertDialogFooter>
-                        </AlertDialogContent>
-                      </AlertDialog>
-                    </div>
                   </>
                 )}
               </form>
             </div>
           )}
         </div>
-
-        <p className="mt-3 text-center text-[11px] leading-relaxed text-muted-foreground">
-          Сохраните ссылку на чат, чтобы вернуться к обращению позже.
-        </p>
       </div>
     </div>
   );
