@@ -294,35 +294,7 @@ function SupportChatPage() {
                 обращение #{id.slice(0, 8)}
               </div>
             </div>
-            {ticketExists && !isClosed ? (
-              <AlertDialog>
-                <AlertDialogTrigger asChild>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="gap-1.5 border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive"
-                  >
-                    <LockKeyhole className="h-3.5 w-3.5" />
-                    Завершить обращение
-                  </Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>Завершить обращение?</AlertDialogTitle>
-                    <AlertDialogDescription>
-                      После завершения писать сюда будет нельзя. Если проблема
-                      вернётся — создай новое обращение.
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel>Отмена</AlertDialogCancel>
-                    <AlertDialogAction onClick={onClose} disabled={closing}>
-                      {closing ? "Завершаем…" : "Завершить"}
-                    </AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
-            ) : isClosed ? (
+            {isClosed ? (
               <span className="rounded-full bg-muted px-3 py-1 text-[11px] uppercase tracking-wider text-muted-foreground">
                 завершено
               </span>
