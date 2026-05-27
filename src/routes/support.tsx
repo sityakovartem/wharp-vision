@@ -117,18 +117,18 @@ function SupportPage() {
             диалог можно сохранить и вернуться к нему в любой момент.
           </p>
 
-          <form onSubmit={onSubmit} className="mt-10 space-y-5">
-            <div className="space-y-2">
-              <label className="text-mono text-xs uppercase tracking-widest text-muted-foreground">
+          <form onSubmit={onSubmit} className="mt-10 space-y-6">
+            <div className="space-y-3">
+              <label className="text-mono text-sm uppercase tracking-widest text-muted-foreground">
                 Тема обращения
               </label>
               <Select value={topic} onValueChange={setTopic}>
-                <SelectTrigger className="w-full">
+                <SelectTrigger className="w-full h-14 text-base rounded-xl">
                   <SelectValue placeholder="Выбери тему" />
                 </SelectTrigger>
                 <SelectContent>
                   {TOPICS.map((t) => (
-                    <SelectItem key={t} value={t}>
+                    <SelectItem key={t} value={t} className="text-base">
                       {t}
                     </SelectItem>
                   ))}
@@ -136,8 +136,8 @@ function SupportPage() {
               </Select>
             </div>
             {isOther && (
-              <div className="space-y-2">
-                <label className="text-mono text-xs uppercase tracking-widest text-muted-foreground">
+              <div className="space-y-3">
+                <label className="text-mono text-sm uppercase tracking-widest text-muted-foreground">
                   Своя тема
                 </label>
                 <Input
@@ -146,11 +146,12 @@ function SupportPage() {
                   maxLength={200}
                   placeholder="Опиши кратко проблему"
                   required
+                  className="h-14 text-base rounded-xl"
                 />
               </div>
             )}
-            <div className="space-y-2">
-              <label className="text-mono text-xs uppercase tracking-widest text-muted-foreground">
+            <div className="space-y-3">
+              <label className="text-mono text-sm uppercase tracking-widest text-muted-foreground">
                 Сообщение
               </label>
               <Textarea
@@ -160,12 +161,13 @@ function SupportPage() {
                 rows={6}
                 placeholder="Расскажи, что произошло. Чем подробнее — тем быстрее поможем."
                 required
+                className="text-base rounded-xl"
               />
             </div>
             <Button
               type="submit"
               disabled={submitting}
-              className="w-full h-14 text-base font-semibold rounded-2xl"
+              className="w-full h-14 text-lg font-semibold rounded-2xl"
             >
               {submitting ? "Создаём…" : "Создать обращение"}
             </Button>
