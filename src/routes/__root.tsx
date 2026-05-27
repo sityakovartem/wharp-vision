@@ -88,7 +88,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "author", content: "wharp" },
       { name: "theme-color", content: "#000000" },
       { property: "og:site_name", content: "wharp" },
-      { property: "og:title", content: "wharp — быстрый интернет на смартфоне" },
+      { property: "og:title", content: "wharp — быстрый интернет на iPhone и Android" },
       {
         property: "og:description",
         content:
@@ -98,13 +98,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:url", content: "https://wharp.pro/" },
       { property: "og:locale", content: "ru_RU" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "wharp — быстрый интернет на смартфоне" },
+      { name: "twitter:title", content: "wharp — быстрый интернет на iPhone и Android" },
       {
         name: "twitter:description",
         content:
           "Скачай, открой и включи — YouTube 4K, Telegram, Instagram снова летают.",
       },
       { name: "twitter:image", content: "https://wharp.pro/og-image.jpg" },
+      { name: "description", content: "Wharp RU provides a modern, user-friendly application for seamless online access." },
+      { property: "og:description", content: "Wharp RU provides a modern, user-friendly application for seamless online access." },
+      { name: "twitter:description", content: "Wharp RU provides a modern, user-friendly application for seamless online access." },
+      { property: "og:image", content: "https://wharp.pro/og-image.jpg" },
     ],
     links: [
       {
