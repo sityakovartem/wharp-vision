@@ -116,7 +116,7 @@ const ru: Dict = {
     body: "Переключайся между нужными странами в один тап или выбирай локацию с самым низким пингом — wharp сам отсортирует серверы по скорости отклика.",
   },
   footer: { rights: "© 2026 wharp. Все права защищены.", privacy: "Конфиденциальность", terms: "Условия", support: "Поддержка" },
-  meta: { title: "wharp — Быстрый интернет на смартфоне. YouTube 4K, Telegram, Instagram без тормозов.", description: "Скачай wharp на iPhone или Android и нажми одну кнопку — любимые сервисы снова летают. Технология VLESS, бесплатный тест, без регистрации, без логов, без настроек." },
+  meta: { title: "wharp — быстрый интернет на iPhone и Android", description: "Скачай wharp, нажми кнопку — YouTube 4K, Telegram, Instagram снова летают. VLESS, бесплатный тест, без регистрации и логов." },
 };
 
 const en: Dict = {
