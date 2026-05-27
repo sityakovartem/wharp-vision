@@ -148,7 +148,7 @@ function PayPage() {
             <p className="text-sm text-destructive">{error}</p>
             <button
               type="button"
-              onClick={() => window.location.assign("https://t.me/wharp_support")}
+              onClick={() => window.location.assign(SUPPORT_URL || "#")}
               className="relative z-10 mt-3 flex w-full touch-manipulation items-center justify-center rounded-xl bg-foreground px-4 py-3 text-sm font-semibold text-background transition-opacity hover:opacity-90 active:opacity-80"
             >
               Написать в поддержку
