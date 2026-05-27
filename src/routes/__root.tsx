@@ -74,11 +74,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "wharp — Быстрый интернет на смартфоне. Без ограничений." },
+      { title: "wharp — быстрый интернет на iPhone и Android" },
       {
         name: "description",
         content:
-          "wharp — современное приложение для быстрого и стабильного интернета на iPhone и Android. YouTube в 4K, Telegram и Instagram без тормозов. Без регистрации, без логов, без настроек.",
+          "Скачай wharp, нажми кнопку — YouTube 4K, Telegram, Instagram снова летают. Технология VLESS, без регистрации, без логов, без настроек.",
       },
       {
         name: "keywords",
@@ -88,21 +88,21 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "author", content: "wharp" },
       { name: "theme-color", content: "#000000" },
       { property: "og:site_name", content: "wharp" },
-      { property: "og:title", content: "wharp — Быстрый интернет на смартфоне" },
+      { property: "og:title", content: "wharp — быстрый интернет на смартфоне" },
       {
         property: "og:description",
         content:
-          "Скачай, открой и включи — и любимые сервисы снова летают. YouTube в 4K, Telegram, Instagram без тормозов. Без регистрации и без логов.",
+          "Скачай, открой и включи — YouTube 4K, Telegram, Instagram снова летают. Без регистрации и без логов.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://wharp.pro/" },
       { property: "og:locale", content: "ru_RU" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "wharp — Быстрый интернет на смартфоне" },
+      { name: "twitter:title", content: "wharp — быстрый интернет на смартфоне" },
       {
         name: "twitter:description",
         content:
-          "Скачай, открой и включи — и любимые сервисы снова летают. YouTube в 4K, Telegram, Instagram без тормозов.",
+          "Скачай, открой и включи — YouTube 4K, Telegram, Instagram снова летают.",
       },
       { name: "twitter:image", content: "https://wharp.pro/og-image.jpg" },
     ],

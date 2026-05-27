@@ -6,13 +6,23 @@ import { cn } from "@/lib/utils";
 import { SUPPORT_URL } from "@/lib/support";
 
 export const Route = createFileRoute("/pay")({
-  head: () => ({
-    meta: [
-      { title: "Оплата подписки — wharp" },
-      { name: "description", content: "Выбери срок подписки wharp и переходи к безопасной оплате." },
-      { name: "robots", content: "noindex, nofollow" },
-    ],
-  }),
+  head: () => {
+    const title = "Оплата подписки — wharp";
+    const description = "Выбери срок подписки wharp и переходи к безопасной оплате.";
+    const url = "https://wharp.pro/pay";
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { name: "robots", content: "noindex, nofollow" },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:url", content: url },
+        { property: "og:type", content: "website" },
+      ],
+      links: [{ rel: "canonical", href: url }],
+    };
+  },
   component: PayPage,
 });
 
