@@ -550,11 +550,10 @@ function SupportChatPage() {
                       />
                       <Button
                         type="submit"
-                        size="icon"
                         disabled={
                           sending || (!body.trim() && pending.length === 0)
                         }
-                        className="h-10 w-10 shrink-0 rounded-full"
+                        className="h-10 shrink-0 gap-1.5 rounded-xl px-4 text-sm"
                         aria-label="Отправить"
                       >
                         {sending ? (
@@ -562,6 +561,7 @@ function SupportChatPage() {
                         ) : (
                           <Send className="h-4 w-4" />
                         )}
+                        Отправить
                       </Button>
                     </div>
                   </>
