@@ -18,7 +18,7 @@ import { toast } from "sonner";
 const locale = DEFAULT_LOCALE;
 const d = DICTS[locale];
 
-export const Route = createFileRoute("/support")({
+export const Route = createFileRoute("/support/")({
   component: SupportPage,
   head: () => {
     const title = "Поддержка — wharp";
