@@ -101,8 +101,14 @@ function SupportPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <Nav d={d} locale={locale} />
+    <div className="min-h-screen bg-background text-foreground relative">
+      <Link
+        to="/"
+        className="absolute top-4 left-4 z-50 flex items-center gap-2 rounded-xl bg-muted/50 px-3 py-2 text-sm text-muted-foreground backdrop-blur-sm transition-colors hover:bg-muted hover:text-foreground"
+      >
+        <ArrowLeft className="h-4 w-4" />
+        На главную
+      </Link>
       <main className="pt-24 pb-16 sm:pt-32 sm:pb-24">
         <section className="mx-auto max-w-2xl px-4 sm:px-6">
           <div className="text-mono text-xs uppercase tracking-widest text-primary">
