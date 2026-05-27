@@ -56,14 +56,14 @@ const SupportIdRoute = SupportIdRouteImport.update({
   getParentRoute: () => SupportRoute,
 } as any)
 const PaySuccessRoute = PaySuccessRouteImport.update({
-  id: '/success',
-  path: '/success',
-  getParentRoute: () => PayRoute,
+  id: '/pay/success',
+  path: '/pay/success',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const PayFailedRoute = PayFailedRouteImport.update({
-  id: '/failed',
-  path: '/failed',
-  getParentRoute: () => PayRoute,
+  id: '/pay/failed',
+  path: '/pay/failed',
+  getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -141,6 +141,8 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SupportRoute: typeof SupportRouteWithChildren
   TermsRoute: typeof TermsRoute
+  PayFailedRoute: typeof PayFailedRoute
+  PaySuccessRoute: typeof PaySuccessRoute
   PayIndexRoute: typeof PayIndexRoute
   Char123LocaleChar125IndexRoute: typeof Char123LocaleChar125IndexRoute
 }
@@ -198,17 +200,17 @@ declare module '@tanstack/react-router' {
     }
     '/pay/success': {
       id: '/pay/success'
-      path: '/success'
+      path: '/pay/success'
       fullPath: '/pay/success'
       preLoaderRoute: typeof PaySuccessRouteImport
-      parentRoute: typeof PayRoute
+      parentRoute: typeof rootRouteImport
     }
     '/pay/failed': {
       id: '/pay/failed'
-      path: '/failed'
+      path: '/pay/failed'
       fullPath: '/pay/failed'
       preLoaderRoute: typeof PayFailedRouteImport
-      parentRoute: typeof PayRoute
+      parentRoute: typeof rootRouteImport
     }
   }
 }
@@ -229,6 +231,8 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SupportRoute: SupportRouteWithChildren,
   TermsRoute: TermsRoute,
+  PayFailedRoute: PayFailedRoute,
+  PaySuccessRoute: PaySuccessRoute,
   PayIndexRoute: PayIndexRoute,
   Char123LocaleChar125IndexRoute: Char123LocaleChar125IndexRoute,
 }
