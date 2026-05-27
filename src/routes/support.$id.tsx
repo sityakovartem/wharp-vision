@@ -290,9 +290,9 @@ function SupportChatPage() {
                   <AlertDialogTrigger asChild>
                     <Button
                       type="button"
-                      variant="outline"
+                      variant="destructive"
                       size="sm"
-                      className="gap-1.5 rounded-full"
+                      className="gap-1.5 rounded-md"
                     >
                       <LockKeyhole className="h-4 w-4" />
                       Закрыть обращение
@@ -333,17 +333,17 @@ function SupportChatPage() {
                         Сохраните ссылку на этот чат — по ней вы вернётесь сюда и увидите ответ поддержки.
                       </div>
                       <div className="flex items-center gap-2">
-                        <code className="min-w-0 flex-1 truncate rounded-lg bg-background/80 px-2.5 py-1.5 text-xs text-foreground">
+                        <code className="min-w-0 flex-1 truncate rounded-md bg-background/80 px-3 py-2 text-sm text-foreground">
                           {chatUrl}
                         </code>
                         <Button
                           type="button"
-                          size="sm"
+                          size="default"
                           variant="outline"
                           onClick={copyLink}
-                          className="h-8 shrink-0 gap-1.5 rounded-lg text-xs"
+                          className="h-9 shrink-0 gap-1.5 rounded-md text-sm"
                         >
-                          <Copy className="h-3.5 w-3.5" />
+                          <Copy className="h-4 w-4" />
                           Копировать
                         </Button>
                       </div>
@@ -550,11 +550,10 @@ function SupportChatPage() {
                       />
                       <Button
                         type="submit"
-                        size="icon"
                         disabled={
                           sending || (!body.trim() && pending.length === 0)
                         }
-                        className="h-10 w-10 shrink-0 rounded-full"
+                        className="h-10 shrink-0 gap-1.5 rounded-xl px-4 text-sm"
                         aria-label="Отправить"
                       >
                         {sending ? (
@@ -562,6 +561,7 @@ function SupportChatPage() {
                         ) : (
                           <Send className="h-4 w-4" />
                         )}
+                        Отправить
                       </Button>
                     </div>
                   </>
