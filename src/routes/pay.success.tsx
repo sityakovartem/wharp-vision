@@ -32,7 +32,7 @@ function PaySuccessPage() {
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
             Оплата прошла успешно
           </h1>
-          <p className="mt-3 text-sm text-muted-foreground">
+          <p className="mt-3 text-base text-muted-foreground sm:text-lg">
             Спасибо! Подписка уже активирована. Можно возвращаться в приложение и пользоваться сервисом.
           </p>
         </div>

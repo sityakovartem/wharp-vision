@@ -33,15 +33,15 @@ function PayFailedPage() {
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
             Оплата не прошла
           </h1>
-          <p className="mt-3 text-sm text-muted-foreground">
-            Платёж не был завершён. Деньги не списаны. Попробуйте ещё раз или выберите другой способ оплаты — если ошибка повторится, напишите в поддержку.
+          <p className="mt-3 text-base text-muted-foreground sm:text-lg">
+            Попробуйте ещё раз. Если не поможет, напишите в поддержку.
           </p>
         </div>
 
         <button
           type="button"
           onClick={() => window.location.assign(SUPPORT_URL || "#")}
-          className="relative z-10 flex w-full touch-manipulation items-center justify-center rounded-xl bg-foreground px-4 py-3 text-sm font-semibold text-background transition-opacity hover:opacity-90 active:opacity-80"
+          className="relative z-10 flex w-full touch-manipulation items-center justify-center rounded-2xl bg-foreground px-4 py-3 text-base font-semibold text-background transition-opacity hover:opacity-90 active:opacity-80 h-14"
         >
           Написать в поддержку
         </button>
