@@ -51,9 +51,9 @@ const PayIndexRoute = PayIndexRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const SupportIdRoute = SupportIdRouteImport.update({
-  id: '/$id',
-  path: '/$id',
-  getParentRoute: () => SupportRoute,
+  id: '/support/$id',
+  path: '/support/$id',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const PaySuccessRoute = PaySuccessRouteImport.update({
   id: '/pay/success',
@@ -142,6 +142,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   PayFailedRoute: typeof PayFailedRoute
   PaySuccessRoute: typeof PaySuccessRoute
+  SupportIdRoute: typeof SupportIdRoute
   PayIndexRoute: typeof PayIndexRoute
   SupportIndexRoute: typeof SupportIndexRoute
   Char123LocaleChar125IndexRoute: typeof Char123LocaleChar125IndexRoute
@@ -193,10 +194,10 @@ declare module '@tanstack/react-router' {
     }
     '/support/$id': {
       id: '/support/$id'
-      path: '/$id'
+      path: '/support/$id'
       fullPath: '/support/$id'
       preLoaderRoute: typeof SupportIdRouteImport
-      parentRoute: typeof SupportRoute
+      parentRoute: typeof rootRouteImport
     }
     '/pay/success': {
       id: '/pay/success'
@@ -221,6 +222,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   PayFailedRoute: PayFailedRoute,
   PaySuccessRoute: PaySuccessRoute,
+  SupportIdRoute: SupportIdRoute,
   PayIndexRoute: PayIndexRoute,
   SupportIndexRoute: SupportIndexRoute,
   Char123LocaleChar125IndexRoute: Char123LocaleChar125IndexRoute,
