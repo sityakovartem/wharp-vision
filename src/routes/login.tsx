@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -82,11 +82,6 @@ function LoginPage() {
           </Button>
         </form>
 
-        <div className="mt-6 text-center">
-          <Link to="/support" className="text-xs text-muted-foreground hover:text-foreground">
-            ← на форму обращения
-          </Link>
-        </div>
       </div>
     </div>
   );
