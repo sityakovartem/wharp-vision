@@ -178,7 +178,7 @@ function SupportPage() {
             )}
             <div className="space-y-3">
               <label className="text-mono text-sm uppercase tracking-widest text-muted-foreground">
-                Сообщение
+                Сообщение <span className="text-destructive">*</span>
               </label>
               <Textarea
                 value={message}
