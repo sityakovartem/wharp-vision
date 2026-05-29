@@ -138,7 +138,9 @@ function SettingsPage() {
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Настройки</h1>
         <p className="text-sm text-muted-foreground">
-          Быстрые ответы оператора. Общие видят все, личные — только вы.
+          Быстрые ответы оператора для сервиса{" "}
+          <span className="font-medium text-foreground">{SERVICE_LABELS[svc.service]}</span>.
+          Общие видят все операторы этого сервиса, личные — только вы.
         </p>
       </div>
 
