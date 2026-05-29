@@ -146,7 +146,7 @@ function SupportPage() {
           <form onSubmit={onSubmit} className="mt-10 space-y-6">
             <div className="space-y-3">
               <label className="text-mono text-sm uppercase tracking-widest text-muted-foreground">
-                Тема обращения
+                Тема обращения <span className="text-destructive">*</span>
               </label>
               <Select value={topic} onValueChange={setTopic}>
                 <SelectTrigger className="w-full h-14 text-base rounded-xl">
