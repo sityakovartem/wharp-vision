@@ -22,6 +22,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import type { DateRange } from "react-day-picker";
+import { useCurrentService } from "@/hooks/useCurrentService";
 
 export const Route = createFileRoute("/admin/stats")({
   component: StatsPage,
