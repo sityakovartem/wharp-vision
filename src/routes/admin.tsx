@@ -32,6 +32,7 @@ function AdminLayout() {
   const [guard, setGuard] = useState<Guard>("checking");
   const [email, setEmail] = useState<string>("");
   const [isAdmin, setIsAdmin] = useState(false);
+  const svc = useCurrentService();
   const [theme, setTheme] = useState<"dark" | "light">(() => {
     if (typeof window === "undefined") return "light";
     return (localStorage.getItem("admin-theme") as "dark" | "light") ?? "light";
