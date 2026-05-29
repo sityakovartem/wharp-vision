@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,8 @@ import {
   LockKeyhole,
   Star,
   Clock,
+  Zap,
+  Settings as SettingsIcon,
 } from "lucide-react";
 import {
   AlertDialog,
@@ -25,8 +27,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { formatDistanceToNow, format } from "date-fns";
-import { ru } from "date-fns/locale";
+import { formatMskSmart, formatMskTime } from "@/lib/time";
 
 export const Route = createFileRoute("/admin/tickets/$id")({
   component: OperatorChat,
@@ -56,6 +57,14 @@ type Ticket = {
   client_id: string | null;
 };
 
+type QuickReply = {
+  id: string;
+  title: string;
+  body: string;
+  is_global: boolean;
+  created_by: string | null;
+  sort_order: number;
+};
 
 function OperatorChat() {
   const { id } = Route.useParams();
@@ -64,7 +73,10 @@ function OperatorChat() {
   const [body, setBody] = useState("");
   const [sending, setSending] = useState(false);
   const [closing, setClosing] = useState(false);
+  const [replies, setReplies] = useState<QuickReply[]>([]);
+  const [showReplies, setShowReplies] = useState(false);
   const bottomRef = useRef<HTMLDivElement | null>(null);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
   const isClosed = ticket?.status === "closed";
 
@@ -123,6 +135,32 @@ function OperatorChat() {
     };
   }, [id]);
 
+  // Load quick replies
+  const loadReplies = useCallback(async () => {
+    const { data } = await supabase
+      .from("quick_replies")
+      .select("id,title,body,is_global,created_by,sort_order")
+      .order("is_global", { ascending: false })
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: true });
+    setReplies((data ?? []) as QuickReply[]);
+  }, []);
+
+  useEffect(() => {
+    loadReplies();
+    const ch = supabase
+      .channel("quick-replies-op")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "quick_replies" },
+        () => loadReplies(),
+      )
+      .subscribe();
+    return () => {
+      supabase.removeChannel(ch);
+    };
+  }, [loadReplies]);
+
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages?.length]);
@@ -148,6 +186,26 @@ function OperatorChat() {
       return;
     }
     setBody("");
+  };
+
+  const sendQuick = async (reply: QuickReply) => {
+    if (isClosed || sending) return;
+    setShowReplies(false);
+    setSending(true);
+    const { error } = await supabase.from("support_messages").insert({
+      ticket_id: id,
+      sender: "operator",
+      body: reply.body,
+      attachments: [],
+    });
+    setSending(false);
+    if (error) toast.error("Не удалось отправить");
+  };
+
+  const insertQuick = (reply: QuickReply) => {
+    setShowReplies(false);
+    setBody((b) => (b ? `${b}\n${reply.body}` : reply.body));
+    setTimeout(() => textareaRef.current?.focus(), 0);
   };
 
   const close = async () => {
@@ -185,11 +243,7 @@ function OperatorChat() {
                 {ticket.subject || ticket.topic || "Без темы"}
               </div>
               <div className="text-[11px] text-muted-foreground font-mono">
-                #{ticket.id.slice(0, 8)} • открыт{" "}
-                {formatDistanceToNow(new Date(ticket.created_at), {
-                  addSuffix: true,
-                  locale: ru,
-                })}
+                #{ticket.id.slice(0, 8)} • открыт {formatMskSmart(ticket.created_at)}
               </div>
             </div>
           </div>
@@ -231,7 +285,6 @@ function OperatorChat() {
               messages.map((m, idx) => {
                 const prev = messages[idx - 1];
                 const grouped = prev && prev.sender === m.sender;
-                // From operator perspective: operator messages on the right
                 const mine = m.sender === "operator";
                 const atts = Array.isArray(m.attachments) ? m.attachments : [];
                 return (
@@ -296,11 +349,11 @@ function OperatorChat() {
                       )}
                       <div
                         className={cn(
-                          "mt-1 text-[11px]",
+                          "mt-1 text-[11px] tabular-nums",
                           mine ? "text-primary-foreground/70 text-right" : "text-muted-foreground",
                         )}
                       >
-                        {format(new Date(m.created_at), "HH:mm")}
+                        {formatMskTime(m.created_at)}
                       </div>
                     </div>
                   </div>
@@ -312,26 +365,52 @@ function OperatorChat() {
         </div>
 
         {!isClosed ? (
-          <form onSubmit={send} className="border-t border-border p-3 flex items-end gap-2">
-            <Textarea
-              value={body}
-              onChange={(e) => setBody(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey) {
-                  e.preventDefault();
-                  send(e as unknown as React.FormEvent);
-                }
-              }}
-              placeholder="Ответ клиенту…"
-              rows={1}
-              maxLength={4000}
-              className="resize-none min-h-[40px] max-h-40 text-base"
-            />
-            <Button type="submit" disabled={sending || !body.trim()} className="gap-1.5">
-              <Send className="h-4 w-4" />
-              Отправить
-            </Button>
-          </form>
+          <div className="border-t border-border relative">
+            {showReplies && (
+              <QuickRepliesPanel
+                replies={replies}
+                onSend={sendQuick}
+                onInsert={insertQuick}
+                onClose={() => setShowReplies(false)}
+              />
+            )}
+            <form onSubmit={send} className="p-3 flex items-stretch gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                onClick={() => setShowReplies((v) => !v)}
+                className="self-stretch h-auto w-10 shrink-0"
+                aria-label="Быстрые ответы"
+                title="Быстрые ответы"
+              >
+                <Zap className="h-4 w-4" />
+              </Button>
+              <Textarea
+                ref={textareaRef}
+                value={body}
+                onChange={(e) => setBody(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey) {
+                    e.preventDefault();
+                    send(e as unknown as React.FormEvent);
+                  }
+                }}
+                placeholder="Ответ клиенту…"
+                rows={2}
+                maxLength={4000}
+                className="resize-none min-h-[64px] max-h-40 text-base"
+              />
+              <Button
+                type="submit"
+                disabled={sending || !body.trim()}
+                className="self-stretch h-auto gap-1.5"
+              >
+                <Send className="h-4 w-4" />
+                Отправить
+              </Button>
+            </form>
+          </div>
         ) : (
           <div className="border-t border-border p-4 text-center text-sm text-muted-foreground">
             Обращение завершено
@@ -373,21 +452,14 @@ function OperatorChat() {
           <div className="text-xs uppercase tracking-wider text-muted-foreground mb-1 flex items-center gap-1">
             <Clock className="h-3 w-3" /> Первый ответ
           </div>
-          <div className="text-sm">
-            {ticket.first_response_at
-              ? formatDistanceToNow(new Date(ticket.first_response_at), {
-                  addSuffix: true,
-                  locale: ru,
-                })
-              : "—"}
+          <div className="text-sm tabular-nums">
+            {ticket.first_response_at ? formatMskSmart(ticket.first_response_at) : "—"}
           </div>
         </div>
         {ticket.closed_at && (
           <div>
             <div className="text-xs uppercase tracking-wider text-muted-foreground mb-1">Закрыт</div>
-            <div className="text-sm">
-              {format(new Date(ticket.closed_at), "dd.MM.yyyy HH:mm")}
-            </div>
+            <div className="text-sm tabular-nums">{formatMskSmart(ticket.closed_at)}</div>
           </div>
         )}
         {ticket.rating ? (
@@ -411,7 +483,86 @@ function OperatorChat() {
         ) : isClosed ? (
           <p className="text-xs text-muted-foreground">Клиент ещё не оценил работу</p>
         ) : null}
+
+        <Link
+          to="/admin/settings"
+          className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
+        >
+          <SettingsIcon className="h-3 w-3" />
+          Настроить быстрые ответы
+        </Link>
       </aside>
+    </div>
+  );
+}
+
+function QuickRepliesPanel({
+  replies,
+  onSend,
+  onInsert,
+  onClose,
+}: {
+  replies: QuickReply[];
+  onSend: (r: QuickReply) => void;
+  onInsert: (r: QuickReply) => void;
+  onClose: () => void;
+}) {
+  return (
+    <div className="absolute bottom-full left-0 right-0 mx-3 mb-2 max-h-72 overflow-y-auto rounded-xl border border-border bg-popover shadow-lg">
+      <div className="flex items-center justify-between px-3 py-2 border-b border-border sticky top-0 bg-popover">
+        <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          Быстрые ответы
+        </div>
+        <div className="flex items-center gap-2">
+          <Link to="/admin/settings" className="text-xs text-primary hover:underline">
+            Настроить
+          </Link>
+          <button
+            type="button"
+            onClick={onClose}
+            className="text-xs text-muted-foreground hover:text-foreground"
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+      {replies.length === 0 ? (
+        <div className="p-4 text-center text-sm text-muted-foreground">
+          Нет быстрых ответов.{" "}
+          <Link to="/admin/settings" className="text-primary hover:underline">
+            Создать
+          </Link>
+        </div>
+      ) : (
+        <ul className="divide-y divide-border">
+          {replies.map((r) => (
+            <li key={r.id} className="group flex items-start gap-2 px-3 py-2 hover:bg-muted/50">
+              <button
+                type="button"
+                onClick={() => onSend(r)}
+                className="flex-1 text-left min-w-0"
+                title="Отправить сразу"
+              >
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-medium truncate">{r.title}</span>
+                  {r.is_global && (
+                    <Badge variant="outline" className="text-[9px] py-0 h-4">общий</Badge>
+                  )}
+                </div>
+                <div className="text-xs text-muted-foreground line-clamp-1">{r.body}</div>
+              </button>
+              <button
+                type="button"
+                onClick={() => onInsert(r)}
+                className="text-[11px] text-muted-foreground hover:text-foreground shrink-0 self-center"
+                title="Вставить в поле"
+              >
+                вставить
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
