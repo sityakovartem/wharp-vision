@@ -464,40 +464,90 @@ function OperatorChat() {
                 onClose={() => setShowReplies(false)}
               />
             )}
-            <form onSubmit={send} className="p-3 flex items-stretch gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                onClick={() => setShowReplies((v) => !v)}
-                className="self-stretch h-auto w-10 shrink-0"
-                aria-label="Быстрые ответы"
-                title="Быстрые ответы"
-              >
-                <Zap className="h-4 w-4" />
-              </Button>
-              <Textarea
-                ref={textareaRef}
-                value={body}
-                onChange={(e) => setBody(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && !e.shiftKey) {
-                    e.preventDefault();
-                    send(e as unknown as React.FormEvent);
-                  }
-                }}
-                placeholder="Ответ клиенту…"
-                rows={2}
-                maxLength={4000}
-                className="resize-none min-h-[64px] max-h-40 text-base"
-              />
-              <Button
-                type="submit"
-                disabled={sending || !body.trim()}
-                className="self-stretch h-auto gap-1.5"
-              >
-                <Send className="h-4 w-4" />
-                Отправить
+            <form onSubmit={send} className="p-3 space-y-2">
+              {pending.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {pending.map((f, i) => {
+                    const isImg = f.type.startsWith("image/");
+                    const url = isImg ? URL.createObjectURL(f) : null;
+                    return (
+                      <div
+                        key={i}
+                        className="group relative flex items-center gap-2 rounded-xl border border-border bg-muted/50 py-1.5 pl-2 pr-7 text-xs"
+                      >
+                        {isImg && url ? (
+                          <img src={url} alt={f.name} className="h-8 w-8 rounded-md object-cover" />
+                        ) : (
+                          <FileText className="h-4 w-4 text-muted-foreground" />
+                        )}
+                        <span className="max-w-[140px] truncate">{f.name}</span>
+                        <button
+                          type="button"
+                          onClick={() => removePending(i)}
+                          className="absolute right-1 top-1 rounded-full p-0.5 text-muted-foreground hover:bg-background hover:text-foreground"
+                          aria-label="Убрать"
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+              <div className="flex items-stretch gap-2">
+                <input
+                  ref={fileRef}
+                  type="file"
+                  multiple
+                  accept="image/*,application/pdf,.doc,.docx,.txt,.zip,.log"
+                  className="hidden"
+                  onChange={(e) => onPickFiles(e.target.files)}
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  onClick={() => setShowReplies((v) => !v)}
+                  className="self-stretch h-auto w-10 shrink-0"
+                  aria-label="Быстрые ответы"
+                  title="Быстрые ответы"
+                >
+                  <Zap className="h-4 w-4" />
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  onClick={() => fileRef.current?.click()}
+                  className="self-stretch h-auto w-10 shrink-0"
+                  aria-label="Прикрепить файл"
+                  title="Прикрепить файл"
+                >
+                  <Paperclip className="h-4 w-4" />
+                </Button>
+                <Textarea
+                  ref={textareaRef}
+                  value={body}
+                  onChange={(e) => setBody(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !e.shiftKey) {
+                      e.preventDefault();
+                      send(e as unknown as React.FormEvent);
+                    }
+                  }}
+                  placeholder="Ответ клиенту…"
+                  rows={2}
+                  maxLength={4000}
+                  className="resize-none min-h-[64px] max-h-40 text-base"
+                />
+                <Button
+                  type="submit"
+                  disabled={sending || (!body.trim() && pending.length === 0)}
+                  className="self-stretch h-auto gap-1.5"
+                >
+                  <Send className="h-4 w-4" />
+                  Отправить
+
               </Button>
             </form>
           </div>
