@@ -123,7 +123,7 @@ function SettingsPage() {
     load();
   };
 
-  const canEdit = (r: QuickReply) => isAdmin || (!!userId && r.created_by === userId);
+  const canEdit = (_r: QuickReply) => !!userId;
 
   return (
     <div className="max-w-3xl space-y-6">
