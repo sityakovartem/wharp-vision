@@ -14,8 +14,14 @@ import {
   Cell,
   Legend,
 } from "recharts";
-import { Star, Clock, MessageSquare, CheckCircle2 } from "lucide-react";
-import { format, subDays, startOfDay } from "date-fns";
+import { Star, Clock, MessageSquare, CheckCircle2, CalendarIcon } from "lucide-react";
+import { format, subDays, startOfDay, endOfDay, differenceInCalendarDays, eachDayOfInterval } from "date-fns";
+import { ru } from "date-fns/locale";
+import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { cn } from "@/lib/utils";
+import type { DateRange } from "react-day-picker";
 
 export const Route = createFileRoute("/admin/stats")({
   component: StatsPage,
@@ -44,6 +50,10 @@ const PIE_COLORS = ["hsl(var(--primary))", "#8b5cf6", "#06b6d4", "#f59e0b", "#10
 
 function StatsPage() {
   const [tickets, setTickets] = useState<Ticket[] | null>(null);
+  const [range, setRange] = useState<DateRange | undefined>({
+    from: subDays(new Date(), 13),
+    to: new Date(),
+  });
 
   useEffect(() => {
     let cancelled = false;
@@ -60,15 +70,27 @@ function StatsPage() {
     };
   }, []);
 
-  const summary = useMemo(() => {
+  const filtered = useMemo(() => {
     if (!tickets) return null;
-    const total = tickets.length;
-    const open = tickets.filter((t) => t.status === "open").length;
-    const closed = tickets.filter((t) => t.status === "closed").length;
+    if (!range?.from) return tickets;
+    const from = startOfDay(range.from).getTime();
+    const to = endOfDay(range.to ?? range.from).getTime();
+    return tickets.filter((t) => {
+      const c = new Date(t.created_at).getTime();
+      return c >= from && c <= to;
+    });
+  }, [tickets, range]);
+
+  const summary = useMemo(() => {
+    if (!filtered) return null;
+    const list = filtered;
+    const total = list.length;
+    const open = list.filter((t) => t.status === "open").length;
+    const closed = list.filter((t) => t.status === "closed").length;
 
     const responseMins: number[] = [];
     const resolutionMins: number[] = [];
-    for (const t of tickets) {
+    for (const t of list) {
       if (t.first_response_at) {
         responseMins.push(
           (new Date(t.first_response_at).getTime() - new Date(t.created_at).getTime()) / 60000,
@@ -82,7 +104,7 @@ function StatsPage() {
     }
     const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
 
-    const ratings = tickets.filter((t) => t.rating).map((t) => t.rating!);
+    const ratings = list.filter((t) => t.rating).map((t) => t.rating!);
     const avgRating = ratings.length ? ratings.reduce((a, b) => a + b, 0) / ratings.length : null;
 
     return {
@@ -94,40 +116,35 @@ function StatsPage() {
       avgRating,
       ratingsCount: ratings.length,
     };
-  }, [tickets]);
+  }, [filtered]);
 
   const daily = useMemo(() => {
-    if (!tickets) return [];
-    const days = 14;
+    if (!filtered || !range?.from) return [];
+    const from = startOfDay(range.from);
+    const to = startOfDay(range.to ?? range.from);
+    const days = eachDayOfInterval({ start: from, end: to });
+    if (days.length > 90) return []; // guard
     const map = new Map<string, { date: string; opened: number; closed: number }>();
-    for (let i = days - 1; i >= 0; i--) {
-      const d = format(subDays(new Date(), i), "yyyy-MM-dd");
-      map.set(d, { date: format(subDays(new Date(), i), "dd.MM"), opened: 0, closed: 0 });
+    for (const d of days) {
+      map.set(format(d, "yyyy-MM-dd"), { date: format(d, "dd.MM"), opened: 0, closed: 0 });
     }
-    const since = startOfDay(subDays(new Date(), days - 1)).getTime();
-    for (const t of tickets) {
-      const c = new Date(t.created_at);
-      if (c.getTime() >= since) {
-        const k = format(c, "yyyy-MM-dd");
-        const row = map.get(k);
-        if (row) row.opened += 1;
-      }
+    for (const t of filtered) {
+      const k = format(new Date(t.created_at), "yyyy-MM-dd");
+      const row = map.get(k);
+      if (row) row.opened += 1;
       if (t.closed_at) {
-        const cc = new Date(t.closed_at);
-        if (cc.getTime() >= since) {
-          const k = format(cc, "yyyy-MM-dd");
-          const row = map.get(k);
-          if (row) row.closed += 1;
-        }
+        const kk = format(new Date(t.closed_at), "yyyy-MM-dd");
+        const rr = map.get(kk);
+        if (rr) rr.closed += 1;
       }
     }
     return Array.from(map.values());
-  }, [tickets]);
+  }, [filtered, range]);
 
   const byTopic = useMemo(() => {
-    if (!tickets) return [];
+    if (!filtered) return [];
     const m = new Map<string, number>();
-    for (const t of tickets) {
+    for (const t of filtered) {
       const k = t.topic || "Без темы";
       m.set(k, (m.get(k) ?? 0) + 1);
     }
@@ -135,24 +152,72 @@ function StatsPage() {
       .map(([name, value]) => ({ name, value }))
       .sort((a, b) => b.value - a.value)
       .slice(0, 7);
-  }, [tickets]);
+  }, [filtered]);
 
   const ratingDist = useMemo(() => {
-    if (!tickets) return [];
+    if (!filtered) return [];
     const buckets = [1, 2, 3, 4, 5].map((n) => ({ rating: `${n}★`, count: 0 }));
-    for (const t of tickets) {
+    for (const t of filtered) {
       if (t.rating && t.rating >= 1 && t.rating <= 5) buckets[t.rating - 1].count += 1;
     }
     return buckets;
-  }, [tickets]);
+  }, [filtered]);
 
   if (!summary) return <p className="text-muted-foreground">Загрузка…</p>;
 
+  const rangeLabel = range?.from
+    ? range.to && differenceInCalendarDays(range.to, range.from) !== 0
+      ? `${format(range.from, "d MMM", { locale: ru })} — ${format(range.to, "d MMM yyyy", { locale: ru })}`
+      : format(range.from, "d MMMM yyyy", { locale: ru })
+    : "Выбрать период";
+
+  const presets: { label: string; days: number }[] = [
+    { label: "7 дней", days: 7 },
+    { label: "14 дней", days: 14 },
+    { label: "30 дней", days: 30 },
+    { label: "90 дней", days: 90 },
+  ];
+
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Статистика</h1>
-        <p className="text-sm text-muted-foreground">всего обращений: {summary.total}</p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Статистика</h1>
+          <p className="text-sm text-muted-foreground">всего обращений: {summary.total}</p>
+        </div>
+        <div className="flex items-center gap-2">
+          {presets.map((p) => (
+            <Button
+              key={p.days}
+              variant="outline"
+              size="sm"
+              onClick={() =>
+                setRange({ from: subDays(new Date(), p.days - 1), to: new Date() })
+              }
+            >
+              {p.label}
+            </Button>
+          ))}
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button variant="outline" size="sm" className={cn("gap-2", !range && "text-muted-foreground")}>
+                <CalendarIcon className="h-4 w-4" />
+                {rangeLabel}
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-0" align="end">
+              <Calendar
+                mode="range"
+                selected={range}
+                onSelect={setRange}
+                numberOfMonths={2}
+                locale={ru}
+                initialFocus
+                className={cn("p-3 pointer-events-auto")}
+              />
+            </PopoverContent>
+          </Popover>
+        </div>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -183,7 +248,7 @@ function StatsPage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <Card title="Обращения за 14 дней">
+        <Card title="Обращения по дням">
           <ResponsiveContainer width="100%" height={260}>
             <BarChart data={daily}>
               <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
