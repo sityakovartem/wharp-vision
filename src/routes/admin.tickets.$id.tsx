@@ -624,6 +624,13 @@ function OperatorChat() {
                       send(e as unknown as React.FormEvent);
                     }
                   }}
+                  onPaste={(e) => {
+                    const f = e.clipboardData?.files;
+                    if (f && f.length > 0) {
+                      e.preventDefault();
+                      onPickFiles(f);
+                    }
+                  }}
                   placeholder="Ответ клиенту…"
                   rows={1}
                   maxLength={4000}
