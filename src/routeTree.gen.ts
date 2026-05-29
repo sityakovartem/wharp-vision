@@ -15,6 +15,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as SupportIndexRouteImport } from './routes/support.index'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as SupportIdRouteImport } from './routes/support.$id'
+import { Route as ApiSubRouteImport } from './routes/api.sub'
 import { Route as AdminStatsRouteImport } from './routes/admin.stats'
 import { Route as AdminTicketsIdRouteImport } from './routes/admin.tickets.$id'
 
@@ -48,6 +49,11 @@ const SupportIdRoute = SupportIdRouteImport.update({
   path: '/support/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiSubRoute = ApiSubRouteImport.update({
+  id: '/api/sub',
+  path: '/api/sub',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminStatsRoute = AdminStatsRouteImport.update({
   id: '/stats',
   path: '/stats',
@@ -64,6 +70,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteWithChildren
   '/login': typeof LoginRoute
   '/admin/stats': typeof AdminStatsRoute
+  '/api/sub': typeof ApiSubRoute
   '/support/$id': typeof SupportIdRoute
   '/admin/': typeof AdminIndexRoute
   '/support/': typeof SupportIndexRoute
@@ -73,6 +80,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/admin/stats': typeof AdminStatsRoute
+  '/api/sub': typeof ApiSubRoute
   '/support/$id': typeof SupportIdRoute
   '/admin': typeof AdminIndexRoute
   '/support': typeof SupportIndexRoute
@@ -84,6 +92,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteWithChildren
   '/login': typeof LoginRoute
   '/admin/stats': typeof AdminStatsRoute
+  '/api/sub': typeof ApiSubRoute
   '/support/$id': typeof SupportIdRoute
   '/admin/': typeof AdminIndexRoute
   '/support/': typeof SupportIndexRoute
@@ -96,6 +105,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/login'
     | '/admin/stats'
+    | '/api/sub'
     | '/support/$id'
     | '/admin/'
     | '/support/'
@@ -105,6 +115,7 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/admin/stats'
+    | '/api/sub'
     | '/support/$id'
     | '/admin'
     | '/support'
@@ -115,6 +126,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/login'
     | '/admin/stats'
+    | '/api/sub'
     | '/support/$id'
     | '/admin/'
     | '/support/'
@@ -125,6 +137,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRouteWithChildren
   LoginRoute: typeof LoginRoute
+  ApiSubRoute: typeof ApiSubRoute
   SupportIdRoute: typeof SupportIdRoute
   SupportIndexRoute: typeof SupportIndexRoute
 }
@@ -173,6 +186,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SupportIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/sub': {
+      id: '/api/sub'
+      path: '/api/sub'
+      fullPath: '/api/sub'
+      preLoaderRoute: typeof ApiSubRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/stats': {
       id: '/admin/stats'
       path: '/stats'
@@ -208,9 +228,20 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
   LoginRoute: LoginRoute,
+  ApiSubRoute: ApiSubRoute,
   SupportIdRoute: SupportIdRoute,
   SupportIndexRoute: SupportIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
