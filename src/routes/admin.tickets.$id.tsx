@@ -174,28 +174,82 @@ function OperatorChat() {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages?.length]);
 
+  const onPickFiles = (files: FileList | null) => {
+    if (!files) return;
+    const next: File[] = [...pending];
+    for (const f of Array.from(files)) {
+      if (next.length >= MAX_FILES) {
+        toast.error(`Максимум ${MAX_FILES} файлов`);
+        break;
+      }
+      if (f.size > MAX_FILE_SIZE) {
+        toast.error(`${f.name}: больше 10 МБ`);
+        continue;
+      }
+      next.push(f);
+    }
+    setPending(next);
+    if (fileRef.current) fileRef.current.value = "";
+  };
+
+  const removePending = (i: number) => {
+    setPending((p) => p.filter((_, idx) => idx !== i));
+  };
+
+  const uploadAll = async (): Promise<Attachment[]> => {
+    if (pending.length === 0) return [];
+    const out: Attachment[] = [];
+    for (const f of pending) {
+      const ext = f.name.split(".").pop() || "bin";
+      const path = `${id}/${crypto.randomUUID()}.${ext}`;
+      const { error } = await supabase.storage
+        .from("support-attachments")
+        .upload(path, f, { contentType: f.type, upsert: false });
+      if (error) {
+        toast.error(`Не удалось загрузить ${f.name}`);
+        throw error;
+      }
+      const { data } = supabase.storage
+        .from("support-attachments")
+        .getPublicUrl(path);
+      out.push({
+        url: data.publicUrl,
+        name: f.name,
+        type: f.type || "application/octet-stream",
+        size: f.size,
+      });
+    }
+    return out;
+  };
+
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = body.trim();
-    if (!trimmed || isClosed) return;
+    if (isClosed) return;
+    if (!trimmed && pending.length === 0) return;
     if (trimmed.length > 4000) {
       toast.error("Слишком длинное сообщение");
       return;
     }
     setSending(true);
-    const { error } = await supabase.from("support_messages").insert({
-      ticket_id: id,
-      sender: "operator",
-      body: trimmed,
-      attachments: [],
-    });
-    setSending(false);
-    if (error) {
+    try {
+      const attachments = await uploadAll();
+      const { error } = await supabase.from("support_messages").insert({
+        ticket_id: id,
+        sender: "operator",
+        body: trimmed,
+        attachments,
+      });
+      if (error) throw error;
+      setBody("");
+      setPending([]);
+    } catch {
       toast.error("Не удалось отправить");
-      return;
+    } finally {
+      setSending(false);
     }
-    setBody("");
   };
+
 
   const sendQuick = async (reply: QuickReply) => {
     if (isClosed || sending) return;
