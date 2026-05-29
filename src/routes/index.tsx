@@ -114,6 +114,7 @@ function SupportPage() {
           subject: subject.slice(0, 200) || null,
           topic: topic.slice(0, 100),
           client_id: clientRef,
+          service,
         })
         .select("id")
         .single();
