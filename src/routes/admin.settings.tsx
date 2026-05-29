@@ -26,6 +26,7 @@ type QuickReply = {
 };
 
 function SettingsPage() {
+  const svc = useCurrentService();
   const [userId, setUserId] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [replies, setReplies] = useState<QuickReply[] | null>(null);
@@ -48,14 +49,16 @@ function SettingsPage() {
   }, []);
 
   const load = useCallback(async () => {
+    if (!svc.ready) return;
     const { data } = await supabase
       .from("quick_replies")
       .select("*")
+      .eq("service", svc.service)
       .order("is_global", { ascending: false })
       .order("sort_order", { ascending: true })
       .order("created_at", { ascending: true });
     setReplies((data ?? []) as QuickReply[]);
-  }, []);
+  }, [svc.ready, svc.service]);
 
   useEffect(() => {
     load();
@@ -85,6 +88,7 @@ function SettingsPage() {
       is_global: wantGlobal,
       created_by: wantGlobal ? null : userId,
       sort_order: (replies?.length ?? 0) * 10 + 100,
+      service: svc.service,
     });
     setCreating(false);
     if (error) {
@@ -97,6 +101,7 @@ function SettingsPage() {
     toast.success("Быстрый ответ добавлен");
     load();
   };
+
 
   const onSave = async (r: QuickReply, patch: Partial<QuickReply>) => {
     const { error } = await supabase
