@@ -108,17 +108,22 @@ function AdminLayout() {
   return (
     <div className="min-h-[100dvh] bg-muted/30">
       <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur">
-        <div className="mx-auto max-w-7xl flex items-center justify-between px-4 sm:px-6 h-14">
+        <div className="mx-auto max-w-7xl flex items-center justify-between px-4 sm:px-6 h-16">
           <div className="flex items-center gap-6">
-            <Link to="/admin" className="flex items-center gap-2 font-semibold">
-              <img src={wharpLogo} alt="wharp" className="h-5 w-auto dark:invert-0 [.light_&]:invert" />
-              <span className="text-muted-foreground text-sm font-normal">support</span>
+            <Link to="/admin" className="flex items-center gap-3 font-semibold">
+              <img src={wharpLogo} alt="wharp" className="h-7 w-auto [.light_&]:invert" />
+              <span className="h-8 w-px bg-border" aria-hidden />
+              <span className="text-[13px] leading-tight text-muted-foreground font-normal">
+                тех. поддержка
+                <br />
+                пользователей
+              </span>
             </Link>
             <nav className="flex items-center gap-1">
               <Link
                 to="/admin"
                 className={cn(
-                  "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm transition-colors",
+                  "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[15px] transition-colors",
                   isActive("/admin") && !isActive("/admin/stats")
                     ? "bg-muted text-foreground"
                     : "text-muted-foreground hover:text-foreground hover:bg-muted/50",
@@ -130,7 +135,7 @@ function AdminLayout() {
               <Link
                 to="/admin/stats"
                 className={cn(
-                  "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm transition-colors",
+                  "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[15px] transition-colors",
                   isActive("/admin/stats")
                     ? "bg-muted text-foreground"
                     : "text-muted-foreground hover:text-foreground hover:bg-muted/50",
