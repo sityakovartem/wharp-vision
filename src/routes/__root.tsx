@@ -119,33 +119,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         type: "application/ld+json",
         children: JSON.stringify({
           "@context": "https://schema.org",
-          "@graph": [
-            {
-              "@type": "Organization",
-              name: "wharp",
-              url: "https://wharp.pro/",
-              logo: "https://wharp.pro/favicon.svg",
-            },
-            {
-              "@type": "WebSite",
-              name: "wharp",
-              url: "https://wharp.pro/",
-              inLanguage: "ru-RU",
-            },
-            {
-              "@type": "SoftwareApplication",
-              name: "wharp",
-              operatingSystem: "iOS, Android",
-              applicationCategory: "UtilitiesApplication",
-              description:
-                "Современное приложение для быстрого и стабильного интернета на смартфоне. YouTube в 4K, Telegram и Instagram без тормозов.",
-              offers: {
-                "@type": "Offer",
-                price: "0",
-                priceCurrency: "RUB",
-              },
-            },
-          ],
+          "@type": "Organization",
+          name: "wharp",
+          url: "https://support.wharp.pro/",
+          logo: "https://support.wharp.pro/favicon.svg",
         }),
       },
     ],
