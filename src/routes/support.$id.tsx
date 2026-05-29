@@ -153,7 +153,7 @@ function SupportChatPage() {
           filter: `id=eq.${id}`,
         },
         (payload) => {
-          setTicket(payload.new as { id: string; status: string });
+          setTicket(payload.new as { id: string; status: string; rating: number | null; rating_comment: string | null });
         },
       )
       .subscribe();
