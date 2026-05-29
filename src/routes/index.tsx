@@ -13,10 +13,13 @@ import {
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 
+import { parseService, type ServiceKey } from "@/lib/services";
+
 export const Route = createFileRoute("/")({
   component: SupportPage,
   validateSearch: (s: Record<string, unknown>) => {
     const raw = s.client ?? s.id;
+    const rawService = s.service;
     return {
       client:
         typeof raw === "string"
@@ -24,6 +27,7 @@ export const Route = createFileRoute("/")({
           : raw != null
           ? String(raw)
           : undefined,
+      service: parseService(rawService, "wharp") as ServiceKey,
     };
   },
   head: () => {
