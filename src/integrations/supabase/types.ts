@@ -21,6 +21,7 @@ export type Database = {
           created_by: string | null
           id: string
           is_global: boolean
+          service: string
           sort_order: number
           title: string
           updated_at: string
@@ -31,6 +32,7 @@ export type Database = {
           created_by?: string | null
           id?: string
           is_global?: boolean
+          service?: string
           sort_order?: number
           title: string
           updated_at?: string
@@ -41,6 +43,7 @@ export type Database = {
           created_by?: string | null
           id?: string
           is_global?: boolean
+          service?: string
           sort_order?: number
           title?: string
           updated_at?: string
@@ -93,6 +96,7 @@ export type Database = {
           rated_at: string | null
           rating: number | null
           rating_comment: string | null
+          service: string
           status: string
           subject: string | null
           topic: string | null
@@ -108,6 +112,7 @@ export type Database = {
           rated_at?: string | null
           rating?: number | null
           rating_comment?: string | null
+          service?: string
           status?: string
           subject?: string | null
           topic?: string | null
@@ -123,6 +128,7 @@ export type Database = {
           rated_at?: string | null
           rating?: number | null
           rating_comment?: string | null
+          service?: string
           status?: string
           subject?: string | null
           topic?: string | null
@@ -135,18 +141,21 @@ export type Database = {
           created_at: string
           id: string
           role: Database["public"]["Enums"]["app_role"]
+          service: string | null
           user_id: string
         }
         Insert: {
           created_at?: string
           id?: string
           role: Database["public"]["Enums"]["app_role"]
+          service?: string | null
           user_id: string
         }
         Update: {
           created_at?: string
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
+          service?: string | null
           user_id?: string
         }
         Relationships: []
@@ -156,6 +165,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      can_access_service: {
+        Args: { _service: string; _user_id: string }
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -163,6 +176,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      operator_service: { Args: { _user_id: string }; Returns: string }
     }
     Enums: {
       app_role: "operator" | "admin"
