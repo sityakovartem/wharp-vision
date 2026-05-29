@@ -619,7 +619,7 @@ function SupportChatPage() {
                         })}
                       </div>
                     )}
-                    <div className="flex items-stretch gap-2 rounded-3xl border border-border bg-muted/40 px-2 py-1.5">
+                    <div className="flex items-end gap-2 rounded-3xl border border-border bg-muted/40 px-2 py-1.5">
                       <input
                         ref={fileRef}
                         type="file"
@@ -633,7 +633,7 @@ function SupportChatPage() {
                         size="icon"
                         variant="ghost"
                         onClick={() => fileRef.current?.click()}
-                        className="self-end h-10 w-10 shrink-0 rounded-full text-muted-foreground hover:text-foreground"
+                        className="h-10 w-10 shrink-0 rounded-full text-muted-foreground hover:text-foreground"
                         aria-label="Прикрепить файл"
                       >
                         <Paperclip className="h-5 w-5" />
@@ -648,16 +648,16 @@ function SupportChatPage() {
                           }
                         }}
                         maxLength={4000}
-                        rows={2}
+                        rows={1}
                         placeholder="Сообщение"
-                        className="max-h-40 min-h-[64px] flex-1 resize-none border-0 bg-transparent px-1 py-2 text-base shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
+                        className="max-h-40 min-h-[40px] flex-1 resize-none border-0 bg-transparent px-1 py-2 text-base shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
                       />
                       <Button
                         type="submit"
                         disabled={
                           sending || (!body.trim() && pending.length === 0)
                         }
-                        className="self-stretch h-auto shrink-0 gap-1.5 rounded-2xl px-4 text-sm"
+                        className="h-10 shrink-0 gap-1.5 rounded-2xl px-4 text-sm"
                         aria-label="Отправить"
                       >
                         {sending ? (
@@ -668,6 +668,7 @@ function SupportChatPage() {
                         Отправить
                       </Button>
                     </div>
+
                   </>
                 )}
               </form>
