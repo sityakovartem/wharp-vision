@@ -7,6 +7,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { Plus, Trash2, Save, Globe, User as UserIcon } from "lucide-react";
+import { useCurrentService } from "@/hooks/useCurrentService";
+import { SERVICE_LABELS, type ServiceKey } from "@/lib/services";
 
 export const Route = createFileRoute("/admin/settings")({
   component: SettingsPage,
@@ -20,6 +22,7 @@ type QuickReply = {
   created_by: string | null;
   sort_order: number;
   created_at: string;
+  service: ServiceKey;
 };
 
 function SettingsPage() {
