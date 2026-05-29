@@ -8,7 +8,8 @@ import {
 } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { Headset, LayoutDashboard, BarChart3, LogOut, Loader2 } from "lucide-react";
+import { LayoutDashboard, BarChart3, LogOut, Loader2, Sun, Moon } from "lucide-react";
+import wharpLogo from "@/assets/wharp-logo.svg";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/admin")({
@@ -28,6 +29,19 @@ function AdminLayout() {
   const { location } = useRouterState();
   const [guard, setGuard] = useState<Guard>("checking");
   const [email, setEmail] = useState<string>("");
+  const [theme, setTheme] = useState<"dark" | "light">(() => {
+    if (typeof window === "undefined") return "dark";
+    return (localStorage.getItem("admin-theme") as "dark" | "light") ?? "dark";
+  });
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle("light", theme === "light");
+    localStorage.setItem("admin-theme", theme);
+    return () => {
+      root.classList.remove("light");
+    };
+  }, [theme]);
 
   useEffect(() => {
     let cancelled = false;
@@ -97,10 +111,8 @@ function AdminLayout() {
         <div className="mx-auto max-w-7xl flex items-center justify-between px-4 sm:px-6 h-14">
           <div className="flex items-center gap-6">
             <Link to="/admin" className="flex items-center gap-2 font-semibold">
-              <span className="grid place-items-center h-7 w-7 rounded-lg bg-primary/10 text-primary">
-                <Headset className="h-4 w-4" />
-              </span>
-              wharp support
+              <img src={wharpLogo} alt="wharp" className="h-5 w-auto dark:invert-0 [.light_&]:invert" />
+              <span className="text-muted-foreground text-sm font-normal">support</span>
             </Link>
             <nav className="flex items-center gap-1">
               <Link
@@ -129,8 +141,16 @@ function AdminLayout() {
               </Link>
             </nav>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <span className="text-xs text-muted-foreground hidden sm:inline">{email}</span>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+              aria-label="Сменить тему"
+            >
+              {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </Button>
             <Button variant="ghost" size="sm" onClick={signOut} className="gap-1.5">
               <LogOut className="h-4 w-4" />
               Выйти
