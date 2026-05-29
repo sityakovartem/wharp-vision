@@ -8,7 +8,8 @@ import {
 } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { Headset, LayoutDashboard, BarChart3, LogOut, Loader2 } from "lucide-react";
+import { LayoutDashboard, BarChart3, LogOut, Loader2, Sun, Moon } from "lucide-react";
+import wharpLogo from "@/assets/wharp-logo.svg";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/admin")({
