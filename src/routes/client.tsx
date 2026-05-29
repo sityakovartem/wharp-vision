@@ -5,9 +5,6 @@ export const Route = createFileRoute("/client")({
     id: typeof s.id === "string" ? s.id : s.id != null ? String(s.id) : "",
   }),
   beforeLoad: ({ search }) => {
-    throw redirect({
-      to: "/support",
-      search: { id: search.id },
-    });
+    throw redirect({ to: "/", search: { id: search.id } });
   },
 });
