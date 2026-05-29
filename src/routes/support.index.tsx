@@ -15,6 +15,14 @@ import { toast } from "sonner";
 
 export const Route = createFileRoute("/support/")({
   component: SupportPage,
+  validateSearch: (s: Record<string, unknown>) => ({
+    id:
+      typeof s.id === "string"
+        ? s.id
+        : s.id != null
+        ? String(s.id)
+        : undefined,
+  }),
   head: () => {
     const title = "Поддержка — wharp";
     const description =
@@ -33,6 +41,7 @@ export const Route = createFileRoute("/support/")({
     };
   },
 });
+
 
 const TOPICS = [
   "Не работает ВПН",
