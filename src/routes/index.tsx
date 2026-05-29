@@ -78,6 +78,7 @@ function SupportPage() {
   const navigate = useNavigate();
   const search = Route.useSearch();
   const clientRef = (search.client ?? "").trim().slice(0, 100) || null;
+  const service = search.service;
   const [topic, setTopic] = useState("");
   const [customSubject, setCustomSubject] = useState("");
   const [message, setMessage] = useState("");
