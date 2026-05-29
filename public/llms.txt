@@ -1,9 +1,7 @@
-# wharp
+# Поддержка wharp
 
-> wharp is a modern VLESS-based network accelerator — fast, private, no logs, no signup. A minimalist client app for a stable connection.
+> Страница поддержки wharp. Пользователь создаёт обращение и общается с оператором в чате по уникальной ссылке.
 
 ## Pages
 
-- [Home](/): Product overview, how it works, why wharp, server network, FAQ, download links.
-- [Privacy Policy](/privacy): What we collect (nothing), traffic logs, cookies, contact.
-- [Terms of Service](/terms): What wharp is, acceptable use, trial and payments, warranty.
+- [Главная](/): Форма создания обращения в поддержку.
