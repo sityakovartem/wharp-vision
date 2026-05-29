@@ -74,41 +74,37 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "wharp — быстрый интернет на iPhone и Android" },
+      { title: "Поддержка wharp" },
       {
         name: "description",
         content:
-          "Скачай wharp, нажми кнопку — YouTube 4K, Telegram, Instagram снова летают. Технология VLESS, без регистрации, без логов, без настроек.",
+          "Поддержка wharp — задайте вопрос оператору. Опишите проблему, мы ответим в чате и поможем решить.",
       },
       {
         name: "keywords",
         content:
-          "wharp, быстрый интернет, стабильный интернет, ускоритель сети, прокси, VLESS, доступ к YouTube, Telegram без тормозов, Instagram, TikTok, приложение для iPhone, приложение для Android, без регистрации, без логов",
+          "wharp поддержка, помощь wharp, чат поддержки, написать оператору, не работает wharp",
       },
       { name: "author", content: "wharp" },
       { name: "theme-color", content: "#000000" },
+      { name: "robots", content: "noindex, nofollow" },
       { property: "og:site_name", content: "wharp" },
-      { property: "og:title", content: "wharp — быстрый интернет на iPhone и Android" },
+      { property: "og:title", content: "Поддержка wharp" },
       {
         property: "og:description",
         content:
-          "Скачай, открой и включи — YouTube 4K, Telegram, Instagram снова летают. Без регистрации и без логов.",
+          "Задайте вопрос поддержке wharp — оператор ответит в чате по уникальной ссылке.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://wharp.pro/" },
+      { property: "og:url", content: "https://support.wharp.pro/" },
       { property: "og:locale", content: "ru_RU" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "wharp — быстрый интернет на iPhone и Android" },
+      { name: "twitter:card", content: "summary" },
+      { name: "twitter:title", content: "Поддержка wharp" },
       {
         name: "twitter:description",
         content:
-          "Скачай, открой и включи — YouTube 4K, Telegram, Instagram снова летают.",
+          "Задайте вопрос поддержке wharp — оператор ответит в чате.",
       },
-      { name: "twitter:image", content: "https://wharp.pro/og-image.jpg" },
-      { name: "description", content: "Wharp RU provides a modern, user-friendly application for seamless online access." },
-      { property: "og:description", content: "Wharp RU provides a modern, user-friendly application for seamless online access." },
-      { name: "twitter:description", content: "Wharp RU provides a modern, user-friendly application for seamless online access." },
-      { property: "og:image", content: "https://wharp.pro/og-image.jpg" },
     ],
     links: [
       {
@@ -123,33 +119,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         type: "application/ld+json",
         children: JSON.stringify({
           "@context": "https://schema.org",
-          "@graph": [
-            {
-              "@type": "Organization",
-              name: "wharp",
-              url: "https://wharp.pro/",
-              logo: "https://wharp.pro/favicon.svg",
-            },
-            {
-              "@type": "WebSite",
-              name: "wharp",
-              url: "https://wharp.pro/",
-              inLanguage: "ru-RU",
-            },
-            {
-              "@type": "SoftwareApplication",
-              name: "wharp",
-              operatingSystem: "iOS, Android",
-              applicationCategory: "UtilitiesApplication",
-              description:
-                "Современное приложение для быстрого и стабильного интернета на смартфоне. YouTube в 4K, Telegram и Instagram без тормозов.",
-              offers: {
-                "@type": "Offer",
-                price: "0",
-                priceCurrency: "RUB",
-              },
-            },
-          ],
+          "@type": "Organization",
+          name: "wharp",
+          url: "https://support.wharp.pro/",
+          logo: "https://support.wharp.pro/favicon.svg",
         }),
       },
     ],
