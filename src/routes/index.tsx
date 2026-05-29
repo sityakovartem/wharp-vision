@@ -27,7 +27,7 @@ export const Route = createFileRoute("/")({
     };
   },
   head: () => {
-    const title = "Поддержка — wharp";
+    const title = "Поддержка wharp";
     const description =
       "Создайте обращение в поддержку wharp. Опишите вопрос — оператор ответит в чате по уникальной ссылке, которую можно открыть в любой момент.";
     return {
@@ -37,9 +37,9 @@ export const Route = createFileRoute("/")({
         { name: "robots", content: "noindex, nofollow" },
         { property: "og:title", content: title },
         { property: "og:description", content: description },
-        { property: "og:url", content: `https://wharp.pro/` },
+        { property: "og:url", content: "https://support.wharp.pro/" },
       ],
-      links: [{ rel: "canonical", href: `https://wharp.pro/` }],
+      links: [{ rel: "canonical", href: "https://support.wharp.pro/" }],
     };
   },
 });
