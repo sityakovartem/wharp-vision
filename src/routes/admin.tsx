@@ -29,6 +29,7 @@ function AdminLayout() {
   const { location } = useRouterState();
   const [guard, setGuard] = useState<Guard>("checking");
   const [email, setEmail] = useState<string>("");
+  const [isAdmin, setIsAdmin] = useState(false);
   const [theme, setTheme] = useState<"dark" | "light">(() => {
     if (typeof window === "undefined") return "light";
     return (localStorage.getItem("admin-theme") as "dark" | "light") ?? "light";
@@ -59,7 +60,9 @@ function AdminLayout() {
         .select("role")
         .eq("user_id", u.user.id);
       if (cancelled) return;
-      const ok = (roles ?? []).some((r) => r.role === "operator" || r.role === "admin");
+      const list = roles ?? [];
+      const ok = list.some((r) => r.role === "operator" || r.role === "admin");
+      setIsAdmin(list.some((r) => r.role === "admin"));
       setGuard(ok ? "ok" : "no-role");
     };
     check();
