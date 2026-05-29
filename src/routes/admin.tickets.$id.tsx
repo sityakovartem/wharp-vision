@@ -286,8 +286,20 @@ function OperatorChat() {
               </AlertDialogContent>
             </AlertDialog>
           ) : (
-            <Badge variant="secondary">завершено</Badge>
+            <div className="flex items-center gap-2">
+              <Badge variant="secondary">завершено</Badge>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={reopen}
+                disabled={closing}
+                className="gap-1.5"
+              >
+                {closing ? "…" : "Открыть заново"}
+              </Button>
+            </div>
           )}
+
         </header>
 
         <div className="flex-1 overflow-y-auto bg-muted/20 px-4 py-4">
