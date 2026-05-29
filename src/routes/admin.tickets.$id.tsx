@@ -371,7 +371,7 @@ function OperatorChat() {
         </header>
 
 
-        <div className="flex-1 overflow-y-auto bg-muted/20 px-4 py-4">
+        <div className="flex-1 overflow-y-auto overscroll-contain bg-muted/20 px-3 sm:px-4 py-3 sm:py-4">
           <div className="space-y-2">
             {messages === null ? (
               <p className="text-center text-sm text-muted-foreground py-10">Загрузка…</p>
@@ -394,7 +394,7 @@ function OperatorChat() {
                   >
                     <div
                       className={cn(
-                        "max-w-[75%] rounded-2xl px-3.5 py-2 shadow-sm",
+                        "max-w-[85%] sm:max-w-[75%] rounded-2xl px-3.5 py-2 shadow-sm",
                         mine
                           ? "rounded-br-md bg-primary text-primary-foreground"
                           : "rounded-bl-md bg-background text-foreground",
