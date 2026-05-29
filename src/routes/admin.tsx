@@ -8,7 +8,7 @@ import {
 } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { LayoutDashboard, BarChart3, LogOut, Loader2, Sun, Moon } from "lucide-react";
+import { LayoutDashboard, BarChart3, LogOut, Loader2, Sun, Moon, Settings as SettingsIcon } from "lucide-react";
 import wharpLogo from "@/assets/wharp-logo.svg";
 import { cn } from "@/lib/utils";
 
@@ -149,6 +149,18 @@ function AdminLayout() {
                   Статистика
                 </Link>
               )}
+              <Link
+                to="/admin/settings"
+                className={cn(
+                  "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[15px] transition-colors",
+                  isActive("/admin/settings")
+                    ? "bg-muted text-foreground"
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted/50",
+                )}
+              >
+                <SettingsIcon className="h-4 w-4" />
+                Настройки
+              </Link>
             </nav>
           </div>
           <div className="flex items-center gap-1">
