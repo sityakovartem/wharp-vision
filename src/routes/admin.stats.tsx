@@ -50,6 +50,10 @@ const PIE_COLORS = ["hsl(var(--primary))", "#8b5cf6", "#06b6d4", "#f59e0b", "#10
 
 function StatsPage() {
   const [tickets, setTickets] = useState<Ticket[] | null>(null);
+  const [range, setRange] = useState<DateRange | undefined>({
+    from: subDays(new Date(), 13),
+    to: new Date(),
+  });
 
   useEffect(() => {
     let cancelled = false;
@@ -66,11 +70,23 @@ function StatsPage() {
     };
   }, []);
 
-  const summary = useMemo(() => {
+  const filtered = useMemo(() => {
     if (!tickets) return null;
-    const total = tickets.length;
-    const open = tickets.filter((t) => t.status === "open").length;
-    const closed = tickets.filter((t) => t.status === "closed").length;
+    if (!range?.from) return tickets;
+    const from = startOfDay(range.from).getTime();
+    const to = endOfDay(range.to ?? range.from).getTime();
+    return tickets.filter((t) => {
+      const c = new Date(t.created_at).getTime();
+      return c >= from && c <= to;
+    });
+  }, [tickets, range]);
+
+  const summary = useMemo(() => {
+    if (!filtered) return null;
+    const list = filtered;
+    const total = list.length;
+    const open = list.filter((t) => t.status === "open").length;
+    const closed = list.filter((t) => t.status === "closed").length;
 
     const responseMins: number[] = [];
     const resolutionMins: number[] = [];
