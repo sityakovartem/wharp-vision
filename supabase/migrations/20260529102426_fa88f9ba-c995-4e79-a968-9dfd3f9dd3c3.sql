@@ -1,0 +1,1 @@
+ALTER TABLE public.support_tickets RENAME COLUMN client_ref TO client_id;

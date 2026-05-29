@@ -53,7 +53,7 @@ type Ticket = {
   first_response_at: string | null;
   rating: number | null;
   rating_comment: string | null;
-  client_ref: string | null;
+  client_id: string | null;
 };
 
 
@@ -340,7 +340,7 @@ function OperatorChat() {
       </div>
 
       <aside className="rounded-2xl bg-card border border-border p-4 space-y-4 h-fit">
-        {ticket.client_ref && (
+        {ticket.client_id && (
           <div>
             <div className="text-xs uppercase tracking-wider text-muted-foreground mb-1.5">
               ID клиента
@@ -348,13 +348,13 @@ function OperatorChat() {
             <button
               type="button"
               onClick={() => {
-                navigator.clipboard.writeText(ticket.client_ref!);
+                navigator.clipboard.writeText(ticket.client_id!);
                 toast.success("ID скопирован");
               }}
               className="inline-flex items-center gap-2 rounded-lg border border-primary/40 bg-primary/10 px-3 py-1.5 font-mono text-sm font-semibold text-primary hover:bg-primary/15 transition"
               title="Скопировать"
             >
-              {ticket.client_ref}
+              {ticket.client_id}
             </button>
           </div>
         )}
