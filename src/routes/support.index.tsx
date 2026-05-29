@@ -15,6 +15,14 @@ import { toast } from "sonner";
 
 export const Route = createFileRoute("/support/")({
   component: SupportPage,
+  validateSearch: (s: Record<string, unknown>) => ({
+    id:
+      typeof s.id === "string"
+        ? s.id
+        : s.id != null
+        ? String(s.id)
+        : undefined,
+  }),
   head: () => {
     const title = "Поддержка — wharp";
     const description =
@@ -34,6 +42,7 @@ export const Route = createFileRoute("/support/")({
   },
 });
 
+
 const TOPICS = [
   "Не работает ВПН",
   "Не могу оплатить",
@@ -46,6 +55,8 @@ const TOPICS = [
 
 function SupportPage() {
   const navigate = useNavigate();
+  const search = Route.useSearch();
+  const clientRef = (search.id ?? "").trim().slice(0, 100) || null;
   const [topic, setTopic] = useState("");
   const [customSubject, setCustomSubject] = useState("");
   const [message, setMessage] = useState("");
@@ -77,7 +88,11 @@ function SupportPage() {
     try {
       const { data: ticket, error: tErr } = await supabase
         .from("support_tickets")
-        .insert({ subject: subject.slice(0, 200) || null, topic: topic.slice(0, 100) })
+        .insert({
+          subject: subject.slice(0, 200) || null,
+          topic: topic.slice(0, 100),
+          client_ref: clientRef,
+        })
         .select("id")
         .single();
       if (tErr || !ticket) throw tErr ?? new Error("ticket");
@@ -88,6 +103,7 @@ function SupportPage() {
       if (mErr) throw mErr;
 
       navigate({ to: "/support/$id", params: { id: ticket.id } });
+
     } catch (err) {
       console.error(err);
       toast.error("Не удалось создать обращение. Попробуй ещё раз.");
