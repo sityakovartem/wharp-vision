@@ -15,7 +15,10 @@ import {
   Clock,
   Zap,
   Settings as SettingsIcon,
+  Paperclip,
+  X,
 } from "lucide-react";
+
 import {
   AlertDialog,
   AlertDialogAction,
