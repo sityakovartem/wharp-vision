@@ -171,7 +171,6 @@ function SupportPage() {
                   onChange={(e) => setCustomSubject(e.target.value)}
                   maxLength={200}
                   placeholder="Опиши кратко проблему"
-                  required
                   className="h-14 text-base rounded-xl"
                 />
               </div>
@@ -186,10 +185,10 @@ function SupportPage() {
                 maxLength={4000}
                 rows={6}
                 placeholder="Расскажи, что произошло. Чем подробнее — тем быстрее поможем."
-                required
                 className="text-lg rounded-xl py-3 px-4"
               />
             </div>
+
             <Button
               type="submit"
               disabled={submitting}
