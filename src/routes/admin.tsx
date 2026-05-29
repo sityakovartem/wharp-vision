@@ -30,8 +30,8 @@ function AdminLayout() {
   const [guard, setGuard] = useState<Guard>("checking");
   const [email, setEmail] = useState<string>("");
   const [theme, setTheme] = useState<"dark" | "light">(() => {
-    if (typeof window === "undefined") return "dark";
-    return (localStorage.getItem("admin-theme") as "dark" | "light") ?? "dark";
+    if (typeof window === "undefined") return "light";
+    return (localStorage.getItem("admin-theme") as "dark" | "light") ?? "light";
   });
 
   useEffect(() => {

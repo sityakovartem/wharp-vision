@@ -14,8 +14,14 @@ import {
   Cell,
   Legend,
 } from "recharts";
-import { Star, Clock, MessageSquare, CheckCircle2 } from "lucide-react";
-import { format, subDays, startOfDay } from "date-fns";
+import { Star, Clock, MessageSquare, CheckCircle2, CalendarIcon } from "lucide-react";
+import { format, subDays, startOfDay, endOfDay, differenceInCalendarDays, eachDayOfInterval } from "date-fns";
+import { ru } from "date-fns/locale";
+import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { cn } from "@/lib/utils";
+import type { DateRange } from "react-day-picker";
 
 export const Route = createFileRoute("/admin/stats")({
   component: StatsPage,
