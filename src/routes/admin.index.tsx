@@ -201,38 +201,39 @@ function TicketsBoard() {
   }, [filtered, metas]);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4 sm:space-y-5">
       <div className="flex flex-wrap items-center gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Тикеты</h1>
-          <p className="text-sm text-muted-foreground">
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-2xl font-semibold tracking-tight">Тикеты</h1>
+          <p className="text-xs sm:text-sm text-muted-foreground">
             {tickets ? `всего ${tickets.length}` : "загрузка…"}
           </p>
         </div>
-        <div className="ml-auto flex flex-wrap items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={onRefresh}
-            disabled={refreshing}
-            className="gap-1.5 h-9"
-          >
-            <RefreshCw className={cn("h-4 w-4", refreshing && "animate-spin")} />
-            Обновить
-          </Button>
-          <div className="relative">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={onRefresh}
+          disabled={refreshing}
+          className="gap-1.5 h-9 ml-auto sm:ml-0"
+          aria-label="Обновить"
+        >
+          <RefreshCw className={cn("h-4 w-4", refreshing && "animate-spin")} />
+          <span className="hidden sm:inline">Обновить</span>
+        </Button>
+        <div className="flex w-full sm:w-auto sm:ml-auto items-center gap-2 flex-wrap">
+          <div className="relative flex-1 sm:flex-initial min-w-0">
             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Поиск по теме, тексту, id"
-              className="pl-8 h-9 w-72"
+              placeholder="Поиск"
+              className="pl-8 h-9 w-full sm:w-72"
             />
           </div>
           <select
             value={topic}
             onChange={(e) => setTopic(e.target.value)}
-            className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+            className="h-9 rounded-md border border-input bg-background px-2 sm:px-3 text-sm min-w-0 flex-1 sm:flex-initial"
             aria-label="Тема"
           >
             <option value="all">Все темы</option>
@@ -243,30 +244,30 @@ function TicketsBoard() {
           <select
             value={sort}
             onChange={(e) => setSort(e.target.value as SortKey)}
-            className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+            className="h-9 rounded-md border border-input bg-background px-2 sm:px-3 text-sm min-w-0 flex-1 sm:flex-initial"
             aria-label="Сортировка"
           >
             <option value="activity">По активности</option>
-            <option value="created">По дате создания</option>
+            <option value="created">По дате</option>
             <option value="rating">По оценке</option>
           </select>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
         {COLUMNS.map((col) => {
           const Icon = col.icon;
           const items = grouped[col.key];
           const styles = COLUMN_STYLES[col.key];
           return (
-            <div key={col.key} className="rounded-2xl bg-card border border-border flex flex-col min-h-[60vh]">
-              <div className={cn("flex items-center justify-between px-4 py-3 border-b border-border rounded-t-2xl", styles.header)}>
-                <div className="flex items-center gap-2">
-                  <span className={cn("h-2 w-2 rounded-full", styles.dot)} aria-hidden />
-                  <Icon className="h-4 w-4" />
-                  <h2 className="font-medium text-sm">{col.title}</h2>
+            <div key={col.key} className="rounded-2xl bg-card border border-border flex flex-col min-h-[200px] md:min-h-[60vh]">
+              <div className={cn("flex items-center justify-between px-3 sm:px-4 py-2.5 sm:py-3 border-b border-border rounded-t-2xl", styles.header)}>
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className={cn("h-2 w-2 rounded-full shrink-0", styles.dot)} aria-hidden />
+                  <Icon className="h-4 w-4 shrink-0" />
+                  <h2 className="font-medium text-sm truncate">{col.title}</h2>
                 </div>
-                <span className="text-xs font-semibold bg-background/70 rounded-full px-2 py-0.5">
+                <span className="text-xs font-semibold bg-background/70 rounded-full px-2 py-0.5 shrink-0">
                   {items.length}
                 </span>
               </div>

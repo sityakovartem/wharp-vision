@@ -306,31 +306,31 @@ function OperatorChat() {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-4">
-      <div className="rounded-2xl bg-card border border-border flex flex-col h-[calc(100dvh-110px)] overflow-hidden">
-        <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
-          <div className="flex items-center gap-3 min-w-0">
+      <div className="rounded-2xl bg-card border border-border flex flex-col h-[calc(100dvh-90px)] sm:h-[calc(100dvh-110px)] overflow-hidden">
+        <header className="flex items-center justify-between gap-2 sm:gap-3 border-b border-border px-3 sm:px-4 py-2.5 sm:py-3">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <Link
               to="/admin"
-              className="text-muted-foreground hover:text-foreground"
+              className="text-muted-foreground hover:text-foreground shrink-0"
               aria-label="Назад"
             >
               <ArrowLeft className="h-5 w-5" />
             </Link>
             <div className="min-w-0">
-              <div className="font-semibold truncate">
+              <div className="font-semibold truncate text-sm sm:text-base">
                 {ticket.subject || ticket.topic || "Без темы"}
               </div>
-              <div className="text-[11px] text-muted-foreground font-mono">
-                #{ticket.id.slice(0, 8)} • открыт {formatMskSmart(ticket.created_at)}
+              <div className="text-[11px] text-muted-foreground font-mono truncate">
+                #{ticket.id.slice(0, 8)} • {formatMskSmart(ticket.created_at)}
               </div>
             </div>
           </div>
           {!isClosed ? (
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <Button variant="destructive" size="sm" className="gap-1.5">
+                <Button variant="destructive" size="sm" className="gap-1.5 shrink-0 px-2 sm:px-3">
                   <LockKeyhole className="h-4 w-4" />
-                  Закрыть
+                  <span className="hidden sm:inline">Закрыть</span>
                 </Button>
               </AlertDialogTrigger>
               <AlertDialogContent>
@@ -349,23 +349,29 @@ function OperatorChat() {
               </AlertDialogContent>
             </AlertDialog>
           ) : (
-            <div className="flex items-center gap-2">
-              <Badge variant="secondary">завершено</Badge>
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              <Badge variant="secondary" className="hidden sm:inline-flex">завершено</Badge>
               <Button
                 variant="outline"
                 size="sm"
                 onClick={reopen}
                 disabled={closing}
-                className="gap-1.5"
+                className="gap-1.5 px-2 sm:px-3"
               >
-                {closing ? "…" : "Открыть заново"}
+                {closing ? "…" : (
+                  <>
+                    <span className="sm:hidden">Открыть</span>
+                    <span className="hidden sm:inline">Открыть заново</span>
+                  </>
+                )}
               </Button>
             </div>
           )}
 
         </header>
 
-        <div className="flex-1 overflow-y-auto bg-muted/20 px-4 py-4">
+
+        <div className="flex-1 overflow-y-auto overscroll-contain bg-muted/20 px-3 sm:px-4 py-3 sm:py-4">
           <div className="space-y-2">
             {messages === null ? (
               <p className="text-center text-sm text-muted-foreground py-10">Загрузка…</p>
@@ -388,7 +394,7 @@ function OperatorChat() {
                   >
                     <div
                       className={cn(
-                        "max-w-[75%] rounded-2xl px-3.5 py-2 shadow-sm",
+                        "max-w-[85%] sm:max-w-[75%] rounded-2xl px-3.5 py-2 shadow-sm",
                         mine
                           ? "rounded-br-md bg-primary text-primary-foreground"
                           : "rounded-bl-md bg-background text-foreground",
@@ -494,7 +500,7 @@ function OperatorChat() {
                   })}
                 </div>
               )}
-              <div className="flex items-stretch gap-2">
+              <div className="flex items-end gap-2">
                 <input
                   ref={fileRef}
                   type="file"
@@ -508,7 +514,7 @@ function OperatorChat() {
                   variant="outline"
                   size="icon"
                   onClick={() => setShowReplies((v) => !v)}
-                  className="self-stretch h-auto w-10 shrink-0"
+                  className="h-10 w-10 shrink-0"
                   aria-label="Быстрые ответы"
                   title="Быстрые ответы"
                 >
@@ -519,7 +525,7 @@ function OperatorChat() {
                   variant="outline"
                   size="icon"
                   onClick={() => fileRef.current?.click()}
-                  className="self-stretch h-auto w-10 shrink-0"
+                  className="h-10 w-10 shrink-0"
                   aria-label="Прикрепить файл"
                   title="Прикрепить файл"
                 >
@@ -536,17 +542,19 @@ function OperatorChat() {
                     }
                   }}
                   placeholder="Ответ клиенту…"
-                  rows={2}
+                  rows={1}
                   maxLength={4000}
-                  className="resize-none min-h-[64px] max-h-40 text-base"
+                  className="resize-none min-h-[40px] max-h-40 text-base flex-1"
                 />
                 <Button
                   type="submit"
+                  size="icon"
                   disabled={sending || (!body.trim() && pending.length === 0)}
-                  className="self-stretch h-auto gap-1.5"
+                  className="h-10 w-10 sm:w-auto sm:px-4 sm:gap-1.5 shrink-0"
+                  aria-label="Отправить"
                 >
                   <Send className="h-4 w-4" />
-                  Отправить
+                  <span className="hidden sm:inline">Отправить</span>
                 </Button>
               </div>
             </form>
