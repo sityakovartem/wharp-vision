@@ -49,6 +49,7 @@ function fmtMinutes(mins: number | null): string {
 const PIE_COLORS = ["hsl(var(--primary))", "#8b5cf6", "#06b6d4", "#f59e0b", "#10b981", "#ef4444", "#6366f1"];
 
 function StatsPage() {
+  const navigate = Route.useNavigate();
   const [tickets, setTickets] = useState<Ticket[] | null>(null);
   const [range, setRange] = useState<DateRange | undefined>({
     from: subDays(new Date(), 13),
@@ -58,6 +59,18 @@ function StatsPage() {
   useEffect(() => {
     let cancelled = false;
     (async () => {
+      const { data: u } = await supabase.auth.getUser();
+      if (!u.user) return;
+      const { data: roles } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", u.user.id);
+      if (cancelled) return;
+      const isAdmin = (roles ?? []).some((r) => r.role === "admin");
+      if (!isAdmin) {
+        navigate({ to: "/admin", replace: true });
+        return;
+      }
       const { data } = await supabase
         .from("support_tickets")
         .select("id,topic,status,created_at,closed_at,first_response_at,rating")
@@ -68,7 +81,7 @@ function StatsPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [navigate]);
 
   const filtered = useMemo(() => {
     if (!tickets) return null;
