@@ -222,6 +222,21 @@ function OperatorChat() {
     toast.success("Обращение закрыто");
   };
 
+  const reopen = async () => {
+    setClosing(true);
+    const { error } = await supabase
+      .from("support_tickets")
+      .update({ status: "open", closed_at: null, updated_at: new Date().toISOString() })
+      .eq("id", id);
+    setClosing(false);
+    if (error) {
+      toast.error("Не удалось открыть заново");
+      return;
+    }
+    toast.success("Обращение открыто заново");
+  };
+
+
   if (!ticket) {
     return <p className="text-muted-foreground">Загрузка…</p>;
   }
