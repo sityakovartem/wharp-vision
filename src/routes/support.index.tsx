@@ -49,9 +49,26 @@ const TOPICS = [
   "Низкая скорость",
   "Не открываются сайты",
   "Не работает YouTube",
+  "Не работают соцсети (Instagram, Facebook)",
+  "Не работает Telegram",
+  "Не работает WhatsApp",
   "Проблема с подключением",
+  "Постоянные обрывы соединения",
+  "Не подключается на iPhone / iPad",
+  "Не подключается на Android",
+  "Не подключается на Windows",
+  "Не подключается на macOS",
+  "Проблема с роутером",
+  "Не приходит чек / квитанция",
+  "Вернуть деньги",
+  "Сменить тариф",
+  "Продлить подписку",
+  "Перенести подписку на другое устройство",
+  "Вопрос по конфиденциальности",
+  "Сотрудничество",
   "Другая",
 ];
+
 
 function SupportPage() {
   const navigate = useNavigate();
@@ -129,7 +146,7 @@ function SupportPage() {
           <form onSubmit={onSubmit} className="mt-10 space-y-6">
             <div className="space-y-3">
               <label className="text-mono text-sm uppercase tracking-widest text-muted-foreground">
-                Тема обращения
+                Тема обращения <span className="text-destructive">*</span>
               </label>
               <Select value={topic} onValueChange={setTopic}>
                 <SelectTrigger className="w-full h-14 text-base rounded-xl">
