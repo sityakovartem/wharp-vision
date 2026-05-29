@@ -15,7 +15,10 @@ import {
   Clock,
   Zap,
   Settings as SettingsIcon,
+  Paperclip,
+  X,
 } from "lucide-react";
+
 import {
   AlertDialog,
   AlertDialogAction,
@@ -75,10 +78,16 @@ function OperatorChat() {
   const [closing, setClosing] = useState(false);
   const [replies, setReplies] = useState<QuickReply[]>([]);
   const [showReplies, setShowReplies] = useState(false);
+  const [pending, setPending] = useState<File[]>([]);
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const fileRef = useRef<HTMLInputElement | null>(null);
+
+  const MAX_FILE_SIZE = 10 * 1024 * 1024;
+  const MAX_FILES = 5;
 
   const isClosed = ticket?.status === "closed";
+
 
   useEffect(() => {
     let cancelled = false;
@@ -165,28 +174,82 @@ function OperatorChat() {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages?.length]);
 
+  const onPickFiles = (files: FileList | null) => {
+    if (!files) return;
+    const next: File[] = [...pending];
+    for (const f of Array.from(files)) {
+      if (next.length >= MAX_FILES) {
+        toast.error(`Максимум ${MAX_FILES} файлов`);
+        break;
+      }
+      if (f.size > MAX_FILE_SIZE) {
+        toast.error(`${f.name}: больше 10 МБ`);
+        continue;
+      }
+      next.push(f);
+    }
+    setPending(next);
+    if (fileRef.current) fileRef.current.value = "";
+  };
+
+  const removePending = (i: number) => {
+    setPending((p) => p.filter((_, idx) => idx !== i));
+  };
+
+  const uploadAll = async (): Promise<Attachment[]> => {
+    if (pending.length === 0) return [];
+    const out: Attachment[] = [];
+    for (const f of pending) {
+      const ext = f.name.split(".").pop() || "bin";
+      const path = `${id}/${crypto.randomUUID()}.${ext}`;
+      const { error } = await supabase.storage
+        .from("support-attachments")
+        .upload(path, f, { contentType: f.type, upsert: false });
+      if (error) {
+        toast.error(`Не удалось загрузить ${f.name}`);
+        throw error;
+      }
+      const { data } = supabase.storage
+        .from("support-attachments")
+        .getPublicUrl(path);
+      out.push({
+        url: data.publicUrl,
+        name: f.name,
+        type: f.type || "application/octet-stream",
+        size: f.size,
+      });
+    }
+    return out;
+  };
+
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = body.trim();
-    if (!trimmed || isClosed) return;
+    if (isClosed) return;
+    if (!trimmed && pending.length === 0) return;
     if (trimmed.length > 4000) {
       toast.error("Слишком длинное сообщение");
       return;
     }
     setSending(true);
-    const { error } = await supabase.from("support_messages").insert({
-      ticket_id: id,
-      sender: "operator",
-      body: trimmed,
-      attachments: [],
-    });
-    setSending(false);
-    if (error) {
+    try {
+      const attachments = await uploadAll();
+      const { error } = await supabase.from("support_messages").insert({
+        ticket_id: id,
+        sender: "operator",
+        body: trimmed,
+        attachments,
+      });
+      if (error) throw error;
+      setBody("");
+      setPending([]);
+    } catch {
       toast.error("Не удалось отправить");
-      return;
+    } finally {
+      setSending(false);
     }
-    setBody("");
   };
+
 
   const sendQuick = async (reply: QuickReply) => {
     if (isClosed || sending) return;
@@ -401,43 +464,94 @@ function OperatorChat() {
                 onClose={() => setShowReplies(false)}
               />
             )}
-            <form onSubmit={send} className="p-3 flex items-stretch gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                onClick={() => setShowReplies((v) => !v)}
-                className="self-stretch h-auto w-10 shrink-0"
-                aria-label="Быстрые ответы"
-                title="Быстрые ответы"
-              >
-                <Zap className="h-4 w-4" />
-              </Button>
-              <Textarea
-                ref={textareaRef}
-                value={body}
-                onChange={(e) => setBody(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && !e.shiftKey) {
-                    e.preventDefault();
-                    send(e as unknown as React.FormEvent);
-                  }
-                }}
-                placeholder="Ответ клиенту…"
-                rows={2}
-                maxLength={4000}
-                className="resize-none min-h-[64px] max-h-40 text-base"
-              />
-              <Button
-                type="submit"
-                disabled={sending || !body.trim()}
-                className="self-stretch h-auto gap-1.5"
-              >
-                <Send className="h-4 w-4" />
-                Отправить
-              </Button>
+            <form onSubmit={send} className="p-3 space-y-2">
+              {pending.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {pending.map((f, i) => {
+                    const isImg = f.type.startsWith("image/");
+                    const url = isImg ? URL.createObjectURL(f) : null;
+                    return (
+                      <div
+                        key={i}
+                        className="group relative flex items-center gap-2 rounded-xl border border-border bg-muted/50 py-1.5 pl-2 pr-7 text-xs"
+                      >
+                        {isImg && url ? (
+                          <img src={url} alt={f.name} className="h-8 w-8 rounded-md object-cover" />
+                        ) : (
+                          <FileText className="h-4 w-4 text-muted-foreground" />
+                        )}
+                        <span className="max-w-[140px] truncate">{f.name}</span>
+                        <button
+                          type="button"
+                          onClick={() => removePending(i)}
+                          className="absolute right-1 top-1 rounded-full p-0.5 text-muted-foreground hover:bg-background hover:text-foreground"
+                          aria-label="Убрать"
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+              <div className="flex items-stretch gap-2">
+                <input
+                  ref={fileRef}
+                  type="file"
+                  multiple
+                  accept="image/*,application/pdf,.doc,.docx,.txt,.zip,.log"
+                  className="hidden"
+                  onChange={(e) => onPickFiles(e.target.files)}
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  onClick={() => setShowReplies((v) => !v)}
+                  className="self-stretch h-auto w-10 shrink-0"
+                  aria-label="Быстрые ответы"
+                  title="Быстрые ответы"
+                >
+                  <Zap className="h-4 w-4" />
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  onClick={() => fileRef.current?.click()}
+                  className="self-stretch h-auto w-10 shrink-0"
+                  aria-label="Прикрепить файл"
+                  title="Прикрепить файл"
+                >
+                  <Paperclip className="h-4 w-4" />
+                </Button>
+                <Textarea
+                  ref={textareaRef}
+                  value={body}
+                  onChange={(e) => setBody(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !e.shiftKey) {
+                      e.preventDefault();
+                      send(e as unknown as React.FormEvent);
+                    }
+                  }}
+                  placeholder="Ответ клиенту…"
+                  rows={2}
+                  maxLength={4000}
+                  className="resize-none min-h-[64px] max-h-40 text-base"
+                />
+                <Button
+                  type="submit"
+                  disabled={sending || (!body.trim() && pending.length === 0)}
+                  className="self-stretch h-auto gap-1.5"
+                >
+                  <Send className="h-4 w-4" />
+                  Отправить
+                </Button>
+              </div>
             </form>
           </div>
+
         ) : (
           <div className="border-t border-border p-4 text-center text-sm text-muted-foreground">
             Обращение завершено
