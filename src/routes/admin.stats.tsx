@@ -155,21 +155,69 @@ function StatsPage() {
   }, [filtered]);
 
   const ratingDist = useMemo(() => {
-    if (!tickets) return [];
+    if (!filtered) return [];
     const buckets = [1, 2, 3, 4, 5].map((n) => ({ rating: `${n}★`, count: 0 }));
-    for (const t of tickets) {
+    for (const t of filtered) {
       if (t.rating && t.rating >= 1 && t.rating <= 5) buckets[t.rating - 1].count += 1;
     }
     return buckets;
-  }, [tickets]);
+  }, [filtered]);
 
   if (!summary) return <p className="text-muted-foreground">Загрузка…</p>;
 
+  const rangeLabel = range?.from
+    ? range.to && differenceInCalendarDays(range.to, range.from) !== 0
+      ? `${format(range.from, "d MMM", { locale: ru })} — ${format(range.to, "d MMM yyyy", { locale: ru })}`
+      : format(range.from, "d MMMM yyyy", { locale: ru })
+    : "Выбрать период";
+
+  const presets: { label: string; days: number }[] = [
+    { label: "7 дней", days: 7 },
+    { label: "14 дней", days: 14 },
+    { label: "30 дней", days: 30 },
+    { label: "90 дней", days: 90 },
+  ];
+
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Статистика</h1>
-        <p className="text-sm text-muted-foreground">всего обращений: {summary.total}</p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Статистика</h1>
+          <p className="text-sm text-muted-foreground">всего обращений: {summary.total}</p>
+        </div>
+        <div className="flex items-center gap-2">
+          {presets.map((p) => (
+            <Button
+              key={p.days}
+              variant="outline"
+              size="sm"
+              onClick={() =>
+                setRange({ from: subDays(new Date(), p.days - 1), to: new Date() })
+              }
+            >
+              {p.label}
+            </Button>
+          ))}
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button variant="outline" size="sm" className={cn("gap-2", !range && "text-muted-foreground")}>
+                <CalendarIcon className="h-4 w-4" />
+                {rangeLabel}
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-0" align="end">
+              <Calendar
+                mode="range"
+                selected={range}
+                onSelect={setRange}
+                numberOfMonths={2}
+                locale={ru}
+                initialFocus
+                className={cn("p-3 pointer-events-auto")}
+              />
+            </PopoverContent>
+          </Popover>
+        </div>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
