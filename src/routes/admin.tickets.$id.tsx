@@ -78,10 +78,16 @@ function OperatorChat() {
   const [closing, setClosing] = useState(false);
   const [replies, setReplies] = useState<QuickReply[]>([]);
   const [showReplies, setShowReplies] = useState(false);
+  const [pending, setPending] = useState<File[]>([]);
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const fileRef = useRef<HTMLInputElement | null>(null);
+
+  const MAX_FILE_SIZE = 10 * 1024 * 1024;
+  const MAX_FILES = 5;
 
   const isClosed = ticket?.status === "closed";
+
 
   useEffect(() => {
     let cancelled = false;
