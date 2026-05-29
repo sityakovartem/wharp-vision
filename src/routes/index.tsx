@@ -73,7 +73,7 @@ const TOPICS = [
 function SupportPage() {
   const navigate = useNavigate();
   const search = Route.useSearch();
-  const clientRef = (search.id ?? "").trim().slice(0, 100) || null;
+  const clientRef = (search.client ?? "").trim().slice(0, 100) || null;
   const [topic, setTopic] = useState("");
   const [customSubject, setCustomSubject] = useState("");
   const [message, setMessage] = useState("");
