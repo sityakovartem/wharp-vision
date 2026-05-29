@@ -27,6 +27,8 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { Star } from "lucide-react";
+
 
 type Attachment = { url: string; name: string; type: string; size: number };
 
