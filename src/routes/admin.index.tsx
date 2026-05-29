@@ -1,12 +1,12 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Star, Search, Inbox, Clock, MessageSquare, CheckCircle2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Star, Search, Inbox, Clock, MessageSquare, CheckCircle2, RefreshCw } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { formatDistanceToNow } from "date-fns";
-import { ru } from "date-fns/locale";
+import { formatMskSmart } from "@/lib/time";
 
 export const Route = createFileRoute("/admin/")({
   component: TicketsBoard,
@@ -32,64 +32,100 @@ type MsgMeta = {
   last_body: string;
 };
 
-const COLUMNS = [
-  { key: "new", title: "Новые", desc: "ждут первого ответа", icon: Inbox },
-  { key: "waiting-op", title: "Ждут оператора", desc: "клиент написал последним", icon: Clock },
-  { key: "waiting-client", title: "Ждут клиента", desc: "оператор ответил", icon: MessageSquare },
-  { key: "closed", title: "Закрытые", desc: "решено", icon: CheckCircle2 },
-] as const;
+type ColumnKey = "new" | "waiting-op" | "waiting-client" | "closed";
 
-function classify(t: Ticket, meta: MsgMeta | undefined): typeof COLUMNS[number]["key"] {
+const COLUMNS: Array<{
+  key: ColumnKey;
+  title: string;
+  desc: string;
+  icon: typeof Inbox;
+  accent: string; // tailwind color class chunk
+}> = [
+  { key: "new", title: "Новые", desc: "ждут первого ответа", icon: Inbox, accent: "blue" },
+  { key: "waiting-op", title: "Ждут оператора", desc: "клиент написал последним", icon: Clock, accent: "amber" },
+  { key: "waiting-client", title: "Ждут клиента", desc: "оператор ответил", icon: MessageSquare, accent: "emerald" },
+  { key: "closed", title: "Закрытые", desc: "решено", icon: CheckCircle2, accent: "slate" },
+];
+
+const COLUMN_STYLES: Record<ColumnKey, { header: string; dot: string; ring: string; card: string }> = {
+  "new": {
+    header: "bg-blue-500/10 text-blue-600 dark:text-blue-300",
+    dot: "bg-blue-500",
+    ring: "ring-blue-500/30",
+    card: "border-l-2 border-l-blue-500/70",
+  },
+  "waiting-op": {
+    header: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
+    dot: "bg-amber-500",
+    ring: "ring-amber-500/40",
+    card: "border-l-2 border-l-amber-500/80",
+  },
+  "waiting-client": {
+    header: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+    dot: "bg-emerald-500",
+    ring: "ring-emerald-500/30",
+    card: "border-l-2 border-l-emerald-500/60",
+  },
+  "closed": {
+    header: "bg-slate-500/10 text-slate-600 dark:text-slate-300",
+    dot: "bg-slate-400",
+    ring: "ring-slate-400/30",
+    card: "border-l-2 border-l-slate-400/40 opacity-80",
+  },
+};
+
+function classify(t: Ticket, meta: MsgMeta | undefined): ColumnKey {
   if (t.status === "closed") return "closed";
   if (!t.first_response_at) return "new";
   if (meta?.last_sender === "operator") return "waiting-client";
   return "waiting-op";
 }
 
+type SortKey = "activity" | "created" | "rating";
+
 function TicketsBoard() {
   const [tickets, setTickets] = useState<Ticket[] | null>(null);
   const [metas, setMetas] = useState<Record<string, MsgMeta>>({});
   const [q, setQ] = useState("");
   const [topic, setTopic] = useState<string>("all");
+  const [sort, setSort] = useState<SortKey>("activity");
+  const [refreshing, setRefreshing] = useState(false);
+
+  const load = useCallback(async () => {
+    const { data: ts } = await supabase
+      .from("support_tickets")
+      .select("*")
+      .order("updated_at", { ascending: false })
+      .limit(500);
+    const list = (ts ?? []) as Ticket[];
+    setTickets(list);
+    if (list.length === 0) {
+      setMetas({});
+      return;
+    }
+    const ids = list.map((t) => t.id);
+    const { data: msgs } = await supabase
+      .from("support_messages")
+      .select("ticket_id,sender,body,created_at")
+      .in("ticket_id", ids)
+      .order("created_at", { ascending: false });
+    const m: Record<string, MsgMeta> = {};
+    for (const row of msgs ?? []) {
+      const tid = row.ticket_id as string;
+      if (!m[tid]) {
+        m[tid] = {
+          ticket_id: tid,
+          last_at: row.created_at as string,
+          last_sender: row.sender as string,
+          last_body: (row.body as string) ?? "",
+        };
+      }
+    }
+    setMetas(m);
+  }, []);
 
   useEffect(() => {
-    let cancelled = false;
-    const load = async () => {
-      const { data: ts } = await supabase
-        .from("support_tickets")
-        .select("*")
-        .order("updated_at", { ascending: false })
-        .limit(500);
-      if (cancelled) return;
-      const list = (ts ?? []) as Ticket[];
-      setTickets(list);
-      if (list.length === 0) {
-        setMetas({});
-        return;
-      }
-      const ids = list.map((t) => t.id);
-      const { data: msgs } = await supabase
-        .from("support_messages")
-        .select("ticket_id,sender,body,created_at")
-        .in("ticket_id", ids)
-        .order("created_at", { ascending: false });
-      if (cancelled) return;
-      const m: Record<string, MsgMeta> = {};
-      for (const row of msgs ?? []) {
-        const tid = row.ticket_id as string;
-        if (!m[tid]) {
-          m[tid] = {
-            ticket_id: tid,
-            last_at: row.created_at as string,
-            last_sender: row.sender as string,
-            last_body: (row.body as string) ?? "",
-          };
-        }
-      }
-      setMetas(m);
-    };
     load();
-
     const ch = supabase
       .channel("admin-tickets")
       .on(
@@ -104,10 +140,18 @@ function TicketsBoard() {
       )
       .subscribe();
     return () => {
-      cancelled = true;
       supabase.removeChannel(ch);
     };
-  }, []);
+  }, [load]);
+
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      await load();
+    } finally {
+      setRefreshing(false);
+    }
+  }, [load]);
 
   const topics = useMemo(() => {
     const s = new Set<string>();
@@ -118,7 +162,7 @@ function TicketsBoard() {
   const filtered = useMemo(() => {
     if (!tickets) return null;
     const lowered = q.trim().toLowerCase();
-    return tickets.filter((t) => {
+    const result = tickets.filter((t) => {
       if (topic !== "all" && (t.topic ?? "") !== topic) return false;
       if (!lowered) return true;
       return (
@@ -128,14 +172,27 @@ function TicketsBoard() {
         metas[t.id]?.last_body.toLowerCase().includes(lowered)
       );
     });
-  }, [tickets, q, topic, metas]);
+    const sorted = [...result];
+    if (sort === "activity") {
+      sorted.sort((a, b) => {
+        const aT = metas[a.id]?.last_at ?? a.updated_at;
+        const bT = metas[b.id]?.last_at ?? b.updated_at;
+        return bT.localeCompare(aT);
+      });
+    } else if (sort === "created") {
+      sorted.sort((a, b) => b.created_at.localeCompare(a.created_at));
+    } else if (sort === "rating") {
+      sorted.sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1));
+    }
+    return sorted;
+  }, [tickets, q, topic, metas, sort]);
 
   const grouped = useMemo(() => {
-    const g: Record<string, Ticket[]> = {
-      new: [],
+    const g: Record<ColumnKey, Ticket[]> = {
+      "new": [],
       "waiting-op": [],
       "waiting-client": [],
-      closed: [],
+      "closed": [],
     };
     for (const t of filtered ?? []) {
       g[classify(t, metas[t.id])].push(t);
@@ -153,6 +210,16 @@ function TicketsBoard() {
           </p>
         </div>
         <div className="ml-auto flex flex-wrap items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={onRefresh}
+            disabled={refreshing}
+            className="gap-1.5 h-9"
+          >
+            <RefreshCw className={cn("h-4 w-4", refreshing && "animate-spin")} />
+            Обновить
+          </Button>
           <div className="relative">
             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
@@ -166,11 +233,22 @@ function TicketsBoard() {
             value={topic}
             onChange={(e) => setTopic(e.target.value)}
             className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+            aria-label="Тема"
           >
             <option value="all">Все темы</option>
             {topics.map((t) => (
               <option key={t} value={t}>{t}</option>
             ))}
+          </select>
+          <select
+            value={sort}
+            onChange={(e) => setSort(e.target.value as SortKey)}
+            className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+            aria-label="Сортировка"
+          >
+            <option value="activity">По активности</option>
+            <option value="created">По дате создания</option>
+            <option value="rating">По оценке</option>
           </select>
         </div>
       </div>
@@ -179,14 +257,16 @@ function TicketsBoard() {
         {COLUMNS.map((col) => {
           const Icon = col.icon;
           const items = grouped[col.key];
+          const styles = COLUMN_STYLES[col.key];
           return (
             <div key={col.key} className="rounded-2xl bg-card border border-border flex flex-col min-h-[60vh]">
-              <div className="flex items-center justify-between px-4 py-3 border-b border-border">
+              <div className={cn("flex items-center justify-between px-4 py-3 border-b border-border rounded-t-2xl", styles.header)}>
                 <div className="flex items-center gap-2">
-                  <Icon className="h-4 w-4 text-muted-foreground" />
+                  <span className={cn("h-2 w-2 rounded-full", styles.dot)} aria-hidden />
+                  <Icon className="h-4 w-4" />
                   <h2 className="font-medium text-sm">{col.title}</h2>
                 </div>
-                <span className="text-xs text-muted-foreground bg-muted rounded-full px-2 py-0.5">
+                <span className="text-xs font-semibold bg-background/70 rounded-full px-2 py-0.5">
                   {items.length}
                 </span>
               </div>
@@ -195,7 +275,12 @@ function TicketsBoard() {
                   <p className="text-xs text-muted-foreground text-center py-8">пусто</p>
                 ) : (
                   items.map((t) => (
-                    <TicketCard key={t.id} ticket={t} meta={metas[t.id]} />
+                    <TicketCard
+                      key={t.id}
+                      ticket={t}
+                      meta={metas[t.id]}
+                      cardClass={styles.card}
+                    />
                   ))
                 )}
               </div>
@@ -207,7 +292,15 @@ function TicketsBoard() {
   );
 }
 
-function TicketCard({ ticket, meta }: { ticket: Ticket; meta: MsgMeta | undefined }) {
+function TicketCard({
+  ticket,
+  meta,
+  cardClass,
+}: {
+  ticket: Ticket;
+  meta: MsgMeta | undefined;
+  cardClass: string;
+}) {
   const last = meta?.last_at ?? ticket.updated_at;
   return (
     <Link
@@ -215,12 +308,13 @@ function TicketCard({ ticket, meta }: { ticket: Ticket; meta: MsgMeta | undefine
       params={{ id: ticket.id }}
       className={cn(
         "block rounded-xl bg-background border border-border p-3 hover:border-primary/40 hover:shadow-sm transition-all",
+        cardClass,
       )}
     >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
           <div className="font-medium text-sm truncate">
-            {ticket.subject || ticket.topic || "Без темы"}
+            {ticket.topic || ticket.subject || "Без темы"}
           </div>
           <div className="text-[11px] text-muted-foreground font-mono mt-0.5">
             #{ticket.id.slice(0, 8)}
@@ -239,15 +333,8 @@ function TicketCard({ ticket, meta }: { ticket: Ticket; meta: MsgMeta | undefine
           {meta.last_body}
         </p>
       )}
-      <div className="mt-2 flex items-center justify-between text-[11px] text-muted-foreground">
-        {ticket.topic && (
-          <Badge variant="outline" className="text-[10px] font-normal">
-            {ticket.topic}
-          </Badge>
-        )}
-        <span className="ml-auto">
-          {formatDistanceToNow(new Date(last), { addSuffix: true, locale: ru })}
-        </span>
+      <div className="mt-2 flex items-center justify-end text-[11px] text-muted-foreground">
+        <span className="tabular-nums">{formatMskSmart(last)}</span>
       </div>
     </Link>
   );
