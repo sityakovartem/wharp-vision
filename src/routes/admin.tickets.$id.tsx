@@ -547,10 +547,11 @@ function OperatorChat() {
                 >
                   <Send className="h-4 w-4" />
                   Отправить
-
-              </Button>
+                </Button>
+              </div>
             </form>
           </div>
+
         ) : (
           <div className="border-t border-border p-4 text-center text-sm text-muted-foreground">
             Обращение завершено
