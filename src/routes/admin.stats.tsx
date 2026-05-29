@@ -90,7 +90,7 @@ function StatsPage() {
 
     const responseMins: number[] = [];
     const resolutionMins: number[] = [];
-    for (const t of tickets) {
+    for (const t of list) {
       if (t.first_response_at) {
         responseMins.push(
           (new Date(t.first_response_at).getTime() - new Date(t.created_at).getTime()) / 60000,
@@ -104,7 +104,7 @@ function StatsPage() {
     }
     const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
 
-    const ratings = tickets.filter((t) => t.rating).map((t) => t.rating!);
+    const ratings = list.filter((t) => t.rating).map((t) => t.rating!);
     const avgRating = ratings.length ? ratings.reduce((a, b) => a + b, 0) / ratings.length : null;
 
     return {
@@ -116,40 +116,35 @@ function StatsPage() {
       avgRating,
       ratingsCount: ratings.length,
     };
-  }, [tickets]);
+  }, [filtered]);
 
   const daily = useMemo(() => {
-    if (!tickets) return [];
-    const days = 14;
+    if (!filtered || !range?.from) return [];
+    const from = startOfDay(range.from);
+    const to = startOfDay(range.to ?? range.from);
+    const days = eachDayOfInterval({ start: from, end: to });
+    if (days.length > 90) return []; // guard
     const map = new Map<string, { date: string; opened: number; closed: number }>();
-    for (let i = days - 1; i >= 0; i--) {
-      const d = format(subDays(new Date(), i), "yyyy-MM-dd");
-      map.set(d, { date: format(subDays(new Date(), i), "dd.MM"), opened: 0, closed: 0 });
+    for (const d of days) {
+      map.set(format(d, "yyyy-MM-dd"), { date: format(d, "dd.MM"), opened: 0, closed: 0 });
     }
-    const since = startOfDay(subDays(new Date(), days - 1)).getTime();
-    for (const t of tickets) {
-      const c = new Date(t.created_at);
-      if (c.getTime() >= since) {
-        const k = format(c, "yyyy-MM-dd");
-        const row = map.get(k);
-        if (row) row.opened += 1;
-      }
+    for (const t of filtered) {
+      const k = format(new Date(t.created_at), "yyyy-MM-dd");
+      const row = map.get(k);
+      if (row) row.opened += 1;
       if (t.closed_at) {
-        const cc = new Date(t.closed_at);
-        if (cc.getTime() >= since) {
-          const k = format(cc, "yyyy-MM-dd");
-          const row = map.get(k);
-          if (row) row.closed += 1;
-        }
+        const kk = format(new Date(t.closed_at), "yyyy-MM-dd");
+        const rr = map.get(kk);
+        if (rr) rr.closed += 1;
       }
     }
     return Array.from(map.values());
-  }, [tickets]);
+  }, [filtered, range]);
 
   const byTopic = useMemo(() => {
-    if (!tickets) return [];
+    if (!filtered) return [];
     const m = new Map<string, number>();
-    for (const t of tickets) {
+    for (const t of filtered) {
       const k = t.topic || "Без темы";
       m.set(k, (m.get(k) ?? 0) + 1);
     }
@@ -157,7 +152,7 @@ function StatsPage() {
       .map(([name, value]) => ({ name, value }))
       .sort((a, b) => b.value - a.value)
       .slice(0, 7);
-  }, [tickets]);
+  }, [filtered]);
 
   const ratingDist = useMemo(() => {
     if (!tickets) return [];
