@@ -296,10 +296,39 @@ function SupportChatPage() {
 
 
   return (
-    <div className="min-h-[100dvh] bg-background py-6 px-3 sm:py-10 sm:px-6">
-      <div className="mx-auto w-full max-w-2xl">
+    <div className="flex h-[100dvh] flex-col bg-background px-3 py-3 sm:px-6 sm:py-6">
+      <div className="mx-auto flex w-full max-w-2xl flex-1 min-h-0 flex-col gap-3">
+        {/* Pinned link bar above the chat plate */}
+        {ticketExists === true && (
+          <div className="shrink-0 rounded-2xl border border-primary/20 bg-primary/5 px-4 py-3 text-primary">
+            <div className="flex items-start gap-2.5">
+              <Link2 className="mt-0.5 h-4 w-4 shrink-0" />
+              <div className="min-w-0 flex-1 space-y-2">
+                <div className="text-sm font-medium leading-relaxed">
+                  Сохраните ссылку на этот чат — по ней вы вернётесь сюда и увидите ответ поддержки.
+                </div>
+                <div className="flex items-center gap-2">
+                  <code className="min-w-0 flex-1 truncate rounded-md bg-background/80 px-3 py-2 text-sm text-foreground">
+                    {chatUrl}
+                  </code>
+                  <Button
+                    type="button"
+                    size="default"
+                    variant="outline"
+                    onClick={copyLink}
+                    className="h-9 shrink-0 gap-1.5 rounded-md text-sm"
+                  >
+                    <Copy className="h-4 w-4" />
+                    Копировать
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Chat card */}
-        <div className="flex h-[82dvh] min-h-[520px] flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-xl">
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-xl">
           {/* Header */}
           <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
             <div className="min-w-0">
@@ -351,36 +380,10 @@ function SupportChatPage() {
           {/* Messages */}
           <div
             ref={scrollRef}
-            className="flex-1 overflow-y-auto bg-muted/20 px-3 py-4 sm:px-5"
+            className="flex-1 min-h-0 overflow-y-auto bg-muted/20 px-3 py-4 sm:px-5"
           >
             <div className="space-y-2">
-              {ticketExists === true && (
-                <div className="mb-3 rounded-2xl border border-primary/20 bg-primary/5 px-4 py-3 text-primary">
-                  <div className="flex items-start gap-2.5">
-                    <Link2 className="mt-0.5 h-4 w-4 shrink-0" />
-                    <div className="min-w-0 flex-1 space-y-2">
-                      <div className="text-sm font-medium leading-relaxed">
-                        Сохраните ссылку на этот чат — по ней вы вернётесь сюда и увидите ответ поддержки.
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <code className="min-w-0 flex-1 truncate rounded-md bg-background/80 px-3 py-2 text-sm text-foreground">
-                          {chatUrl}
-                        </code>
-                        <Button
-                          type="button"
-                          size="default"
-                          variant="outline"
-                          onClick={copyLink}
-                          className="h-9 shrink-0 gap-1.5 rounded-md text-sm"
-                        >
-                          <Copy className="h-4 w-4" />
-                          Копировать
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
+
               {ticketExists === false ? (
                 <div className="mx-auto mt-12 max-w-md rounded-2xl border border-border bg-background p-6 text-center">
                   <p className="text-muted-foreground">
