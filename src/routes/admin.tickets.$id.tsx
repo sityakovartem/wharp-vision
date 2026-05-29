@@ -53,7 +53,9 @@ type Ticket = {
   first_response_at: string | null;
   rating: number | null;
   rating_comment: string | null;
+  client_ref: string | null;
 };
+
 
 function OperatorChat() {
   const { id } = Route.useParams();
