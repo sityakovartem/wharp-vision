@@ -64,20 +64,29 @@ function SupportChatPage() {
   const { id } = Route.useParams();
   const navigate = useNavigate();
   const [messages, setMessages] = useState<Message[] | null>(null);
-  const [ticket, setTicket] = useState<{ id: string; status: string } | null>(
-    null,
-  );
+  const [ticket, setTicket] = useState<{
+    id: string;
+    status: string;
+    rating: number | null;
+    rating_comment: string | null;
+  } | null>(null);
   const [ticketExists, setTicketExists] = useState<boolean | null>(null);
   const [body, setBody] = useState("");
   const [pending, setPending] = useState<File[]>([]);
   const [sending, setSending] = useState(false);
   const [closing, setClosing] = useState(false);
   const [chatUrl, setChatUrl] = useState("");
+  const [ratingValue, setRatingValue] = useState<number>(0);
+  const [ratingHover, setRatingHover] = useState<number>(0);
+  const [ratingComment, setRatingComment] = useState("");
+  const [submittingRating, setSubmittingRating] = useState(false);
   const fileRef = useRef<HTMLInputElement | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
   const isClosed = ticket?.status === "closed";
+  const hasRating = !!ticket?.rating;
+
 
   useEffect(() => {
     if (typeof window !== "undefined") {
