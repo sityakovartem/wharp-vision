@@ -500,7 +500,7 @@ function OperatorChat() {
                   })}
                 </div>
               )}
-              <div className="flex items-stretch gap-2">
+              <div className="flex items-end gap-2">
                 <input
                   ref={fileRef}
                   type="file"
@@ -514,7 +514,7 @@ function OperatorChat() {
                   variant="outline"
                   size="icon"
                   onClick={() => setShowReplies((v) => !v)}
-                  className="self-stretch h-auto w-10 shrink-0"
+                  className="h-10 w-10 shrink-0"
                   aria-label="Быстрые ответы"
                   title="Быстрые ответы"
                 >
@@ -525,7 +525,7 @@ function OperatorChat() {
                   variant="outline"
                   size="icon"
                   onClick={() => fileRef.current?.click()}
-                  className="self-stretch h-auto w-10 shrink-0"
+                  className="h-10 w-10 shrink-0"
                   aria-label="Прикрепить файл"
                   title="Прикрепить файл"
                 >
@@ -542,17 +542,19 @@ function OperatorChat() {
                     }
                   }}
                   placeholder="Ответ клиенту…"
-                  rows={2}
+                  rows={1}
                   maxLength={4000}
-                  className="resize-none min-h-[64px] max-h-40 text-base"
+                  className="resize-none min-h-[40px] max-h-40 text-base flex-1"
                 />
                 <Button
                   type="submit"
+                  size="icon"
                   disabled={sending || (!body.trim() && pending.length === 0)}
-                  className="self-stretch h-auto gap-1.5"
+                  className="h-10 w-10 sm:w-auto sm:px-4 sm:gap-1.5 shrink-0"
+                  aria-label="Отправить"
                 >
                   <Send className="h-4 w-4" />
-                  Отправить
+                  <span className="hidden sm:inline">Отправить</span>
                 </Button>
               </div>
             </form>
