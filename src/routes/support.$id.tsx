@@ -272,6 +272,29 @@ function SupportChatPage() {
     }
   };
 
+  const submitRating = async () => {
+    if (!ratingValue) return;
+    setSubmittingRating(true);
+    const { error } = await supabase
+      .from("support_tickets")
+      .update({
+        rating: ratingValue,
+        rating_comment: ratingComment.trim() || null,
+      })
+      .eq("id", id);
+    setSubmittingRating(false);
+    if (error) {
+      console.error(error);
+      toast.error("Не удалось сохранить оценку");
+      return;
+    }
+    toast.success("Спасибо за оценку!");
+    setTicket((t) =>
+      t ? { ...t, rating: ratingValue, rating_comment: ratingComment.trim() || null } : t,
+    );
+  };
+
+
   return (
     <div className="min-h-[100dvh] bg-background py-6 px-3 sm:py-10 sm:px-6">
       <div className="mx-auto w-full max-w-2xl">
