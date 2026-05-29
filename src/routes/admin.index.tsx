@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Star, Search, Inbox, Clock, MessageSquare, CheckCircle2, RefreshCw } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatMskSmart } from "@/lib/time";
+import { useCurrentService } from "@/hooks/useCurrentService";
+import type { ServiceKey } from "@/lib/services";
 
 export const Route = createFileRoute("/admin/")({
   component: TicketsBoard,
