@@ -51,7 +51,7 @@ export type Database = {
       }
       support_tickets: {
         Row: {
-          client_ref: string | null
+          client_id: string | null
           closed_at: string | null
           created_at: string
           first_response_at: string | null
@@ -66,7 +66,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
-          client_ref?: string | null
+          client_id?: string | null
           closed_at?: string | null
           created_at?: string
           first_response_at?: string | null
@@ -81,7 +81,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          client_ref?: string | null
+          client_id?: string | null
           closed_at?: string | null
           created_at?: string
           first_response_at?: string | null
