@@ -135,18 +135,20 @@ function AdminLayout() {
                 <LayoutDashboard className="h-4 w-4" />
                 Тикеты
               </Link>
-              <Link
-                to="/admin/stats"
-                className={cn(
-                  "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[15px] transition-colors",
-                  isActive("/admin/stats")
-                    ? "bg-muted text-foreground"
-                    : "text-muted-foreground hover:text-foreground hover:bg-muted/50",
-                )}
-              >
-                <BarChart3 className="h-4 w-4" />
-                Статистика
-              </Link>
+              {isAdmin && (
+                <Link
+                  to="/admin/stats"
+                  className={cn(
+                    "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[15px] transition-colors",
+                    isActive("/admin/stats")
+                      ? "bg-muted text-foreground"
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted/50",
+                  )}
+                >
+                  <BarChart3 className="h-4 w-4" />
+                  Статистика
+                </Link>
+              )}
             </nav>
           </div>
           <div className="flex items-center gap-1">
