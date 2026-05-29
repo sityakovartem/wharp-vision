@@ -305,8 +305,91 @@ function OperatorChat() {
   }
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-4">
-      <div className="rounded-2xl bg-card border border-border flex flex-col h-[calc(100dvh-90px)] sm:h-[calc(100dvh-110px)] overflow-hidden">
+    <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-3 sm:gap-4">
+      <div className="lg:order-2 contents lg:block">
+        <aside className="rounded-2xl bg-card border border-border p-3 sm:p-4 grid grid-cols-2 lg:grid-cols-1 gap-x-3 gap-y-3 sm:gap-y-4 h-fit">
+          {ticket.client_id && (
+            <div className="col-span-2 lg:col-span-1">
+              <div className="text-xs uppercase tracking-wider text-muted-foreground mb-1.5">
+                ID клиента
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  navigator.clipboard.writeText(ticket.client_id!);
+                  toast.success("ID скопирован");
+                }}
+                className="inline-flex items-center gap-2 rounded-lg border border-primary/40 bg-primary/10 px-3 py-1.5 font-mono text-xs sm:text-sm font-semibold text-primary hover:bg-primary/15 transition max-w-full truncate"
+                title="Скопировать"
+              >
+                <span className="truncate">{ticket.client_id}</span>
+              </button>
+            </div>
+          )}
+          <div>
+            <div className="text-xs uppercase tracking-wider text-muted-foreground mb-1">Тема</div>
+            <div className="text-sm">{ticket.topic ?? "—"}</div>
+          </div>
+          <div>
+            <div className="text-xs uppercase tracking-wider text-muted-foreground mb-1">Статус</div>
+            <Badge variant={isClosed ? "secondary" : "default"}>
+              {isClosed ? "закрыт" : "открыт"}
+            </Badge>
+          </div>
+          <div>
+            <div className="text-xs uppercase tracking-wider text-muted-foreground mb-1 flex items-center gap-1">
+              <Clock className="h-3 w-3" /> Создан
+            </div>
+            <div className="text-sm tabular-nums">{formatMskSmart(ticket.created_at)}</div>
+          </div>
+          <div>
+            <div className="text-xs uppercase tracking-wider text-muted-foreground mb-1 flex items-center gap-1">
+              <Clock className="h-3 w-3" /> Первый ответ
+            </div>
+            <div className="text-sm tabular-nums">
+              {ticket.first_response_at ? formatMskSmart(ticket.first_response_at) : "—"}
+            </div>
+          </div>
+          <div>
+            <div className="text-xs uppercase tracking-wider text-muted-foreground mb-1 flex items-center gap-1">
+              <Clock className="h-3 w-3" /> Закрыт
+            </div>
+            <div className="text-sm tabular-nums">
+              {ticket.closed_at ? formatMskSmart(ticket.closed_at) : "—"}
+            </div>
+          </div>
+          {ticket.rating ? (
+            <div className="col-span-2 lg:col-span-1">
+              <div className="text-xs uppercase tracking-wider text-muted-foreground mb-1">Оценка</div>
+              <div className="flex items-center gap-0.5">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <Star
+                    key={i}
+                    className={cn(
+                      "h-4 w-4",
+                      i < ticket.rating! ? "fill-yellow-400 text-yellow-400" : "text-muted-foreground",
+                    )}
+                  />
+                ))}
+              </div>
+              {ticket.rating_comment && (
+                <p className="mt-2 text-xs text-muted-foreground italic">"{ticket.rating_comment}"</p>
+              )}
+            </div>
+          ) : isClosed ? (
+            <p className="text-xs text-muted-foreground col-span-2 lg:col-span-1">Клиент ещё не оценил работу</p>
+          ) : null}
+          <Link
+            to="/admin/settings"
+            className="hidden lg:flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
+          >
+            <SettingsIcon className="h-3 w-3" />
+            Настроить быстрые ответы
+          </Link>
+        </aside>
+      </div>
+      <div className="lg:order-1 rounded-2xl bg-card border border-border flex flex-col h-[calc(100dvh-90px)] sm:h-[calc(100dvh-110px)] overflow-hidden">
+
         <header className="flex items-center justify-between gap-2 sm:gap-3 border-b border-border px-3 sm:px-4 py-2.5 sm:py-3">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <Link
@@ -566,81 +649,6 @@ function OperatorChat() {
           </div>
         )}
       </div>
-
-      <aside className="rounded-2xl bg-card border border-border p-4 space-y-4 h-fit">
-        {ticket.client_id && (
-          <div>
-            <div className="text-xs uppercase tracking-wider text-muted-foreground mb-1.5">
-              ID клиента
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                navigator.clipboard.writeText(ticket.client_id!);
-                toast.success("ID скопирован");
-              }}
-              className="inline-flex items-center gap-2 rounded-lg border border-primary/40 bg-primary/10 px-3 py-1.5 font-mono text-sm font-semibold text-primary hover:bg-primary/15 transition"
-              title="Скопировать"
-            >
-              {ticket.client_id}
-            </button>
-          </div>
-        )}
-        <div>
-          <div className="text-xs uppercase tracking-wider text-muted-foreground mb-1">Тема</div>
-          <div className="text-sm">{ticket.topic ?? "—"}</div>
-        </div>
-
-        <div>
-          <div className="text-xs uppercase tracking-wider text-muted-foreground mb-1">Статус</div>
-          <Badge variant={isClosed ? "secondary" : "default"}>
-            {isClosed ? "закрыт" : "открыт"}
-          </Badge>
-        </div>
-        <div>
-          <div className="text-xs uppercase tracking-wider text-muted-foreground mb-1 flex items-center gap-1">
-            <Clock className="h-3 w-3" /> Первый ответ
-          </div>
-          <div className="text-sm tabular-nums">
-            {ticket.first_response_at ? formatMskSmart(ticket.first_response_at) : "—"}
-          </div>
-        </div>
-        {ticket.closed_at && (
-          <div>
-            <div className="text-xs uppercase tracking-wider text-muted-foreground mb-1">Закрыт</div>
-            <div className="text-sm tabular-nums">{formatMskSmart(ticket.closed_at)}</div>
-          </div>
-        )}
-        {ticket.rating ? (
-          <div>
-            <div className="text-xs uppercase tracking-wider text-muted-foreground mb-1">Оценка</div>
-            <div className="flex items-center gap-0.5">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <Star
-                  key={i}
-                  className={cn(
-                    "h-4 w-4",
-                    i < ticket.rating! ? "fill-yellow-400 text-yellow-400" : "text-muted-foreground",
-                  )}
-                />
-              ))}
-            </div>
-            {ticket.rating_comment && (
-              <p className="mt-2 text-xs text-muted-foreground italic">"{ticket.rating_comment}"</p>
-            )}
-          </div>
-        ) : isClosed ? (
-          <p className="text-xs text-muted-foreground">Клиент ещё не оценил работу</p>
-        ) : null}
-
-        <Link
-          to="/admin/settings"
-          className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
-        >
-          <SettingsIcon className="h-3 w-3" />
-          Настроить быстрые ответы
-        </Link>
-      </aside>
     </div>
   );
 }
