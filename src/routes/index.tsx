@@ -15,14 +15,17 @@ import { toast } from "sonner";
 
 export const Route = createFileRoute("/")({
   component: SupportPage,
-  validateSearch: (s: Record<string, unknown>) => ({
-    id:
-      typeof s.id === "string"
-        ? s.id
-        : s.id != null
-        ? String(s.id)
-        : undefined,
-  }),
+  validateSearch: (s: Record<string, unknown>) => {
+    const raw = s.client ?? s.id;
+    return {
+      client:
+        typeof raw === "string"
+          ? raw
+          : raw != null
+          ? String(raw)
+          : undefined,
+    };
+  },
   head: () => {
     const title = "Поддержка — wharp";
     const description =
@@ -70,7 +73,7 @@ const TOPICS = [
 function SupportPage() {
   const navigate = useNavigate();
   const search = Route.useSearch();
-  const clientRef = (search.id ?? "").trim().slice(0, 100) || null;
+  const clientRef = (search.client ?? "").trim().slice(0, 100) || null;
   const [topic, setTopic] = useState("");
   const [customSubject, setCustomSubject] = useState("");
   const [message, setMessage] = useState("");
