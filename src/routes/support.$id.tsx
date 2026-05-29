@@ -502,16 +502,87 @@ function SupportChatPage() {
             <div className="border-t border-border bg-card px-3 py-3 sm:px-5">
               <form onSubmit={onSend}>
                 {isClosed ? (
-                  <div className="rounded-2xl bg-muted px-4 py-3 text-center text-sm text-muted-foreground">
-                    Обращение завершено.{" "}
-                    <Link
-                      to="/support"
-                      className="font-medium text-foreground underline underline-offset-4"
-                    >
-                      Создать новое
-                    </Link>
-                  </div>
+                  hasRating ? (
+                    <div className="rounded-2xl bg-muted px-4 py-3 text-center text-sm text-muted-foreground">
+                      <div className="mb-1 flex items-center justify-center gap-1">
+                        {[1, 2, 3, 4, 5].map((n) => (
+                          <Star
+                            key={n}
+                            className={cn(
+                              "h-5 w-5",
+                              n <= (ticket?.rating ?? 0)
+                                ? "fill-yellow-400 text-yellow-400"
+                                : "text-muted-foreground/40",
+                            )}
+                          />
+                        ))}
+                      </div>
+                      Спасибо за оценку!{" "}
+                      <Link
+                        to="/support"
+                        className="font-medium text-foreground underline underline-offset-4"
+                      >
+                        Создать новое
+                      </Link>
+                    </div>
+                  ) : (
+                    <div className="rounded-2xl border border-border bg-muted/40 px-4 py-4">
+                      <div className="text-center text-sm font-medium text-foreground">
+                        Оцените работу поддержки
+                      </div>
+                      <div className="mt-3 flex items-center justify-center gap-1.5">
+                        {[1, 2, 3, 4, 5].map((n) => (
+                          <button
+                            key={n}
+                            type="button"
+                            onMouseEnter={() => setRatingHover(n)}
+                            onMouseLeave={() => setRatingHover(0)}
+                            onClick={() => setRatingValue(n)}
+                            className="rounded-md p-1 transition-transform hover:scale-110"
+                            aria-label={`${n} из 5`}
+                          >
+                            <Star
+                              className={cn(
+                                "h-8 w-8 transition-colors",
+                                n <= (ratingHover || ratingValue)
+                                  ? "fill-yellow-400 text-yellow-400"
+                                  : "text-muted-foreground/40",
+                              )}
+                            />
+                          </button>
+                        ))}
+                      </div>
+                      <Textarea
+                        value={ratingComment}
+                        onChange={(e) => setRatingComment(e.target.value)}
+                        maxLength={1000}
+                        rows={2}
+                        placeholder="Комментарий (необязательно)"
+                        className="mt-3 resize-none"
+                      />
+                      <div className="mt-3 flex justify-center">
+                        <Button
+                          type="button"
+                          onClick={submitRating}
+                          disabled={!ratingValue || submittingRating}
+                          className="rounded-md"
+                        >
+                          {submittingRating ? "Отправляем…" : "Отправить оценку"}
+                        </Button>
+                      </div>
+                      <div className="mt-3 text-center text-xs text-muted-foreground">
+                        или{" "}
+                        <Link
+                          to="/support"
+                          className="font-medium text-foreground underline underline-offset-4"
+                        >
+                          создать новое обращение
+                        </Link>
+                      </div>
+                    </div>
+                  )
                 ) : (
+
                   <>
                     {pending.length > 0 && (
                       <div className="mb-2 flex flex-wrap gap-2">
