@@ -91,7 +91,7 @@ function SupportPage() {
         .insert({
           subject: subject.slice(0, 200) || null,
           topic: topic.slice(0, 100),
-          client_ref: clientRef,
+          client_id: clientRef,
         })
         .select("id")
         .single();
