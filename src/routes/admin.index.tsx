@@ -25,6 +25,7 @@ type Ticket = {
   first_response_at: string | null;
   operator_id: string | null;
   rating: number | null;
+  service: ServiceKey;
 };
 
 type MsgMeta = {
