@@ -7,6 +7,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { Plus, Trash2, Save, Globe, User as UserIcon } from "lucide-react";
+import { useCurrentService } from "@/hooks/useCurrentService";
+import { SERVICE_LABELS, type ServiceKey } from "@/lib/services";
 
 export const Route = createFileRoute("/admin/settings")({
   component: SettingsPage,
@@ -20,9 +22,11 @@ type QuickReply = {
   created_by: string | null;
   sort_order: number;
   created_at: string;
+  service: ServiceKey;
 };
 
 function SettingsPage() {
+  const svc = useCurrentService();
   const [userId, setUserId] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [replies, setReplies] = useState<QuickReply[] | null>(null);
@@ -45,14 +49,16 @@ function SettingsPage() {
   }, []);
 
   const load = useCallback(async () => {
+    if (!svc.ready) return;
     const { data } = await supabase
       .from("quick_replies")
       .select("*")
+      .eq("service", svc.service)
       .order("is_global", { ascending: false })
       .order("sort_order", { ascending: true })
       .order("created_at", { ascending: true });
     setReplies((data ?? []) as QuickReply[]);
-  }, []);
+  }, [svc.ready, svc.service]);
 
   useEffect(() => {
     load();
@@ -82,6 +88,7 @@ function SettingsPage() {
       is_global: wantGlobal,
       created_by: wantGlobal ? null : userId,
       sort_order: (replies?.length ?? 0) * 10 + 100,
+      service: svc.service,
     });
     setCreating(false);
     if (error) {
@@ -94,6 +101,7 @@ function SettingsPage() {
     toast.success("Быстрый ответ добавлен");
     load();
   };
+
 
   const onSave = async (r: QuickReply, patch: Partial<QuickReply>) => {
     const { error } = await supabase
@@ -130,7 +138,9 @@ function SettingsPage() {
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Настройки</h1>
         <p className="text-sm text-muted-foreground">
-          Быстрые ответы оператора. Общие видят все, личные — только вы.
+          Быстрые ответы оператора для сервиса{" "}
+          <span className="font-medium text-foreground">{SERVICE_LABELS[svc.service]}</span>.
+          Общие видят все операторы этого сервиса, личные — только вы.
         </p>
       </div>
 

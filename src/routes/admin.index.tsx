@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Star, Search, Inbox, Clock, MessageSquare, CheckCircle2, RefreshCw } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatMskSmart } from "@/lib/time";
+import { useCurrentService } from "@/hooks/useCurrentService";
+import type { ServiceKey } from "@/lib/services";
 
 export const Route = createFileRoute("/admin/")({
   component: TicketsBoard,
@@ -23,6 +25,7 @@ type Ticket = {
   first_response_at: string | null;
   operator_id: string | null;
   rating: number | null;
+  service: ServiceKey;
 };
 
 type MsgMeta = {
@@ -84,6 +87,7 @@ function classify(t: Ticket, meta: MsgMeta | undefined): ColumnKey {
 type SortKey = "activity" | "created" | "rating";
 
 function TicketsBoard() {
+  const svc = useCurrentService();
   const [tickets, setTickets] = useState<Ticket[] | null>(null);
   const [metas, setMetas] = useState<Record<string, MsgMeta>>({});
   const [q, setQ] = useState("");
@@ -92,9 +96,11 @@ function TicketsBoard() {
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
+    if (!svc.ready) return;
     const { data: ts } = await supabase
       .from("support_tickets")
       .select("*")
+      .eq("service", svc.service)
       .order("updated_at", { ascending: false })
       .limit(500);
     const list = (ts ?? []) as Ticket[];
@@ -122,7 +128,7 @@ function TicketsBoard() {
       }
     }
     setMetas(m);
-  }, []);
+  }, [svc.ready, svc.service]);
 
   useEffect(() => {
     load();

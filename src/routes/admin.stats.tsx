@@ -22,6 +22,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import type { DateRange } from "react-day-picker";
+import { useCurrentService } from "@/hooks/useCurrentService";
 
 export const Route = createFileRoute("/admin/stats")({
   component: StatsPage,
@@ -50,6 +51,7 @@ const PIE_COLORS = ["hsl(var(--primary))", "#8b5cf6", "#06b6d4", "#f59e0b", "#10
 
 function StatsPage() {
   const navigate = Route.useNavigate();
+  const svc = useCurrentService();
   const [tickets, setTickets] = useState<Ticket[] | null>(null);
   const [range, setRange] = useState<DateRange | undefined>({
     from: subDays(new Date(), 13),
@@ -57,6 +59,7 @@ function StatsPage() {
   });
 
   useEffect(() => {
+    if (!svc.ready) return;
     let cancelled = false;
     (async () => {
       const { data: u } = await supabase.auth.getUser();
@@ -71,9 +74,11 @@ function StatsPage() {
         navigate({ to: "/admin", replace: true });
         return;
       }
+      setTickets(null);
       const { data } = await supabase
         .from("support_tickets")
         .select("id,topic,status,created_at,closed_at,first_response_at,rating")
+        .eq("service", svc.service)
         .order("created_at", { ascending: false })
         .limit(2000);
       if (!cancelled) setTickets((data ?? []) as Ticket[]);
@@ -81,7 +86,7 @@ function StatsPage() {
     return () => {
       cancelled = true;
     };
-  }, [navigate]);
+  }, [navigate, svc.ready, svc.service]);
 
   const filtered = useMemo(() => {
     if (!tickets) return null;

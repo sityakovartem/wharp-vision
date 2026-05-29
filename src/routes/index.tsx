@@ -13,10 +13,13 @@ import {
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 
+import { parseService, type ServiceKey } from "@/lib/services";
+
 export const Route = createFileRoute("/")({
   component: SupportPage,
   validateSearch: (s: Record<string, unknown>) => {
     const raw = s.client ?? s.id;
+    const rawService = s.service;
     return {
       client:
         typeof raw === "string"
@@ -24,6 +27,7 @@ export const Route = createFileRoute("/")({
           : raw != null
           ? String(raw)
           : undefined,
+      service: parseService(rawService, "wharp") as ServiceKey,
     };
   },
   head: () => {
@@ -74,6 +78,7 @@ function SupportPage() {
   const navigate = useNavigate();
   const search = Route.useSearch();
   const clientRef = (search.client ?? "").trim().slice(0, 100) || null;
+  const service = search.service;
   const [topic, setTopic] = useState("");
   const [customSubject, setCustomSubject] = useState("");
   const [message, setMessage] = useState("");
@@ -109,6 +114,7 @@ function SupportPage() {
           subject: subject.slice(0, 200) || null,
           topic: topic.slice(0, 100),
           client_id: clientRef,
+          service,
         })
         .select("id")
         .single();

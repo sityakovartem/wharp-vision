@@ -11,6 +11,8 @@ import { Button } from "@/components/ui/button";
 import { LayoutDashboard, BarChart3, LogOut, Loader2, Sun, Moon, Settings as SettingsIcon } from "lucide-react";
 import wharpLogo from "@/assets/wharp-logo.svg";
 import { cn } from "@/lib/utils";
+import { useCurrentService } from "@/hooks/useCurrentService";
+import { SERVICES, SERVICE_LABELS } from "@/lib/services";
 
 export const Route = createFileRoute("/admin")({
   component: AdminLayout,
@@ -30,6 +32,7 @@ function AdminLayout() {
   const [guard, setGuard] = useState<Guard>("checking");
   const [email, setEmail] = useState<string>("");
   const [isAdmin, setIsAdmin] = useState(false);
+  const svc = useCurrentService();
   const [theme, setTheme] = useState<"dark" | "light">(() => {
     if (typeof window === "undefined") return "light";
     return (localStorage.getItem("admin-theme") as "dark" | "light") ?? "light";
@@ -164,6 +167,41 @@ function AdminLayout() {
             </nav>
           </div>
           <div className="flex items-center gap-0.5 sm:gap-1 shrink-0">
+            {svc.ready && svc.isAdmin && (
+              <div className="hidden sm:flex items-center rounded-md border border-border bg-background p-0.5 mr-1">
+                {SERVICES.map((s) => (
+                  <button
+                    key={s}
+                    onClick={() => svc.setService(s)}
+                    className={cn(
+                      "px-2.5 py-1 text-xs rounded transition-colors",
+                      svc.service === s
+                        ? "bg-muted text-foreground font-medium"
+                        : "text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    {SERVICE_LABELS[s]}
+                  </button>
+                ))}
+              </div>
+            )}
+            {svc.ready && svc.isAdmin && (
+              <select
+                value={svc.service}
+                onChange={(e) => svc.setService(e.target.value as typeof svc.service)}
+                className="sm:hidden h-8 rounded-md border border-input bg-background px-2 text-xs mr-1"
+                aria-label="Сервис"
+              >
+                {SERVICES.map((s) => (
+                  <option key={s} value={s}>{SERVICE_LABELS[s]}</option>
+                ))}
+              </select>
+            )}
+            {svc.ready && !svc.isAdmin && svc.operatorService && (
+              <span className="hidden sm:inline-block text-xs font-medium px-2 py-1 rounded-md bg-muted text-foreground mr-1">
+                {SERVICE_LABELS[svc.operatorService]}
+              </span>
+            )}
             <Button
               variant="ghost"
               size="icon"
