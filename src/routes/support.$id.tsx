@@ -99,7 +99,7 @@ function SupportChatPage() {
     (async () => {
       const { data: t } = await supabase
         .from("support_tickets")
-        .select("id,status")
+        .select("id,status,rating,rating_comment")
         .eq("id", id)
         .maybeSingle();
       if (cancelled) return;
@@ -108,7 +108,8 @@ function SupportChatPage() {
         return;
       }
       setTicketExists(true);
-      setTicket(t as { id: string; status: string });
+      setTicket(t as { id: string; status: string; rating: number | null; rating_comment: string | null });
+
 
       const { data, error } = await supabase
         .from("support_messages")
