@@ -647,6 +647,13 @@ function SupportChatPage() {
                             onSend(e as unknown as React.FormEvent);
                           }
                         }}
+                        onPaste={(e) => {
+                          const f = e.clipboardData?.files;
+                          if (f && f.length > 0) {
+                            e.preventDefault();
+                            onPickFiles(f);
+                          }
+                        }}
                         maxLength={4000}
                         rows={1}
                         placeholder="Сообщение"

@@ -67,6 +67,7 @@ type QuickReply = {
   is_global: boolean;
   created_by: string | null;
   sort_order: number;
+  attachments: Attachment[] | null;
 };
 
 function OperatorChat() {
@@ -259,7 +260,7 @@ function OperatorChat() {
       ticket_id: id,
       sender: "operator",
       body: reply.body,
-      attachments: [],
+      attachments: Array.isArray(reply.attachments) ? reply.attachments : [],
     });
     setSending(false);
     if (error) toast.error("Не удалось отправить");
@@ -622,6 +623,13 @@ function OperatorChat() {
                     if (e.key === "Enter" && !e.shiftKey) {
                       e.preventDefault();
                       send(e as unknown as React.FormEvent);
+                    }
+                  }}
+                  onPaste={(e) => {
+                    const f = e.clipboardData?.files;
+                    if (f && f.length > 0) {
+                      e.preventDefault();
+                      onPickFiles(f);
                     }
                   }}
                   placeholder="Ответ клиенту…"

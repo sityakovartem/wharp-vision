@@ -16,6 +16,7 @@ export type Database = {
     Tables: {
       quick_replies: {
         Row: {
+          attachments: Json
           body: string
           created_at: string
           created_by: string | null
@@ -27,6 +28,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          attachments?: Json
           body: string
           created_at?: string
           created_by?: string | null
@@ -38,6 +40,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          attachments?: Json
           body?: string
           created_at?: string
           created_by?: string | null

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -6,13 +6,24 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-import { Plus, Trash2, Save, Globe, User as UserIcon } from "lucide-react";
+import {
+  Plus,
+  Trash2,
+  Save,
+  Globe,
+  User as UserIcon,
+  Paperclip,
+  FileText,
+  X,
+} from "lucide-react";
 import { useCurrentService } from "@/hooks/useCurrentService";
 import { SERVICE_LABELS, type ServiceKey } from "@/lib/services";
 
 export const Route = createFileRoute("/admin/settings")({
   component: SettingsPage,
 });
+
+type Attachment = { url: string; name: string; type: string; size: number };
 
 type QuickReply = {
   id: string;
@@ -23,7 +34,76 @@ type QuickReply = {
   sort_order: number;
   created_at: string;
   service: ServiceKey;
+  attachments: Attachment[] | null;
 };
+
+const MAX_FILE_SIZE = 10 * 1024 * 1024;
+const MAX_FILES = 5;
+
+async function uploadFiles(files: File[]): Promise<Attachment[]> {
+  const out: Attachment[] = [];
+  for (const f of files) {
+    const ext = f.name.split(".").pop() || "bin";
+    const path = `quick-replies/${crypto.randomUUID()}.${ext}`;
+    const { error } = await supabase.storage
+      .from("support-attachments")
+      .upload(path, f, { contentType: f.type, upsert: false });
+    if (error) {
+      console.error(error);
+      toast.error(`Не удалось загрузить ${f.name}`);
+      throw error;
+    }
+    const { data } = supabase.storage
+      .from("support-attachments")
+      .getPublicUrl(path);
+    out.push({
+      url: data.publicUrl,
+      name: f.name,
+      type: f.type || "application/octet-stream",
+      size: f.size,
+    });
+  }
+  return out;
+}
+
+function FileChips({
+  files,
+  onRemove,
+}: {
+  files: { name: string; type: string; url?: string; file?: File }[];
+  onRemove: (i: number) => void;
+}) {
+  if (files.length === 0) return null;
+  return (
+    <div className="flex flex-wrap gap-2">
+      {files.map((f, i) => {
+        const isImg = f.type.startsWith("image/");
+        const url = f.url ?? (f.file && isImg ? URL.createObjectURL(f.file) : null);
+        return (
+          <div
+            key={i}
+            className="group relative flex items-center gap-2 rounded-xl border border-border bg-muted/50 py-1.5 pl-2 pr-7 text-xs"
+          >
+            {isImg && url ? (
+              <img src={url} alt={f.name} className="h-8 w-8 rounded-md object-cover" />
+            ) : (
+              <FileText className="h-4 w-4 text-muted-foreground" />
+            )}
+            <span className="max-w-[140px] truncate">{f.name}</span>
+            <button
+              type="button"
+              onClick={() => onRemove(i)}
+              className="absolute right-1 top-1 rounded-full p-0.5 text-muted-foreground hover:bg-background hover:text-foreground"
+              aria-label="Убрать"
+            >
+              <X className="h-3 w-3" />
+            </button>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 
 function SettingsPage() {
   const svc = useCurrentService();
@@ -33,7 +113,9 @@ function SettingsPage() {
   const [draftTitle, setDraftTitle] = useState("");
   const [draftBody, setDraftBody] = useState("");
   const [draftGlobal, setDraftGlobal] = useState(false);
+  const [draftFiles, setDraftFiles] = useState<File[]>([]);
   const [creating, setCreating] = useState(false);
+  const draftFileRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -64,12 +146,30 @@ function SettingsPage() {
     load();
   }, [load]);
 
+  const addDraftFiles = (files: FileList | null) => {
+    if (!files) return;
+    const next = [...draftFiles];
+    for (const f of Array.from(files)) {
+      if (next.length >= MAX_FILES) {
+        toast.error(`Максимум ${MAX_FILES} файлов`);
+        break;
+      }
+      if (f.size > MAX_FILE_SIZE) {
+        toast.error(`${f.name}: больше 10 МБ`);
+        continue;
+      }
+      next.push(f);
+    }
+    setDraftFiles(next);
+    if (draftFileRef.current) draftFileRef.current.value = "";
+  };
+
   const onCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     const title = draftTitle.trim();
     const body = draftBody.trim();
-    if (!title || !body) {
-      toast.error("Заполните название и текст");
+    if (!title || (!body && draftFiles.length === 0)) {
+      toast.error("Заполните название и текст или прикрепите файл");
       return;
     }
     if (title.length > 80) {
@@ -81,34 +181,43 @@ function SettingsPage() {
       return;
     }
     setCreating(true);
-    const wantGlobal = draftGlobal && isAdmin;
-    const { error } = await supabase.from("quick_replies").insert({
-      title,
-      body,
-      is_global: wantGlobal,
-      created_by: wantGlobal ? null : userId,
-      sort_order: (replies?.length ?? 0) * 10 + 100,
-      service: svc.service,
-    });
-    setCreating(false);
-    if (error) {
-      toast.error("Не удалось создать");
-      return;
+    try {
+      const attachments = await uploadFiles(draftFiles);
+      const wantGlobal = draftGlobal && isAdmin;
+      const { error } = await supabase.from("quick_replies").insert({
+        title,
+        body,
+        is_global: wantGlobal,
+        created_by: wantGlobal ? null : userId,
+        sort_order: (replies?.length ?? 0) * 10 + 100,
+        service: svc.service,
+        attachments,
+      });
+      if (error) {
+        toast.error("Не удалось создать");
+        return;
+      }
+      setDraftTitle("");
+      setDraftBody("");
+      setDraftGlobal(false);
+      setDraftFiles([]);
+      toast.success("Быстрый ответ добавлен");
+      load();
+    } finally {
+      setCreating(false);
     }
-    setDraftTitle("");
-    setDraftBody("");
-    setDraftGlobal(false);
-    toast.success("Быстрый ответ добавлен");
-    load();
   };
 
-
-  const onSave = async (r: QuickReply, patch: Partial<QuickReply>) => {
+  const onSave = async (
+    r: QuickReply,
+    patch: { title: string; body: string; attachments: Attachment[] },
+  ) => {
     const { error } = await supabase
       .from("quick_replies")
       .update({
-        title: patch.title ?? r.title,
-        body: patch.body ?? r.body,
+        title: patch.title,
+        body: patch.body,
+        attachments: patch.attachments,
         updated_at: new Date().toISOString(),
       })
       .eq("id", r.id);
@@ -159,21 +268,52 @@ function SettingsPage() {
           <Textarea
             value={draftBody}
             onChange={(e) => setDraftBody(e.target.value)}
+            onPaste={(e) => {
+              const f = e.clipboardData?.files;
+              if (f && f.length > 0) {
+                e.preventDefault();
+                addDraftFiles(f);
+              }
+            }}
             placeholder="Текст сообщения, которое будет отправлено клиенту"
             rows={4}
             maxLength={4000}
           />
+          <FileChips
+            files={draftFiles.map((f) => ({ name: f.name, type: f.type, file: f }))}
+            onRemove={(i) => setDraftFiles((p) => p.filter((_, idx) => idx !== i))}
+          />
           <div className="flex items-center justify-between gap-3 flex-wrap">
-            {isAdmin && (
-              <label className="flex items-center gap-2 text-sm cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={draftGlobal}
-                  onChange={(e) => setDraftGlobal(e.target.checked)}
-                />
-                Общий ответ (виден всем операторам)
-              </label>
-            )}
+            <div className="flex items-center gap-3">
+              <input
+                ref={draftFileRef}
+                type="file"
+                multiple
+                accept="image/*,application/pdf,.doc,.docx,.txt,.zip,.log"
+                className="hidden"
+                onChange={(e) => addDraftFiles(e.target.files)}
+              />
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => draftFileRef.current?.click()}
+                className="gap-1.5"
+              >
+                <Paperclip className="h-4 w-4" />
+                Прикрепить
+              </Button>
+              {isAdmin && (
+                <label className="flex items-center gap-2 text-sm cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={draftGlobal}
+                    onChange={(e) => setDraftGlobal(e.target.checked)}
+                  />
+                  Общий ответ (виден всем операторам)
+                </label>
+              )}
+            </div>
             <Button type="submit" disabled={creating} className="ml-auto gap-1.5">
               <Plus className="h-4 w-4" />
               Добавить
@@ -214,17 +354,62 @@ function ReplyEditor({
 }: {
   reply: QuickReply;
   canEdit: boolean;
-  onSave: (patch: Partial<QuickReply>) => void;
+  onSave: (patch: { title: string; body: string; attachments: Attachment[] }) => void;
   onDelete: () => void;
 }) {
   const [title, setTitle] = useState(reply.title);
   const [body, setBody] = useState(reply.body);
-  const dirty = title !== reply.title || body !== reply.body;
+  const [existing, setExisting] = useState<Attachment[]>(
+    Array.isArray(reply.attachments) ? reply.attachments : [],
+  );
+  const [newFiles, setNewFiles] = useState<File[]>([]);
+  const [saving, setSaving] = useState(false);
+  const fileRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     setTitle(reply.title);
     setBody(reply.body);
-  }, [reply.id, reply.title, reply.body]);
+    setExisting(Array.isArray(reply.attachments) ? reply.attachments : []);
+    setNewFiles([]);
+  }, [reply.id, reply.title, reply.body, reply.attachments]);
+
+  const dirty =
+    title !== reply.title ||
+    body !== reply.body ||
+    newFiles.length > 0 ||
+    JSON.stringify(existing) !== JSON.stringify(reply.attachments ?? []);
+
+  const addFiles = (files: FileList | null) => {
+    if (!files) return;
+    const next = [...newFiles];
+    for (const f of Array.from(files)) {
+      if (existing.length + next.length >= MAX_FILES) {
+        toast.error(`Максимум ${MAX_FILES} файлов`);
+        break;
+      }
+      if (f.size > MAX_FILE_SIZE) {
+        toast.error(`${f.name}: больше 10 МБ`);
+        continue;
+      }
+      next.push(f);
+    }
+    setNewFiles(next);
+    if (fileRef.current) fileRef.current.value = "";
+  };
+
+  const save = async () => {
+    setSaving(true);
+    try {
+      const uploaded = await uploadFiles(newFiles);
+      onSave({
+        title: title.trim(),
+        body: body.trim(),
+        attachments: [...existing, ...uploaded],
+      });
+    } finally {
+      setSaving(false);
+    }
+  };
 
   return (
     <li className="rounded-2xl bg-card border border-border p-4 space-y-2">
@@ -236,6 +421,11 @@ function ReplyEditor({
         ) : (
           <Badge variant="secondary" className="gap-1">
             <UserIcon className="h-3 w-3" /> личный
+          </Badge>
+        )}
+        {existing.length + newFiles.length > 0 && (
+          <Badge variant="outline" className="gap-1">
+            <Paperclip className="h-3 w-3" /> {existing.length + newFiles.length}
           </Badge>
         )}
         {!canEdit && (
@@ -252,12 +442,52 @@ function ReplyEditor({
       <Textarea
         value={body}
         onChange={(e) => setBody(e.target.value)}
+        onPaste={(e) => {
+          if (!canEdit) return;
+          const f = e.clipboardData?.files;
+          if (f && f.length > 0) {
+            e.preventDefault();
+            addFiles(f);
+          }
+        }}
         disabled={!canEdit}
         rows={3}
         maxLength={4000}
       />
+      <FileChips
+        files={[
+          ...existing.map((a) => ({ name: a.name, type: a.type, url: a.url })),
+          ...newFiles.map((f) => ({ name: f.name, type: f.type, file: f })),
+        ]}
+        onRemove={(i) => {
+          if (i < existing.length) {
+            setExisting((p) => p.filter((_, idx) => idx !== i));
+          } else {
+            const j = i - existing.length;
+            setNewFiles((p) => p.filter((_, idx) => idx !== j));
+          }
+        }}
+      />
       {canEdit && (
-        <div className="flex items-center justify-end gap-2">
+        <div className="flex items-center justify-end gap-2 flex-wrap">
+          <input
+            ref={fileRef}
+            type="file"
+            multiple
+            accept="image/*,application/pdf,.doc,.docx,.txt,.zip,.log"
+            className="hidden"
+            onChange={(e) => addFiles(e.target.files)}
+          />
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => fileRef.current?.click()}
+            className="gap-1.5 mr-auto"
+          >
+            <Paperclip className="h-4 w-4" />
+            Прикрепить
+          </Button>
           <Button
             type="button"
             variant="ghost"
@@ -271,8 +501,8 @@ function ReplyEditor({
           <Button
             type="button"
             size="sm"
-            onClick={() => onSave({ title: title.trim(), body: body.trim() })}
-            disabled={!dirty || !title.trim() || !body.trim()}
+            onClick={save}
+            disabled={!dirty || saving || !title.trim() || (!body.trim() && existing.length + newFiles.length === 0)}
             className="gap-1.5"
           >
             <Save className="h-4 w-4" />
