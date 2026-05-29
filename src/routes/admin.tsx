@@ -111,59 +111,59 @@ function AdminLayout() {
   return (
     <div className="min-h-[100dvh] bg-muted/30">
       <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur">
-        <div className="mx-auto max-w-7xl flex items-center justify-between px-4 sm:px-6 h-16">
-          <div className="flex items-center gap-6">
-            <Link to="/admin" className="flex items-center gap-3 font-semibold">
-              <img src={wharpLogo} alt="wharp" className="h-7 w-auto [.light_&]:invert" />
-              <span className="h-8 w-px bg-border" aria-hidden />
-              <span className="text-[13px] leading-tight text-muted-foreground font-normal">
+        <div className="mx-auto max-w-7xl flex items-center justify-between gap-2 px-3 sm:px-6 h-14 sm:h-16">
+          <div className="flex items-center gap-3 sm:gap-6 min-w-0">
+            <Link to="/admin" className="flex items-center gap-2 sm:gap-3 font-semibold shrink-0">
+              <img src={wharpLogo} alt="wharp" className="h-6 sm:h-7 w-auto [.light_&]:invert" />
+              <span className="hidden sm:block h-8 w-px bg-border" aria-hidden />
+              <span className="hidden sm:block text-[13px] leading-tight text-muted-foreground font-normal">
                 тех. поддержка
                 <br />
                 пользователей
               </span>
             </Link>
-            <nav className="flex items-center gap-1">
+            <nav className="flex items-center gap-0.5 sm:gap-1">
               <Link
                 to="/admin"
                 className={cn(
-                  "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[15px] transition-colors",
-                  isActive("/admin") && !isActive("/admin/stats")
+                  "flex items-center gap-1.5 rounded-md px-2 sm:px-3 py-1.5 text-sm sm:text-[15px] transition-colors",
+                  isActive("/admin") && !isActive("/admin/stats") && !isActive("/admin/settings")
                     ? "bg-muted text-foreground"
                     : "text-muted-foreground hover:text-foreground hover:bg-muted/50",
                 )}
               >
                 <LayoutDashboard className="h-4 w-4" />
-                Тикеты
+                <span className="hidden sm:inline">Тикеты</span>
               </Link>
               {isAdmin && (
                 <Link
                   to="/admin/stats"
                   className={cn(
-                    "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[15px] transition-colors",
+                    "flex items-center gap-1.5 rounded-md px-2 sm:px-3 py-1.5 text-sm sm:text-[15px] transition-colors",
                     isActive("/admin/stats")
                       ? "bg-muted text-foreground"
                       : "text-muted-foreground hover:text-foreground hover:bg-muted/50",
                   )}
                 >
                   <BarChart3 className="h-4 w-4" />
-                  Статистика
+                  <span className="hidden sm:inline">Статистика</span>
                 </Link>
               )}
               <Link
                 to="/admin/settings"
                 className={cn(
-                  "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[15px] transition-colors",
+                  "flex items-center gap-1.5 rounded-md px-2 sm:px-3 py-1.5 text-sm sm:text-[15px] transition-colors",
                   isActive("/admin/settings")
                     ? "bg-muted text-foreground"
                     : "text-muted-foreground hover:text-foreground hover:bg-muted/50",
                 )}
               >
                 <SettingsIcon className="h-4 w-4" />
-                Настройки
+                <span className="hidden sm:inline">Настройки</span>
               </Link>
             </nav>
           </div>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-0.5 sm:gap-1 shrink-0">
             <Button
               variant="ghost"
               size="icon"
@@ -174,15 +174,16 @@ function AdminLayout() {
             </Button>
             <button
               onClick={signOut}
-              className="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[15px] text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
+              className="flex items-center gap-1.5 rounded-md px-2 sm:px-3 py-1.5 text-sm sm:text-[15px] text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
+              aria-label="Выйти"
             >
               <LogOut className="h-4 w-4" />
-              Выйти
+              <span className="hidden sm:inline">Выйти</span>
             </button>
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-7xl px-4 sm:px-6 py-6">
+      <main className="mx-auto max-w-7xl px-3 sm:px-6 py-4 sm:py-6">
         <Outlet />
       </main>
     </div>
