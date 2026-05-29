@@ -27,6 +27,8 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { Star } from "lucide-react";
+
 
 type Attachment = { url: string; name: string; type: string; size: number };
 
@@ -62,20 +64,29 @@ function SupportChatPage() {
   const { id } = Route.useParams();
   const navigate = useNavigate();
   const [messages, setMessages] = useState<Message[] | null>(null);
-  const [ticket, setTicket] = useState<{ id: string; status: string } | null>(
-    null,
-  );
+  const [ticket, setTicket] = useState<{
+    id: string;
+    status: string;
+    rating: number | null;
+    rating_comment: string | null;
+  } | null>(null);
   const [ticketExists, setTicketExists] = useState<boolean | null>(null);
   const [body, setBody] = useState("");
   const [pending, setPending] = useState<File[]>([]);
   const [sending, setSending] = useState(false);
   const [closing, setClosing] = useState(false);
   const [chatUrl, setChatUrl] = useState("");
+  const [ratingValue, setRatingValue] = useState<number>(0);
+  const [ratingHover, setRatingHover] = useState<number>(0);
+  const [ratingComment, setRatingComment] = useState("");
+  const [submittingRating, setSubmittingRating] = useState(false);
   const fileRef = useRef<HTMLInputElement | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
   const isClosed = ticket?.status === "closed";
+  const hasRating = !!ticket?.rating;
+
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -88,7 +99,7 @@ function SupportChatPage() {
     (async () => {
       const { data: t } = await supabase
         .from("support_tickets")
-        .select("id,status")
+        .select("id,status,rating,rating_comment")
         .eq("id", id)
         .maybeSingle();
       if (cancelled) return;
@@ -97,7 +108,8 @@ function SupportChatPage() {
         return;
       }
       setTicketExists(true);
-      setTicket(t as { id: string; status: string });
+      setTicket(t as { id: string; status: string; rating: number | null; rating_comment: string | null });
+
 
       const { data, error } = await supabase
         .from("support_messages")
@@ -141,7 +153,7 @@ function SupportChatPage() {
           filter: `id=eq.${id}`,
         },
         (payload) => {
-          setTicket(payload.new as { id: string; status: string });
+          setTicket(payload.new as { id: string; status: string; rating: number | null; rating_comment: string | null });
         },
       )
       .subscribe();
@@ -260,11 +272,63 @@ function SupportChatPage() {
     }
   };
 
+  const submitRating = async () => {
+    if (!ratingValue) return;
+    setSubmittingRating(true);
+    const { error } = await supabase
+      .from("support_tickets")
+      .update({
+        rating: ratingValue,
+        rating_comment: ratingComment.trim() || null,
+      })
+      .eq("id", id);
+    setSubmittingRating(false);
+    if (error) {
+      console.error(error);
+      toast.error("Не удалось сохранить оценку");
+      return;
+    }
+    toast.success("Спасибо за оценку!");
+    setTicket((t) =>
+      t ? { ...t, rating: ratingValue, rating_comment: ratingComment.trim() || null } : t,
+    );
+  };
+
+
   return (
-    <div className="min-h-[100dvh] bg-background py-6 px-3 sm:py-10 sm:px-6">
-      <div className="mx-auto w-full max-w-2xl">
+    <div className="flex h-[100dvh] flex-col bg-background px-3 py-3 sm:px-6 sm:py-6">
+      <div className="mx-auto flex w-full max-w-2xl flex-1 min-h-0 flex-col gap-3">
+        {/* Pinned link bar above the chat plate */}
+        {ticketExists === true && (
+          <div className="shrink-0 rounded-2xl border border-primary/20 bg-primary/5 px-4 py-3 text-primary">
+            <div className="flex items-start gap-2.5">
+              <Link2 className="mt-0.5 h-4 w-4 shrink-0" />
+              <div className="min-w-0 flex-1 space-y-2">
+                <div className="text-sm font-medium leading-relaxed">
+                  Сохраните ссылку на этот чат — по ней вы вернётесь сюда и увидите ответ поддержки.
+                </div>
+                <div className="flex items-center gap-2">
+                  <code className="min-w-0 flex-1 truncate rounded-md bg-background/80 px-3 py-2 text-sm text-foreground">
+                    {chatUrl}
+                  </code>
+                  <Button
+                    type="button"
+                    size="default"
+                    variant="outline"
+                    onClick={copyLink}
+                    className="h-9 shrink-0 gap-1.5 rounded-md text-sm"
+                  >
+                    <Copy className="h-4 w-4" />
+                    Копировать
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Chat card */}
-        <div className="flex h-[82dvh] min-h-[520px] flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-xl">
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-xl">
           {/* Header */}
           <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
             <div className="min-w-0">
@@ -316,36 +380,10 @@ function SupportChatPage() {
           {/* Messages */}
           <div
             ref={scrollRef}
-            className="flex-1 overflow-y-auto bg-muted/20 px-3 py-4 sm:px-5"
+            className="flex-1 min-h-0 overflow-y-auto bg-muted/20 px-3 py-4 sm:px-5"
           >
             <div className="space-y-2">
-              {ticketExists === true && (
-                <div className="mb-3 rounded-2xl border border-primary/20 bg-primary/5 px-4 py-3 text-primary">
-                  <div className="flex items-start gap-2.5">
-                    <Link2 className="mt-0.5 h-4 w-4 shrink-0" />
-                    <div className="min-w-0 flex-1 space-y-2">
-                      <div className="text-sm font-medium leading-relaxed">
-                        Сохраните ссылку на этот чат — по ней вы вернётесь сюда и увидите ответ поддержки.
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <code className="min-w-0 flex-1 truncate rounded-md bg-background/80 px-3 py-2 text-sm text-foreground">
-                          {chatUrl}
-                        </code>
-                        <Button
-                          type="button"
-                          size="default"
-                          variant="outline"
-                          onClick={copyLink}
-                          className="h-9 shrink-0 gap-1.5 rounded-md text-sm"
-                        >
-                          <Copy className="h-4 w-4" />
-                          Копировать
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
+
               {ticketExists === false ? (
                 <div className="mx-auto mt-12 max-w-md rounded-2xl border border-border bg-background p-6 text-center">
                   <p className="text-muted-foreground">
@@ -464,16 +502,87 @@ function SupportChatPage() {
             <div className="border-t border-border bg-card px-3 py-3 sm:px-5">
               <form onSubmit={onSend}>
                 {isClosed ? (
-                  <div className="rounded-2xl bg-muted px-4 py-3 text-center text-sm text-muted-foreground">
-                    Обращение завершено.{" "}
-                    <Link
-                      to="/support"
-                      className="font-medium text-foreground underline underline-offset-4"
-                    >
-                      Создать новое
-                    </Link>
-                  </div>
+                  hasRating ? (
+                    <div className="rounded-2xl bg-muted px-4 py-3 text-center text-sm text-muted-foreground">
+                      <div className="mb-1 flex items-center justify-center gap-1">
+                        {[1, 2, 3, 4, 5].map((n) => (
+                          <Star
+                            key={n}
+                            className={cn(
+                              "h-5 w-5",
+                              n <= (ticket?.rating ?? 0)
+                                ? "fill-yellow-400 text-yellow-400"
+                                : "text-muted-foreground/40",
+                            )}
+                          />
+                        ))}
+                      </div>
+                      Спасибо за оценку!{" "}
+                      <Link
+                        to="/support"
+                        className="font-medium text-foreground underline underline-offset-4"
+                      >
+                        Создать новое
+                      </Link>
+                    </div>
+                  ) : (
+                    <div className="rounded-2xl border border-border bg-muted/40 px-4 py-4">
+                      <div className="text-center text-sm font-medium text-foreground">
+                        Оцените работу поддержки
+                      </div>
+                      <div className="mt-3 flex items-center justify-center gap-1.5">
+                        {[1, 2, 3, 4, 5].map((n) => (
+                          <button
+                            key={n}
+                            type="button"
+                            onMouseEnter={() => setRatingHover(n)}
+                            onMouseLeave={() => setRatingHover(0)}
+                            onClick={() => setRatingValue(n)}
+                            className="rounded-md p-1 transition-transform hover:scale-110"
+                            aria-label={`${n} из 5`}
+                          >
+                            <Star
+                              className={cn(
+                                "h-8 w-8 transition-colors",
+                                n <= (ratingHover || ratingValue)
+                                  ? "fill-yellow-400 text-yellow-400"
+                                  : "text-muted-foreground/40",
+                              )}
+                            />
+                          </button>
+                        ))}
+                      </div>
+                      <Textarea
+                        value={ratingComment}
+                        onChange={(e) => setRatingComment(e.target.value)}
+                        maxLength={1000}
+                        rows={2}
+                        placeholder="Комментарий (необязательно)"
+                        className="mt-3 resize-none"
+                      />
+                      <div className="mt-3 flex justify-center">
+                        <Button
+                          type="button"
+                          onClick={submitRating}
+                          disabled={!ratingValue || submittingRating}
+                          className="rounded-md"
+                        >
+                          {submittingRating ? "Отправляем…" : "Отправить оценку"}
+                        </Button>
+                      </div>
+                      <div className="mt-3 text-center text-xs text-muted-foreground">
+                        или{" "}
+                        <Link
+                          to="/support"
+                          className="font-medium text-foreground underline underline-offset-4"
+                        >
+                          создать новое обращение
+                        </Link>
+                      </div>
+                    </div>
+                  )
                 ) : (
+
                   <>
                     {pending.length > 0 && (
                       <div className="mb-2 flex flex-wrap gap-2">
