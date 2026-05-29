@@ -146,8 +146,7 @@ function AdminLayout() {
               </Link>
             </nav>
           </div>
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-muted-foreground hidden sm:inline">{email}</span>
+          <div className="flex items-center gap-1">
             <Button
               variant="ghost"
               size="icon"
@@ -156,10 +155,13 @@ function AdminLayout() {
             >
               {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </Button>
-            <Button variant="ghost" size="sm" onClick={signOut} className="gap-1.5">
+            <button
+              onClick={signOut}
+              className="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[15px] text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
+            >
               <LogOut className="h-4 w-4" />
               Выйти
-            </Button>
+            </button>
           </div>
         </div>
       </header>
