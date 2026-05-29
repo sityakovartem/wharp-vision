@@ -248,7 +248,7 @@ function StatsPage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <Card title="Обращения за 14 дней">
+        <Card title="Обращения по дням">
           <ResponsiveContainer width="100%" height={260}>
             <BarChart data={daily}>
               <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
