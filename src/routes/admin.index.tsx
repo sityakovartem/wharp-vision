@@ -314,7 +314,7 @@ function TicketCard({
       to="/admin/tickets/$id"
       params={{ id: ticket.id }}
       className={cn(
-        "block rounded-xl bg-background border border-border p-3 hover:border-primary/40 hover:shadow-sm transition-all",
+        "block rounded-xl bg-surface-elevated border border-border/80 p-3 shadow-sm hover:border-primary/50 hover:shadow-md hover:-translate-y-0.5 transition-all",
         cardClass,
       )}
     >
