@@ -60,6 +60,11 @@ type Ticket = {
   client_id: string | null;
 };
 
+function formatDeviceId(raw: string | null): string {
+  if (!raw) return "";
+  return raw.replace(/-/g, "").slice(0, 12);
+}
+
 type QuickReply = {
   id: string;
   title: string;
