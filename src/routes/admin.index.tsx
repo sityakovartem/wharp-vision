@@ -50,32 +50,41 @@ const COLUMNS: Array<{
   { key: "closed", title: "Закрытые", desc: "решено", icon: CheckCircle2, accent: "slate" },
 ];
 
-const COLUMN_STYLES: Record<ColumnKey, { header: string; dot: string; ring: string; card: string }> = {
+const COLUMN_STYLES: Record<ColumnKey, { header: string; dot: string; ring: string; card: string; body: string; pattern: string }> = {
   "new": {
     header: "bg-blue-500/10 text-blue-600 dark:text-blue-300",
     dot: "bg-blue-500",
     ring: "ring-blue-500/30",
     card: "border-l-2 border-l-blue-500/70",
+    body: "bg-blue-500/5 dark:bg-blue-500/10",
+    pattern: "radial-gradient(circle, rgb(59 130 246 / 0.12) 1px, transparent 1px)",
   },
   "waiting-op": {
     header: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
     dot: "bg-amber-500",
     ring: "ring-amber-500/40",
     card: "border-l-2 border-l-amber-500/80",
+    body: "bg-amber-500/5 dark:bg-amber-500/10",
+    pattern: "radial-gradient(circle, rgb(245 158 11 / 0.14) 1px, transparent 1px)",
   },
   "waiting-client": {
     header: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
     dot: "bg-emerald-500",
     ring: "ring-emerald-500/30",
     card: "border-l-2 border-l-emerald-500/60",
+    body: "bg-emerald-500/5 dark:bg-emerald-500/10",
+    pattern: "radial-gradient(circle, rgb(16 185 129 / 0.12) 1px, transparent 1px)",
   },
   "closed": {
     header: "bg-slate-500/10 text-slate-600 dark:text-slate-300",
     dot: "bg-slate-400",
     ring: "ring-slate-400/30",
     card: "border-l-2 border-l-slate-400/40 opacity-80",
+    body: "bg-slate-500/5 dark:bg-slate-500/10",
+    pattern: "radial-gradient(circle, rgb(100 116 139 / 0.12) 1px, transparent 1px)",
   },
 };
+
 
 function classify(t: Ticket, meta: MsgMeta | undefined): ColumnKey {
   if (t.status === "closed") return "closed";
@@ -266,8 +275,8 @@ function TicketsBoard() {
           const items = grouped[col.key];
           const styles = COLUMN_STYLES[col.key];
           return (
-            <div key={col.key} className="rounded-2xl bg-card border border-border flex flex-col min-h-[200px] md:min-h-[60vh]">
-              <div className={cn("flex items-center justify-between px-3 sm:px-4 py-2.5 sm:py-3 border-b border-border rounded-t-2xl", styles.header)}>
+            <div key={col.key} className="rounded-2xl bg-card border border-border flex flex-col min-h-[200px] md:min-h-[60vh] overflow-hidden">
+              <div className={cn("flex items-center justify-between px-3 sm:px-4 py-2.5 sm:py-3 border-b border-border", styles.header)}>
                 <div className="flex items-center gap-2 min-w-0">
                   <span className={cn("h-2 w-2 rounded-full shrink-0", styles.dot)} aria-hidden />
                   <Icon className="h-4 w-4 shrink-0" />
@@ -277,7 +286,10 @@ function TicketsBoard() {
                   {items.length}
                 </span>
               </div>
-              <div className="flex-1 overflow-y-auto p-2 space-y-2">
+              <div
+                className={cn("flex-1 overflow-y-auto p-2 space-y-2", styles.body)}
+                style={{ backgroundImage: styles.pattern, backgroundSize: "14px 14px" }}
+              >
                 {items.length === 0 ? (
                   <p className="text-xs text-muted-foreground text-center py-8">пусто</p>
                 ) : (
@@ -292,6 +304,7 @@ function TicketsBoard() {
                 )}
               </div>
             </div>
+
           );
         })}
       </div>
