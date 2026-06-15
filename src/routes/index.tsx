@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -20,6 +20,7 @@ export const Route = createFileRoute("/")({
   validateSearch: (s: Record<string, unknown>) => {
     const raw = s.client ?? s.id;
     const rawService = s.service;
+    const rawAuto = s.auto;
     return {
       client:
         typeof raw === "string"
@@ -28,6 +29,8 @@ export const Route = createFileRoute("/")({
           ? String(raw)
           : undefined,
       service: parseService(rawService, "wharp") as ServiceKey,
+      auto:
+        rawAuto === "1" || rawAuto === "true" || rawAuto === true,
     };
   },
   head: () => {
