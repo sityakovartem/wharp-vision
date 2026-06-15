@@ -205,7 +205,7 @@ function SupportPage() {
                 maxLength={4000}
                 rows={6}
                 placeholder="Расскажите, что произошло. Чем подробнее — тем быстрее поможем."
-                className="text-lg rounded-xl py-3 px-4"
+                className="text-base rounded-xl py-3 px-4"
               />
             </div>
 
