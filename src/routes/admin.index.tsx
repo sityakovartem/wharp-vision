@@ -275,8 +275,8 @@ function TicketsBoard() {
           const items = grouped[col.key];
           const styles = COLUMN_STYLES[col.key];
           return (
-            <div key={col.key} className="rounded-2xl bg-card border border-border flex flex-col min-h-[200px] md:min-h-[60vh]">
-              <div className={cn("flex items-center justify-between px-3 sm:px-4 py-2.5 sm:py-3 border-b border-border rounded-t-2xl", styles.header)}>
+            <div key={col.key} className="rounded-2xl bg-card border border-border flex flex-col min-h-[200px] md:min-h-[60vh] overflow-hidden">
+              <div className={cn("flex items-center justify-between px-3 sm:px-4 py-2.5 sm:py-3 border-b border-border", styles.header)}>
                 <div className="flex items-center gap-2 min-w-0">
                   <span className={cn("h-2 w-2 rounded-full shrink-0", styles.dot)} aria-hidden />
                   <Icon className="h-4 w-4 shrink-0" />
@@ -286,7 +286,10 @@ function TicketsBoard() {
                   {items.length}
                 </span>
               </div>
-              <div className="flex-1 overflow-y-auto p-2 space-y-2">
+              <div
+                className={cn("flex-1 overflow-y-auto p-2 space-y-2", styles.body)}
+                style={{ backgroundImage: styles.pattern, backgroundSize: "14px 14px" }}
+              >
                 {items.length === 0 ? (
                   <p className="text-xs text-muted-foreground text-center py-8">пусто</p>
                 ) : (
@@ -301,6 +304,7 @@ function TicketsBoard() {
                 )}
               </div>
             </div>
+
           );
         })}
       </div>
