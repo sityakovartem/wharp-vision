@@ -37,6 +37,9 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+
   --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Inter", system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", "Menlo", "Consolas", monospace;
 
@@ -75,6 +78,9 @@
   --border: oklch(1 0 0 / 8%);
   --input: oklch(1 0 0 / 12%);
   --ring: oklch(0.94 0.24 124);
+
+  --info: oklch(0.65 0.18 250);
+  --info-foreground: oklch(0.99 0 0);
 }
 
 .light {
@@ -104,6 +110,9 @@
   --border: oklch(0 0 0 / 10%);
   --input: oklch(0 0 0 / 14%);
   --ring: oklch(0.78 0.22 124);
+
+  --info: oklch(0.55 0.18 250);
+  --info-foreground: oklch(0.99 0 0);
 }
 
 @layer base {

@@ -17,6 +17,7 @@ import {
   Settings as SettingsIcon,
   Paperclip,
   X,
+  Copy,
 } from "lucide-react";
 
 import {
@@ -325,10 +326,11 @@ function OperatorChat() {
                   navigator.clipboard.writeText(ticket.client_id!);
                   toast.success("ID скопирован");
                 }}
-                className="inline-flex items-center gap-2 rounded-lg border border-primary/40 bg-primary/10 px-3 py-1.5 font-mono text-xs sm:text-sm font-semibold text-primary hover:bg-primary/15 transition max-w-full truncate"
+                className="inline-flex items-center gap-2 rounded-lg border border-info/40 bg-info/10 px-3 py-1.5 font-mono text-xs sm:text-sm font-semibold text-info hover:bg-info/15 transition max-w-full truncate"
                 title="Скопировать"
               >
                 <span className="truncate">{formatDeviceId(ticket.client_id)}</span>
+                <Copy className="h-3.5 w-3.5 shrink-0" />
               </button>
             ) : (
               <span className="text-sm text-muted-foreground">—</span>
