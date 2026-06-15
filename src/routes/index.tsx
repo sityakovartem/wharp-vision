@@ -199,7 +199,7 @@ function SupportPage() {
                   <SelectValue placeholder="Выберите тему" />
                 </SelectTrigger>
                 <SelectContent>
-                  {TOPICS.map((t) => (
+                  {sortedTopics.map((t) => (
                     <SelectItem key={t} value={t} className="text-base">
                       {t}
                     </SelectItem>
