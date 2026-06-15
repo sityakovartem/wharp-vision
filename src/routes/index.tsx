@@ -109,8 +109,23 @@ function SupportPage() {
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
+  const fetchCounts = useServerFn(getTopicCounts);
+  const { data: counts } = useQuery({
+    queryKey: ["topic-counts"],
+    queryFn: () => fetchCounts(),
+    staleTime: 60_000,
+  });
+
+  const sortedTopics = useMemo(() => {
+    const c = counts ?? {};
+    const rest = TOPICS.filter((t) => t !== "Другая");
+    rest.sort((a, b) => (c[b] ?? 0) - (c[a] ?? 0));
+    return [...rest, "Другая"];
+  }, [counts]);
+
   const isOther = topic === "Другая";
   const subject = isOther ? customSubject.trim() : topic;
+
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
