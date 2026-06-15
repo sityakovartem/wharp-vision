@@ -1,5 +1,7 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -14,6 +16,8 @@ import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 
 import { parseService, type ServiceKey } from "@/lib/services";
+import { getTopicCounts } from "@/lib/topics.functions";
+
 
 export const Route = createFileRoute("/")({
   component: SupportPage,
@@ -65,6 +69,11 @@ export const Route = createFileRoute("/")({
 
 const TOPICS = [
   "Не работает ВПН",
+  "Не работает обход",
+  "Не работает ChatGPT",
+  "Не работает Gemini",
+  "Не работает Claude",
+  "Не работает ИИ",
   "Не могу оплатить",
   "Низкая скорость",
   "Не открываются сайты",
@@ -80,6 +89,7 @@ const TOPICS = [
   "Не подключается на macOS",
   "Проблема с роутером",
   "Не приходит чек / квитанция",
+  "Не продлилась подписка",
   "Вернуть деньги",
   "Сменить тариф",
   "Продлить подписку",
@@ -88,6 +98,7 @@ const TOPICS = [
   "Сотрудничество",
   "Другая",
 ];
+
 
 function SupportPage() {
   const navigate = useNavigate();
@@ -98,8 +109,23 @@ function SupportPage() {
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
+  const fetchCounts = useServerFn(getTopicCounts);
+  const { data: counts } = useQuery({
+    queryKey: ["topic-counts"],
+    queryFn: () => fetchCounts(),
+    staleTime: 60_000,
+  });
+
+  const sortedTopics = useMemo(() => {
+    const c = counts ?? {};
+    const rest = TOPICS.filter((t) => t !== "Другая");
+    rest.sort((a, b) => (c[b] ?? 0) - (c[a] ?? 0));
+    return [...rest, "Другая"];
+  }, [counts]);
+
   const isOther = topic === "Другая";
   const subject = isOther ? customSubject.trim() : topic;
+
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -173,7 +199,7 @@ function SupportPage() {
                   <SelectValue placeholder="Выберите тему" />
                 </SelectTrigger>
                 <SelectContent>
-                  {TOPICS.map((t) => (
+                  {sortedTopics.map((t) => (
                     <SelectItem key={t} value={t} className="text-base">
                       {t}
                     </SelectItem>
