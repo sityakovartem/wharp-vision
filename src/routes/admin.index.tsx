@@ -50,32 +50,41 @@ const COLUMNS: Array<{
   { key: "closed", title: "Закрытые", desc: "решено", icon: CheckCircle2, accent: "slate" },
 ];
 
-const COLUMN_STYLES: Record<ColumnKey, { header: string; dot: string; ring: string; card: string }> = {
+const COLUMN_STYLES: Record<ColumnKey, { header: string; dot: string; ring: string; card: string; body: string; pattern: string }> = {
   "new": {
     header: "bg-blue-500/10 text-blue-600 dark:text-blue-300",
     dot: "bg-blue-500",
     ring: "ring-blue-500/30",
     card: "border-l-2 border-l-blue-500/70",
+    body: "bg-blue-500/5 dark:bg-blue-500/10",
+    pattern: "radial-gradient(circle, rgb(59 130 246 / 0.12) 1px, transparent 1px)",
   },
   "waiting-op": {
     header: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
     dot: "bg-amber-500",
     ring: "ring-amber-500/40",
     card: "border-l-2 border-l-amber-500/80",
+    body: "bg-amber-500/5 dark:bg-amber-500/10",
+    pattern: "radial-gradient(circle, rgb(245 158 11 / 0.14) 1px, transparent 1px)",
   },
   "waiting-client": {
     header: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
     dot: "bg-emerald-500",
     ring: "ring-emerald-500/30",
     card: "border-l-2 border-l-emerald-500/60",
+    body: "bg-emerald-500/5 dark:bg-emerald-500/10",
+    pattern: "radial-gradient(circle, rgb(16 185 129 / 0.12) 1px, transparent 1px)",
   },
   "closed": {
     header: "bg-slate-500/10 text-slate-600 dark:text-slate-300",
     dot: "bg-slate-400",
     ring: "ring-slate-400/30",
     card: "border-l-2 border-l-slate-400/40 opacity-80",
+    body: "bg-slate-500/5 dark:bg-slate-500/10",
+    pattern: "radial-gradient(circle, rgb(100 116 139 / 0.12) 1px, transparent 1px)",
   },
 };
+
 
 function classify(t: Ticket, meta: MsgMeta | undefined): ColumnKey {
   if (t.status === "closed") return "closed";
