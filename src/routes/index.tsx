@@ -1,5 +1,7 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -14,6 +16,8 @@ import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 
 import { parseService, type ServiceKey } from "@/lib/services";
+import { getTopicCounts } from "@/lib/topics.functions";
+
 
 export const Route = createFileRoute("/")({
   component: SupportPage,
