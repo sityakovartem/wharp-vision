@@ -18,19 +18,31 @@ import { parseService, type ServiceKey } from "@/lib/services";
 export const Route = createFileRoute("/")({
   component: SupportPage,
   validateSearch: (s: Record<string, unknown>) => {
-    const raw = s.client ?? s.id;
+    const rawClient = s.client ?? s.id;
     const rawService = s.service;
-    const rawAuto = s.auto;
+
+    let service: ServiceKey = "wharp";
+    let serviceClient: string | undefined;
+    if (typeof rawService === "string") {
+      const idx = rawService.indexOf("_");
+      const head = idx === -1 ? rawService : rawService.slice(0, idx);
+      const tail = idx === -1 ? "" : rawService.slice(idx + 1).trim();
+      service = parseService(head, "wharp");
+      if (tail) serviceClient = tail;
+    } else {
+      service = parseService(rawService, "wharp");
+    }
+
+    const explicitClient =
+      typeof rawClient === "string"
+        ? rawClient
+        : rawClient != null
+        ? String(rawClient)
+        : undefined;
+
     return {
-      client:
-        typeof raw === "string"
-          ? raw
-          : raw != null
-          ? String(raw)
-          : undefined,
-      service: parseService(rawService, "wharp") as ServiceKey,
-      auto:
-        rawAuto === "1" || rawAuto === "true" || rawAuto === true,
+      client: explicitClient ?? serviceClient,
+      service,
     };
   },
   head: () => {
