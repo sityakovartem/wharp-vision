@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -18,19 +18,31 @@ import { parseService, type ServiceKey } from "@/lib/services";
 export const Route = createFileRoute("/")({
   component: SupportPage,
   validateSearch: (s: Record<string, unknown>) => {
-    const raw = s.client ?? s.id;
+    const rawClient = s.client ?? s.id;
     const rawService = s.service;
-    const rawAuto = s.auto;
+
+    let service: ServiceKey = "wharp";
+    let serviceClient: string | undefined;
+    if (typeof rawService === "string") {
+      const idx = rawService.indexOf("_");
+      const head = idx === -1 ? rawService : rawService.slice(0, idx);
+      const tail = idx === -1 ? "" : rawService.slice(idx + 1).trim();
+      service = parseService(head, "wharp");
+      if (tail) serviceClient = tail;
+    } else {
+      service = parseService(rawService, "wharp");
+    }
+
+    const explicitClient =
+      typeof rawClient === "string"
+        ? rawClient
+        : rawClient != null
+        ? String(rawClient)
+        : undefined;
+
     return {
-      client:
-        typeof raw === "string"
-          ? raw
-          : raw != null
-          ? String(raw)
-          : undefined,
-      service: parseService(rawService, "wharp") as ServiceKey,
-      auto:
-        rawAuto === "1" || rawAuto === "true" || rawAuto === true,
+      client: explicitClient ?? serviceClient,
+      service,
     };
   },
   head: () => {
@@ -79,43 +91,15 @@ const TOPICS = [
 
 function SupportPage() {
   const navigate = useNavigate();
-  const search = Route.useSearch();
-  const clientRef = (search.client ?? "").trim().slice(0, 100) || null;
-  const service = search.service;
+  const { client, service } = Route.useSearch();
+  const clientRef = (client ?? "").trim().slice(0, 100) || null;
   const [topic, setTopic] = useState("");
   const [customSubject, setCustomSubject] = useState("");
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [autoCreating, setAutoCreating] = useState(false);
 
   const isOther = topic === "Другая";
   const subject = isOther ? customSubject.trim() : topic;
-
-  useEffect(() => {
-    if (!search.auto) return;
-    if (autoCreating) return;
-    setAutoCreating(true);
-    (async () => {
-      try {
-        const { data: ticket, error: tErr } = await supabase
-          .from("support_tickets")
-          .insert({
-            subject: "Быстрое обращение",
-            topic: "Быстрое обращение",
-            client_id: clientRef,
-            service,
-          })
-          .select("id")
-          .single();
-        if (tErr || !ticket) throw tErr ?? new Error("ticket");
-        navigate({ to: "/support/$id", params: { id: ticket.id } });
-      } catch (err) {
-        console.error(err);
-        toast.error("Не удалось создать обращение. Попробуйте ещё раз.");
-        setAutoCreating(false);
-      }
-    })();
-  }, [search.auto, clientRef, service, navigate]);
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -163,23 +147,6 @@ function SupportPage() {
     }
   };
 
-  if (autoCreating) {
-    return (
-      <div className="min-h-screen bg-background text-foreground flex items-center justify-center">
-        <div className="text-center space-y-4">
-          <div className="text-mono text-xs uppercase tracking-widest text-primary">
-            / поддержка
-          </div>
-          <h1 className="text-display text-2xl uppercase">
-            Создаём обращение…
-          </h1>
-          <p className="text-muted-foreground">
-            Подождите, открываем чат с оператором
-          </p>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-screen bg-background text-foreground relative">
