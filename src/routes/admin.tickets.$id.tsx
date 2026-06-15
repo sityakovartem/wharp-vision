@@ -314,11 +314,11 @@ function OperatorChat() {
     <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-3 sm:gap-4">
       <div className="lg:order-2 contents lg:block">
         <aside className="rounded-2xl bg-card border border-border p-3 sm:p-4 grid grid-cols-2 lg:grid-cols-1 gap-x-3 gap-y-3 sm:gap-y-4 h-fit">
-          {ticket.client_id && (
-            <div className="col-span-2 lg:col-span-1">
-              <div className="text-xs uppercase tracking-wider text-muted-foreground mb-1.5">
-                ID клиента
-              </div>
+          <div className="col-span-2 lg:col-span-1">
+            <div className="text-xs uppercase tracking-wider text-muted-foreground mb-1.5">
+              ID клиента
+            </div>
+            {ticket.client_id ? (
               <button
                 type="button"
                 onClick={() => {
@@ -330,8 +330,10 @@ function OperatorChat() {
               >
                 <span className="truncate">{formatDeviceId(ticket.client_id)}</span>
               </button>
-            </div>
-          )}
+            ) : (
+              <span className="text-sm text-muted-foreground">—</span>
+            )}
+          </div>
           <div>
             <div className="text-xs uppercase tracking-wider text-muted-foreground mb-1">Тема</div>
             <div className="text-sm">{ticket.topic ?? "—"}</div>
