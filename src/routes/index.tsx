@@ -86,9 +86,36 @@ function SupportPage() {
   const [customSubject, setCustomSubject] = useState("");
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [autoCreating, setAutoCreating] = useState(false);
 
   const isOther = topic === "Другая";
   const subject = isOther ? customSubject.trim() : topic;
+
+  useEffect(() => {
+    if (!search.auto) return;
+    if (autoCreating) return;
+    setAutoCreating(true);
+    (async () => {
+      try {
+        const { data: ticket, error: tErr } = await supabase
+          .from("support_tickets")
+          .insert({
+            subject: "Быстрое обращение",
+            topic: "Быстрое обращение",
+            client_id: clientRef,
+            service,
+          })
+          .select("id")
+          .single();
+        if (tErr || !ticket) throw tErr ?? new Error("ticket");
+        navigate({ to: "/support/$id", params: { id: ticket.id } });
+      } catch (err) {
+        console.error(err);
+        toast.error("Не удалось создать обращение. Попробуйте ещё раз.");
+        setAutoCreating(false);
+      }
+    })();
+  }, [search.auto, clientRef, service, navigate]);
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
