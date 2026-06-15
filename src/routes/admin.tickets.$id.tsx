@@ -17,6 +17,7 @@ import {
   Settings as SettingsIcon,
   Paperclip,
   X,
+  Copy,
 } from "lucide-react";
 
 import {
