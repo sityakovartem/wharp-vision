@@ -60,6 +60,11 @@ type Ticket = {
   client_id: string | null;
 };
 
+function formatDeviceId(raw: string | null): string {
+  if (!raw) return "";
+  return raw.replace(/-/g, "").slice(0, 12);
+}
+
 type QuickReply = {
   id: string;
   title: string;
@@ -323,7 +328,7 @@ function OperatorChat() {
                 className="inline-flex items-center gap-2 rounded-lg border border-primary/40 bg-primary/10 px-3 py-1.5 font-mono text-xs sm:text-sm font-semibold text-primary hover:bg-primary/15 transition max-w-full truncate"
                 title="Скопировать"
               >
-                <span className="truncate">{ticket.client_id}</span>
+                <span className="truncate">{formatDeviceId(ticket.client_id)}</span>
               </button>
             </div>
           )}
