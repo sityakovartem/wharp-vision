@@ -163,6 +163,24 @@ function SupportPage() {
     }
   };
 
+  if (autoCreating) {
+    return (
+      <div className="min-h-screen bg-background text-foreground flex items-center justify-center">
+        <div className="text-center space-y-4">
+          <div className="text-mono text-xs uppercase tracking-widest text-primary">
+            / поддержка
+          </div>
+          <h1 className="text-display text-2xl uppercase">
+            Создаём обращение…
+          </h1>
+          <p className="text-muted-foreground">
+            Подождите, открываем чат с оператором
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background text-foreground relative">
       <main className="pt-24 pb-16 sm:pt-32 sm:pb-24">
