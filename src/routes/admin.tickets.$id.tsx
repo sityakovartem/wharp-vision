@@ -48,6 +48,8 @@ type Message = {
   created_at: string;
 };
 
+import { formatClientId, parseService } from "@/lib/services";
+
 type Ticket = {
   id: string;
   subject: string | null;
@@ -59,12 +61,8 @@ type Ticket = {
   rating: number | null;
   rating_comment: string | null;
   client_id: string | null;
+  service: string;
 };
-
-function formatDeviceId(raw: string | null): string {
-  if (!raw) return "";
-  return raw.replace(/-/g, "").slice(0, 12);
-}
 
 type QuickReply = {
   id: string;
@@ -329,7 +327,7 @@ function OperatorChat() {
                 className="inline-flex items-center gap-2 rounded-lg border border-info/40 bg-info/10 px-3 py-1.5 font-mono text-xs sm:text-sm font-semibold text-info hover:bg-info/15 transition max-w-full truncate"
                 title="Скопировать"
               >
-                <span className="truncate">{formatDeviceId(ticket.client_id)}</span>
+                <span className="truncate">{formatClientId(ticket.client_id, parseService(ticket.service))}</span>
                 <Copy className="h-3.5 w-3.5 shrink-0" />
               </button>
             ) : (
