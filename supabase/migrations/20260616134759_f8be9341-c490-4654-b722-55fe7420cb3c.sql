@@ -1,0 +1,2 @@
+ALTER TABLE public.user_roles DROP CONSTRAINT user_roles_service_check;
+ALTER TABLE public.user_roles ADD CONSTRAINT user_roles_service_check CHECK (service IS NULL OR service IN ('wharp','horda','hit'));
