@@ -253,6 +253,10 @@ function SettingsPage() {
         </p>
       </div>
 
+      {isAdmin && <TelegramSetupBlock />}
+
+
+
       <section className="rounded-2xl bg-card border border-border p-4 space-y-3">
         <h2 className="text-base font-semibold flex items-center gap-2">
           <Plus className="h-4 w-4" />
