@@ -100,8 +100,13 @@ export type Database = {
           rating: number | null
           rating_comment: string | null
           service: string
+          source: string
           status: string
           subject: string | null
+          telegram_bot: string | null
+          telegram_chat_id: number | null
+          telegram_user_id: number | null
+          telegram_username: string | null
           topic: string | null
           updated_at: string
         }
@@ -116,8 +121,13 @@ export type Database = {
           rating?: number | null
           rating_comment?: string | null
           service?: string
+          source?: string
           status?: string
           subject?: string | null
+          telegram_bot?: string | null
+          telegram_chat_id?: number | null
+          telegram_user_id?: number | null
+          telegram_username?: string | null
           topic?: string | null
           updated_at?: string
         }
@@ -132,8 +142,13 @@ export type Database = {
           rating?: number | null
           rating_comment?: string | null
           service?: string
+          source?: string
           status?: string
           subject?: string | null
+          telegram_bot?: string | null
+          telegram_chat_id?: number | null
+          telegram_user_id?: number | null
+          telegram_username?: string | null
           topic?: string | null
           updated_at?: string
         }
