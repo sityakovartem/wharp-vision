@@ -17,6 +17,7 @@ import { Route as SupportIndexRouteImport } from './routes/support.index'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as SupportIdRouteImport } from './routes/support.$id'
 import { Route as ApiSubRouteImport } from './routes/api.sub'
+import { Route as AdminSubscribersRouteImport } from './routes/admin.subscribers'
 import { Route as AdminStatsRouteImport } from './routes/admin.stats'
 import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
 import { Route as AdminBotsRouteImport } from './routes/admin.bots'
@@ -65,6 +66,11 @@ const ApiSubRoute = ApiSubRouteImport.update({
   path: '/api/sub',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminSubscribersRoute = AdminSubscribersRouteImport.update({
+  id: '/subscribers',
+  path: '/subscribers',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminStatsRoute = AdminStatsRouteImport.update({
   id: '/stats',
   path: '/stats',
@@ -110,6 +116,7 @@ export interface FileRoutesByFullPath {
   '/admin/bots': typeof AdminBotsRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/stats': typeof AdminStatsRoute
+  '/admin/subscribers': typeof AdminSubscribersRoute
   '/api/sub': typeof ApiSubRoute
   '/support/$id': typeof SupportIdRoute
   '/admin/': typeof AdminIndexRoute
@@ -126,6 +133,7 @@ export interface FileRoutesByTo {
   '/admin/bots': typeof AdminBotsRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/stats': typeof AdminStatsRoute
+  '/admin/subscribers': typeof AdminSubscribersRoute
   '/api/sub': typeof ApiSubRoute
   '/support/$id': typeof SupportIdRoute
   '/admin': typeof AdminIndexRoute
@@ -144,6 +152,7 @@ export interface FileRoutesById {
   '/admin/bots': typeof AdminBotsRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/stats': typeof AdminStatsRoute
+  '/admin/subscribers': typeof AdminSubscribersRoute
   '/api/sub': typeof ApiSubRoute
   '/support/$id': typeof SupportIdRoute
   '/admin/': typeof AdminIndexRoute
@@ -163,6 +172,7 @@ export interface FileRouteTypes {
     | '/admin/bots'
     | '/admin/settings'
     | '/admin/stats'
+    | '/admin/subscribers'
     | '/api/sub'
     | '/support/$id'
     | '/admin/'
@@ -179,6 +189,7 @@ export interface FileRouteTypes {
     | '/admin/bots'
     | '/admin/settings'
     | '/admin/stats'
+    | '/admin/subscribers'
     | '/api/sub'
     | '/support/$id'
     | '/admin'
@@ -196,6 +207,7 @@ export interface FileRouteTypes {
     | '/admin/bots'
     | '/admin/settings'
     | '/admin/stats'
+    | '/admin/subscribers'
     | '/api/sub'
     | '/support/$id'
     | '/admin/'
@@ -275,6 +287,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiSubRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/subscribers': {
+      id: '/admin/subscribers'
+      path: '/subscribers'
+      fullPath: '/admin/subscribers'
+      preLoaderRoute: typeof AdminSubscribersRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/stats': {
       id: '/admin/stats'
       path: '/stats'
@@ -332,6 +351,7 @@ interface AdminRouteChildren {
   AdminBotsRoute: typeof AdminBotsRoute
   AdminSettingsRoute: typeof AdminSettingsRoute
   AdminStatsRoute: typeof AdminStatsRoute
+  AdminSubscribersRoute: typeof AdminSubscribersRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminTicketsIdRoute: typeof AdminTicketsIdRoute
 }
@@ -341,6 +361,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminBotsRoute: AdminBotsRoute,
   AdminSettingsRoute: AdminSettingsRoute,
   AdminStatsRoute: AdminStatsRoute,
+  AdminSubscribersRoute: AdminSubscribersRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminTicketsIdRoute: AdminTicketsIdRoute,
 }
