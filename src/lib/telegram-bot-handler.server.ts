@@ -314,6 +314,16 @@ async function handleMessage(
     return;
   }
 
+  if (state === "auto_closed") {
+    await tgSendMessage(
+      bot,
+      chatId,
+      "Обращение закрыто автоматически. Нажмите «🔄 Возобновить» в сообщении выше, чтобы продолжить, или /start для нового обращения.",
+    );
+    return;
+  }
+
+
   if (state === "awaiting_rating") {
     if (session?.rated_ticket_id && text) {
       const { data: t } = await admin
