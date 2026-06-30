@@ -65,7 +65,13 @@ type Ticket = {
   rating_comment: string | null;
   client_id: string | null;
   service: string;
+  source: string;
+  telegram_chat_id: number | null;
+  telegram_user_id: number | null;
+  telegram_username: string | null;
+  telegram_bot: string | null;
 };
+
 
 type QuickReply = {
   id: string;
