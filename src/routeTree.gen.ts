@@ -26,6 +26,7 @@ import { Route as AdminArchiveRouteImport } from './routes/admin.archive'
 import { Route as AdminTicketsIdRouteImport } from './routes/admin.tickets.$id'
 import { Route as ApiPublicTelegramHordaRouteImport } from './routes/api/public/telegram/horda'
 import { Route as ApiPublicTelegramHitRouteImport } from './routes/api/public/telegram/hit'
+import { Route as ApiPublicHooksAutoCloseStaleTicketsRouteImport } from './routes/api/public/hooks/auto-close-stale-tickets'
 
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
@@ -112,6 +113,12 @@ const ApiPublicTelegramHitRoute = ApiPublicTelegramHitRouteImport.update({
   path: '/api/public/telegram/hit',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicHooksAutoCloseStaleTicketsRoute =
+  ApiPublicHooksAutoCloseStaleTicketsRouteImport.update({
+    id: '/api/public/hooks/auto-close-stale-tickets',
+    path: '/api/public/hooks/auto-close-stale-tickets',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -129,6 +136,7 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AdminIndexRoute
   '/support/': typeof SupportIndexRoute
   '/admin/tickets/$id': typeof AdminTicketsIdRoute
+  '/api/public/hooks/auto-close-stale-tickets': typeof ApiPublicHooksAutoCloseStaleTicketsRoute
   '/api/public/telegram/hit': typeof ApiPublicTelegramHitRoute
   '/api/public/telegram/horda': typeof ApiPublicTelegramHordaRoute
 }
@@ -147,6 +155,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminIndexRoute
   '/support': typeof SupportIndexRoute
   '/admin/tickets/$id': typeof AdminTicketsIdRoute
+  '/api/public/hooks/auto-close-stale-tickets': typeof ApiPublicHooksAutoCloseStaleTicketsRoute
   '/api/public/telegram/hit': typeof ApiPublicTelegramHitRoute
   '/api/public/telegram/horda': typeof ApiPublicTelegramHordaRoute
 }
@@ -167,6 +176,7 @@ export interface FileRoutesById {
   '/admin/': typeof AdminIndexRoute
   '/support/': typeof SupportIndexRoute
   '/admin/tickets/$id': typeof AdminTicketsIdRoute
+  '/api/public/hooks/auto-close-stale-tickets': typeof ApiPublicHooksAutoCloseStaleTicketsRoute
   '/api/public/telegram/hit': typeof ApiPublicTelegramHitRoute
   '/api/public/telegram/horda': typeof ApiPublicTelegramHordaRoute
 }
@@ -188,6 +198,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/support/'
     | '/admin/tickets/$id'
+    | '/api/public/hooks/auto-close-stale-tickets'
     | '/api/public/telegram/hit'
     | '/api/public/telegram/horda'
   fileRoutesByTo: FileRoutesByTo
@@ -206,6 +217,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/support'
     | '/admin/tickets/$id'
+    | '/api/public/hooks/auto-close-stale-tickets'
     | '/api/public/telegram/hit'
     | '/api/public/telegram/horda'
   id:
@@ -225,6 +237,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/support/'
     | '/admin/tickets/$id'
+    | '/api/public/hooks/auto-close-stale-tickets'
     | '/api/public/telegram/hit'
     | '/api/public/telegram/horda'
   fileRoutesById: FileRoutesById
@@ -237,6 +250,7 @@ export interface RootRouteChildren {
   ApiSubRoute: typeof ApiSubRoute
   SupportIdRoute: typeof SupportIdRoute
   SupportIndexRoute: typeof SupportIndexRoute
+  ApiPublicHooksAutoCloseStaleTicketsRoute: typeof ApiPublicHooksAutoCloseStaleTicketsRoute
   ApiPublicTelegramHitRoute: typeof ApiPublicTelegramHitRoute
   ApiPublicTelegramHordaRoute: typeof ApiPublicTelegramHordaRoute
 }
@@ -362,6 +376,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicTelegramHitRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/auto-close-stale-tickets': {
+      id: '/api/public/hooks/auto-close-stale-tickets'
+      path: '/api/public/hooks/auto-close-stale-tickets'
+      fullPath: '/api/public/hooks/auto-close-stale-tickets'
+      preLoaderRoute: typeof ApiPublicHooksAutoCloseStaleTicketsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -397,6 +418,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiSubRoute: ApiSubRoute,
   SupportIdRoute: SupportIdRoute,
   SupportIndexRoute: SupportIndexRoute,
+  ApiPublicHooksAutoCloseStaleTicketsRoute:
+    ApiPublicHooksAutoCloseStaleTicketsRoute,
   ApiPublicTelegramHitRoute: ApiPublicTelegramHitRoute,
   ApiPublicTelegramHordaRoute: ApiPublicTelegramHordaRoute,
 }
