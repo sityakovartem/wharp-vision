@@ -408,23 +408,6 @@ function OperatorChat() {
                     {ticket.telegram_user_id != null && <Copy className="h-3 w-3 shrink-0" />}
                   </button>
                 </div>
-                {ticket.telegram_chat_id != null && (
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-muted-foreground">Chat ID</span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        navigator.clipboard.writeText(String(ticket.telegram_chat_id));
-                        toast.success("Chat ID скопирован");
-                      }}
-                      className="inline-flex items-center gap-1 font-mono hover:text-sky-600 dark:hover:text-sky-300 transition"
-                      title="Скопировать"
-                    >
-                      <span>{ticket.telegram_chat_id}</span>
-                      <Copy className="h-3 w-3 shrink-0" />
-                    </button>
-                  </div>
-                )}
               </div>
             </div>
           )}

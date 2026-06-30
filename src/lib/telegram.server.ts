@@ -114,7 +114,7 @@ export function ratingKeyboard(ticketId: string): ReplyMarkup {
   return {
     inline_keyboard: [
       [1, 2, 3, 4, 5].map((n) => ({
-        text: "⭐".repeat(n),
+        text: `${n} ⭐`,
         callback_data: `rate:${ticketId}:${n}`,
       })),
     ],
