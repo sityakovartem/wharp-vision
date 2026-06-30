@@ -279,15 +279,25 @@ function OperatorChat() {
     if (isClosed || sending) return;
     setShowReplies(false);
     setSending(true);
+    const attachments = Array.isArray(reply.attachments) ? reply.attachments : [];
     const { error } = await supabase.from("support_messages").insert({
       ticket_id: id,
       sender: "operator",
       body: reply.body,
-      attachments: Array.isArray(reply.attachments) ? reply.attachments : [],
+      attachments,
     });
     setSending(false);
-    if (error) toast.error("Не удалось отправить");
+    if (error) {
+      toast.error("Не удалось отправить");
+      return;
+    }
+    if (isTelegram) {
+      relayToTg({ data: { ticketId: id, body: reply.body, attachments } }).catch((err) =>
+        console.error("[tg relay]", err),
+      );
+    }
   };
+
 
   const insertQuick = (reply: QuickReply) => {
     setShowReplies(false);
