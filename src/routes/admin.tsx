@@ -8,7 +8,7 @@ import {
 } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { LayoutDashboard, BarChart3, LogOut, Loader2, Sun, Moon, Settings as SettingsIcon } from "lucide-react";
+import { LayoutDashboard, BarChart3, LogOut, Loader2, Sun, Moon, Settings as SettingsIcon, Bot } from "lucide-react";
 import wharpLogo from "@/assets/wharp-logo.svg";
 import { cn } from "@/lib/utils";
 import { useCurrentService } from "@/hooks/useCurrentService";
