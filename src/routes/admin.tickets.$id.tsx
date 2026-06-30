@@ -101,6 +101,10 @@ function OperatorChat() {
   const MAX_FILES = 5;
 
   const isClosed = ticket?.status === "closed";
+  const isTelegram = ticket?.source === "telegram";
+
+  const relayToTg = useServerFn(relayOperatorMessage);
+
 
 
   useEffect(() => {
