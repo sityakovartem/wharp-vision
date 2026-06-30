@@ -20,6 +20,7 @@ import { Route as ApiSubRouteImport } from './routes/api.sub'
 import { Route as AdminStatsRouteImport } from './routes/admin.stats'
 import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
 import { Route as AdminTicketsIdRouteImport } from './routes/admin.tickets.$id'
+import { Route as ApiPublicTelegramHordaRouteImport } from './routes/api/public/telegram/horda'
 
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
@@ -76,6 +77,11 @@ const AdminTicketsIdRoute = AdminTicketsIdRouteImport.update({
   path: '/tickets/$id',
   getParentRoute: () => AdminRoute,
 } as any)
+const ApiPublicTelegramHordaRoute = ApiPublicTelegramHordaRouteImport.update({
+  id: '/api/public/telegram/horda',
+  path: '/api/public/telegram/horda',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -89,6 +95,7 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AdminIndexRoute
   '/support/': typeof SupportIndexRoute
   '/admin/tickets/$id': typeof AdminTicketsIdRoute
+  '/api/public/telegram/horda': typeof ApiPublicTelegramHordaRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -101,6 +108,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminIndexRoute
   '/support': typeof SupportIndexRoute
   '/admin/tickets/$id': typeof AdminTicketsIdRoute
+  '/api/public/telegram/horda': typeof ApiPublicTelegramHordaRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -115,6 +123,7 @@ export interface FileRoutesById {
   '/admin/': typeof AdminIndexRoute
   '/support/': typeof SupportIndexRoute
   '/admin/tickets/$id': typeof AdminTicketsIdRoute
+  '/api/public/telegram/horda': typeof ApiPublicTelegramHordaRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -130,6 +139,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/support/'
     | '/admin/tickets/$id'
+    | '/api/public/telegram/horda'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -142,6 +152,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/support'
     | '/admin/tickets/$id'
+    | '/api/public/telegram/horda'
   id:
     | '__root__'
     | '/'
@@ -155,6 +166,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/support/'
     | '/admin/tickets/$id'
+    | '/api/public/telegram/horda'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -165,6 +177,7 @@ export interface RootRouteChildren {
   ApiSubRoute: typeof ApiSubRoute
   SupportIdRoute: typeof SupportIdRoute
   SupportIndexRoute: typeof SupportIndexRoute
+  ApiPublicTelegramHordaRoute: typeof ApiPublicTelegramHordaRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -246,6 +259,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminTicketsIdRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/api/public/telegram/horda': {
+      id: '/api/public/telegram/horda'
+      path: '/api/public/telegram/horda'
+      fullPath: '/api/public/telegram/horda'
+      preLoaderRoute: typeof ApiPublicTelegramHordaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -273,6 +293,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiSubRoute: ApiSubRoute,
   SupportIdRoute: SupportIdRoute,
   SupportIndexRoute: SupportIndexRoute,
+  ApiPublicTelegramHordaRoute: ApiPublicTelegramHordaRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

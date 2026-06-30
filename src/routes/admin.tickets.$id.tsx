@@ -32,6 +32,9 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { formatMskSmart, formatMskTime } from "@/lib/time";
+import { useServerFn } from "@tanstack/react-start";
+import { relayOperatorMessage } from "@/lib/telegram.functions";
+
 
 export const Route = createFileRoute("/admin/tickets/$id")({
   component: OperatorChat,
