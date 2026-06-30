@@ -19,8 +19,10 @@ import { Route as SupportIdRouteImport } from './routes/support.$id'
 import { Route as ApiSubRouteImport } from './routes/api.sub'
 import { Route as AdminStatsRouteImport } from './routes/admin.stats'
 import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
+import { Route as AdminBotsRouteImport } from './routes/admin.bots'
 import { Route as AdminTicketsIdRouteImport } from './routes/admin.tickets.$id'
 import { Route as ApiPublicTelegramHordaRouteImport } from './routes/api/public/telegram/horda'
+import { Route as ApiPublicTelegramHitRouteImport } from './routes/api/public/telegram/hit'
 
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
@@ -72,6 +74,11 @@ const AdminSettingsRoute = AdminSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminBotsRoute = AdminBotsRouteImport.update({
+  id: '/bots',
+  path: '/bots',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminTicketsIdRoute = AdminTicketsIdRouteImport.update({
   id: '/tickets/$id',
   path: '/tickets/$id',
@@ -82,12 +89,18 @@ const ApiPublicTelegramHordaRoute = ApiPublicTelegramHordaRouteImport.update({
   path: '/api/public/telegram/horda',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicTelegramHitRoute = ApiPublicTelegramHitRouteImport.update({
+  id: '/api/public/telegram/hit',
+  path: '/api/public/telegram/hit',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/client': typeof ClientRoute
   '/login': typeof LoginRoute
+  '/admin/bots': typeof AdminBotsRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/stats': typeof AdminStatsRoute
   '/api/sub': typeof ApiSubRoute
@@ -95,12 +108,14 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AdminIndexRoute
   '/support/': typeof SupportIndexRoute
   '/admin/tickets/$id': typeof AdminTicketsIdRoute
+  '/api/public/telegram/hit': typeof ApiPublicTelegramHitRoute
   '/api/public/telegram/horda': typeof ApiPublicTelegramHordaRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/client': typeof ClientRoute
   '/login': typeof LoginRoute
+  '/admin/bots': typeof AdminBotsRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/stats': typeof AdminStatsRoute
   '/api/sub': typeof ApiSubRoute
@@ -108,6 +123,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminIndexRoute
   '/support': typeof SupportIndexRoute
   '/admin/tickets/$id': typeof AdminTicketsIdRoute
+  '/api/public/telegram/hit': typeof ApiPublicTelegramHitRoute
   '/api/public/telegram/horda': typeof ApiPublicTelegramHordaRoute
 }
 export interface FileRoutesById {
@@ -116,6 +132,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteWithChildren
   '/client': typeof ClientRoute
   '/login': typeof LoginRoute
+  '/admin/bots': typeof AdminBotsRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/stats': typeof AdminStatsRoute
   '/api/sub': typeof ApiSubRoute
@@ -123,6 +140,7 @@ export interface FileRoutesById {
   '/admin/': typeof AdminIndexRoute
   '/support/': typeof SupportIndexRoute
   '/admin/tickets/$id': typeof AdminTicketsIdRoute
+  '/api/public/telegram/hit': typeof ApiPublicTelegramHitRoute
   '/api/public/telegram/horda': typeof ApiPublicTelegramHordaRoute
 }
 export interface FileRouteTypes {
@@ -132,6 +150,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/client'
     | '/login'
+    | '/admin/bots'
     | '/admin/settings'
     | '/admin/stats'
     | '/api/sub'
@@ -139,12 +158,14 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/support/'
     | '/admin/tickets/$id'
+    | '/api/public/telegram/hit'
     | '/api/public/telegram/horda'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/client'
     | '/login'
+    | '/admin/bots'
     | '/admin/settings'
     | '/admin/stats'
     | '/api/sub'
@@ -152,6 +173,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/support'
     | '/admin/tickets/$id'
+    | '/api/public/telegram/hit'
     | '/api/public/telegram/horda'
   id:
     | '__root__'
@@ -159,6 +181,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/client'
     | '/login'
+    | '/admin/bots'
     | '/admin/settings'
     | '/admin/stats'
     | '/api/sub'
@@ -166,6 +189,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/support/'
     | '/admin/tickets/$id'
+    | '/api/public/telegram/hit'
     | '/api/public/telegram/horda'
   fileRoutesById: FileRoutesById
 }
@@ -177,6 +201,7 @@ export interface RootRouteChildren {
   ApiSubRoute: typeof ApiSubRoute
   SupportIdRoute: typeof SupportIdRoute
   SupportIndexRoute: typeof SupportIndexRoute
+  ApiPublicTelegramHitRoute: typeof ApiPublicTelegramHitRoute
   ApiPublicTelegramHordaRoute: typeof ApiPublicTelegramHordaRoute
 }
 
@@ -252,6 +277,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSettingsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/bots': {
+      id: '/admin/bots'
+      path: '/bots'
+      fullPath: '/admin/bots'
+      preLoaderRoute: typeof AdminBotsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/tickets/$id': {
       id: '/admin/tickets/$id'
       path: '/tickets/$id'
@@ -266,10 +298,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicTelegramHordaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/telegram/hit': {
+      id: '/api/public/telegram/hit'
+      path: '/api/public/telegram/hit'
+      fullPath: '/api/public/telegram/hit'
+      preLoaderRoute: typeof ApiPublicTelegramHitRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 interface AdminRouteChildren {
+  AdminBotsRoute: typeof AdminBotsRoute
   AdminSettingsRoute: typeof AdminSettingsRoute
   AdminStatsRoute: typeof AdminStatsRoute
   AdminIndexRoute: typeof AdminIndexRoute
@@ -277,6 +317,7 @@ interface AdminRouteChildren {
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
+  AdminBotsRoute: AdminBotsRoute,
   AdminSettingsRoute: AdminSettingsRoute,
   AdminStatsRoute: AdminStatsRoute,
   AdminIndexRoute: AdminIndexRoute,
@@ -293,6 +334,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiSubRoute: ApiSubRoute,
   SupportIdRoute: SupportIdRoute,
   SupportIndexRoute: SupportIndexRoute,
+  ApiPublicTelegramHitRoute: ApiPublicTelegramHitRoute,
   ApiPublicTelegramHordaRoute: ApiPublicTelegramHordaRoute,
 }
 export const routeTree = rootRouteImport

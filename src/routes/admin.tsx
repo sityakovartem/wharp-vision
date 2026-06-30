@@ -8,7 +8,7 @@ import {
 } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { LayoutDashboard, BarChart3, LogOut, Loader2, Sun, Moon, Settings as SettingsIcon } from "lucide-react";
+import { LayoutDashboard, BarChart3, LogOut, Loader2, Sun, Moon, Settings as SettingsIcon, Bot } from "lucide-react";
 import wharpLogo from "@/assets/wharp-logo.svg";
 import { cn } from "@/lib/utils";
 import { useCurrentService } from "@/hooks/useCurrentService";
@@ -150,6 +150,20 @@ function AdminLayout() {
                 >
                   <BarChart3 className="h-4 w-4" />
                   <span className="hidden sm:inline">Статистика</span>
+                </Link>
+              )}
+              {isAdmin && (
+                <Link
+                  to="/admin/bots"
+                  className={cn(
+                    "flex items-center gap-1.5 rounded-md px-2 sm:px-3 py-1.5 text-sm sm:text-[15px] transition-colors",
+                    isActive("/admin/bots")
+                      ? "bg-muted text-foreground"
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted/50",
+                  )}
+                >
+                  <Bot className="h-4 w-4" />
+                  <span className="hidden sm:inline">Боты</span>
                 </Link>
               )}
               <Link
