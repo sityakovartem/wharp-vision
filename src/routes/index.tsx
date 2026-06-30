@@ -17,6 +17,7 @@ import { toast } from "sonner";
 
 import { parseService, type ServiceKey } from "@/lib/services";
 import { getTopicCounts } from "@/lib/topics.functions";
+import { TOPICS } from "@/lib/topics";
 
 
 export const Route = createFileRoute("/")({
@@ -67,37 +68,6 @@ export const Route = createFileRoute("/")({
   },
 });
 
-const TOPICS = [
-  "Не работает ВПН",
-  "Не работает обход",
-  "Не работает ChatGPT",
-  "Не работает Gemini",
-  "Не работает Claude",
-  "Не работает ИИ",
-  "Не могу оплатить",
-  "Низкая скорость",
-  "Не открываются сайты",
-  "Не работает YouTube",
-  "Не работают соцсети (Instagram, Facebook)",
-  "Не работает Telegram",
-  "Не работает WhatsApp",
-  "Проблема с подключением",
-  "Постоянные обрывы соединения",
-  "Не подключается на iPhone / iPad",
-  "Не подключается на Android",
-  "Не подключается на Windows",
-  "Не подключается на macOS",
-  "Проблема с роутером",
-  "Не приходит чек / квитанция",
-  "Не продлилась подписка",
-  "Вернуть деньги",
-  "Сменить тариф",
-  "Продлить подписку",
-  "Перенести подписку на другое устройство",
-  "Вопрос по конфиденциальности",
-  "Сотрудничество",
-  "Другая",
-];
 
 
 function SupportPage() {

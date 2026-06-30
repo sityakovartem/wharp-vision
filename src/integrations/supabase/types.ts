@@ -154,6 +154,36 @@ export type Database = {
         }
         Relationships: []
       }
+      telegram_sessions: {
+        Row: {
+          bot: string
+          chat_id: number
+          created_at: string
+          rated_ticket_id: string | null
+          state: string
+          topic: string | null
+          updated_at: string
+        }
+        Insert: {
+          bot: string
+          chat_id: number
+          created_at?: string
+          rated_ticket_id?: string | null
+          state?: string
+          topic?: string | null
+          updated_at?: string
+        }
+        Update: {
+          bot?: string
+          chat_id?: number
+          created_at?: string
+          rated_ticket_id?: string | null
+          state?: string
+          topic?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
