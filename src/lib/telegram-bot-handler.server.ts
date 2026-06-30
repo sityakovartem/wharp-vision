@@ -410,8 +410,73 @@ async function handleCallback(
     return;
   }
 
+  if (data.startsWith("resume:")) {
+    const ticketId = data.slice("resume:".length);
+    const { data: old } = await admin
+      .from("support_tickets")
+      .select("topic, subject")
+      .eq("id", ticketId)
+      .maybeSingle();
+    const oldRow = old as { topic: string | null; subject: string | null } | null;
+    const topic = oldRow?.topic ?? "Возобновлено";
+    const subject = (oldRow?.subject ?? topic).slice(0, 80);
+    const user = cb.from;
+
+    const { data: created, error: insErr } = await admin
+      .from("support_tickets")
+      .insert({
+        service,
+        source: "telegram",
+        telegram_chat_id: chatId,
+        telegram_user_id: user?.id ?? null,
+        telegram_username: user?.username ?? null,
+        telegram_bot: bot,
+        client_id: displayName(user),
+        subject,
+        topic,
+        status: "open",
+      })
+      .select("id")
+      .single();
+    if (insErr || !created) {
+      console.error(`[tg/${bot}] resume insert error`, insErr);
+      await tgAnswerCallback(bot, cb.id, "Не удалось возобновить");
+      return;
+    }
+    await admin.from("support_messages").insert({
+      ticket_id: (created as { id: string }).id,
+      sender: "user",
+      body: `(обращение возобновлено пользователем по теме «${topic}»)`,
+    });
+    await tgAnswerCallback(bot, cb.id, "Возобновлено");
+    await tgEditReplyMarkup(bot, chatId, messageId, null);
+    await setSession(admin, bot, chatId, { state: "chatting", topic });
+    await tgSendMessage(
+      bot,
+      chatId,
+      "✅ Обращение возобновлено. Опишите, что осталось решить — оператор скоро ответит.",
+      { reply_markup: chattingKeyboard() },
+    );
+    return;
+  }
+
+  if (data.startsWith("confirm_close:")) {
+    const ticketId = data.slice("confirm_close:".length);
+    await tgAnswerCallback(bot, cb.id, "Закрыто");
+    await tgEditReplyMarkup(bot, chatId, messageId, null);
+    await tgSendMessage(bot, chatId, "Пожалуйста, оцените работу оператора:", {
+      reply_markup: ratingKeyboard(ticketId),
+    });
+    await setSession(admin, bot, chatId, {
+      state: "awaiting_rating",
+      rated_ticket_id: ticketId,
+    });
+    return;
+  }
+
   await tgAnswerCallback(bot, cb.id);
 }
+
 
 export async function handleTelegramWebhook(
   bot: BotKey,
