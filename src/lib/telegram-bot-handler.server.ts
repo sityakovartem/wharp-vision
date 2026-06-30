@@ -414,39 +414,24 @@ async function handleCallback(
     const ticketId = data.slice("resume:".length);
     const { data: old } = await admin
       .from("support_tickets")
-      .select("topic, subject")
+      .select("topic")
       .eq("id", ticketId)
       .maybeSingle();
-    const oldRow = old as { topic: string | null; subject: string | null } | null;
-    const topic = oldRow?.topic ?? "Возобновлено";
-    const subject = (oldRow?.subject ?? topic).slice(0, 80);
-    const user = cb.from;
+    const topic = (old as { topic: string | null } | null)?.topic ?? "Возобновлено";
 
-    const { data: created, error: insErr } = await admin
+    const { error: updErr } = await admin
       .from("support_tickets")
-      .insert({
-        service,
-        source: "telegram",
-        telegram_chat_id: chatId,
-        telegram_user_id: user?.id ?? null,
-        telegram_username: user?.username ?? null,
-        telegram_bot: bot,
-        client_id: displayName(user),
-        subject,
-        topic,
-        status: "open",
-      })
-      .select("id")
-      .single();
-    if (insErr || !created) {
-      console.error(`[tg/${bot}] resume insert error`, insErr);
+      .update({ status: "open", closed_at: null, updated_at: new Date().toISOString() })
+      .eq("id", ticketId);
+    if (updErr) {
+      console.error(`[tg/${bot}] resume update error`, updErr);
       await tgAnswerCallback(bot, cb.id, "Не удалось возобновить");
       return;
     }
     await admin.from("support_messages").insert({
-      ticket_id: (created as { id: string }).id,
+      ticket_id: ticketId,
       sender: "user",
-      body: `(обращение возобновлено пользователем по теме «${topic}»)`,
+      body: `(обращение возобновлено пользователем)`,
     });
     await tgAnswerCallback(bot, cb.id, "Возобновлено");
     await tgEditReplyMarkup(bot, chatId, messageId, null);
@@ -459,6 +444,7 @@ async function handleCallback(
     );
     return;
   }
+
 
   if (data.startsWith("confirm_close:")) {
     const ticketId = data.slice("confirm_close:".length);
