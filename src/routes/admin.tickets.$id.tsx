@@ -32,6 +32,9 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { formatMskSmart, formatMskTime } from "@/lib/time";
+import { useServerFn } from "@tanstack/react-start";
+import { relayOperatorMessage } from "@/lib/telegram.functions";
+
 
 export const Route = createFileRoute("/admin/tickets/$id")({
   component: OperatorChat,
@@ -62,7 +65,13 @@ type Ticket = {
   rating_comment: string | null;
   client_id: string | null;
   service: string;
+  source: string;
+  telegram_chat_id: number | null;
+  telegram_user_id: number | null;
+  telegram_username: string | null;
+  telegram_bot: string | null;
 };
+
 
 type QuickReply = {
   id: string;
@@ -92,6 +101,10 @@ function OperatorChat() {
   const MAX_FILES = 5;
 
   const isClosed = ticket?.status === "closed";
+  const isTelegram = ticket?.source === "telegram";
+
+  const relayToTg = useServerFn(relayOperatorMessage);
+
 
 
   useEffect(() => {
@@ -246,8 +259,14 @@ function OperatorChat() {
         attachments,
       });
       if (error) throw error;
+      if (isTelegram) {
+        relayToTg({ data: { ticketId: id, body: trimmed, attachments } }).catch((err) =>
+          console.error("[tg relay]", err),
+        );
+      }
       setBody("");
       setPending([]);
+
     } catch {
       toast.error("Не удалось отправить");
     } finally {
@@ -260,15 +279,25 @@ function OperatorChat() {
     if (isClosed || sending) return;
     setShowReplies(false);
     setSending(true);
+    const attachments = Array.isArray(reply.attachments) ? reply.attachments : [];
     const { error } = await supabase.from("support_messages").insert({
       ticket_id: id,
       sender: "operator",
       body: reply.body,
-      attachments: Array.isArray(reply.attachments) ? reply.attachments : [],
+      attachments,
     });
     setSending(false);
-    if (error) toast.error("Не удалось отправить");
+    if (error) {
+      toast.error("Не удалось отправить");
+      return;
+    }
+    if (isTelegram) {
+      relayToTg({ data: { ticketId: id, body: reply.body, attachments } }).catch((err) =>
+        console.error("[tg relay]", err),
+      );
+    }
   };
+
 
   const insertQuick = (reply: QuickReply) => {
     setShowReplies(false);
@@ -334,6 +363,42 @@ function OperatorChat() {
               <span className="text-sm text-muted-foreground">—</span>
             )}
           </div>
+          {isTelegram && (
+            <div className="col-span-2 lg:col-span-1 rounded-lg border border-sky-500/40 bg-sky-500/10 p-2.5">
+              <div className="text-xs uppercase tracking-wider text-sky-600 dark:text-sky-300 mb-1.5 font-semibold">
+                Telegram • {ticket.telegram_bot ?? "—"}
+              </div>
+              <div className="space-y-1 text-xs">
+                {ticket.telegram_username && (
+                  <div className="flex justify-between gap-2">
+                    <span className="text-muted-foreground">Username</span>
+                    <span className="font-mono truncate">@{ticket.telegram_username}</span>
+                  </div>
+                )}
+                <div className="flex justify-between gap-2">
+                  <span className="text-muted-foreground">User ID</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (ticket.telegram_user_id == null) return;
+                      navigator.clipboard.writeText(String(ticket.telegram_user_id));
+                      toast.success("TG ID скопирован");
+                    }}
+                    className="font-mono hover:text-sky-600 dark:hover:text-sky-300 transition"
+                    title="Скопировать"
+                  >
+                    {ticket.telegram_user_id ?? "—"}
+                  </button>
+                </div>
+                {ticket.telegram_chat_id != null && (
+                  <div className="flex justify-between gap-2">
+                    <span className="text-muted-foreground">Chat ID</span>
+                    <span className="font-mono">{ticket.telegram_chat_id}</span>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
           <div>
             <div className="text-xs uppercase tracking-wider text-muted-foreground mb-1">Тема</div>
             <div className="text-sm">{ticket.topic ?? "—"}</div>
