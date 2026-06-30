@@ -20,6 +20,7 @@ import { Route as ApiSubRouteImport } from './routes/api.sub'
 import { Route as AdminSubscribersRouteImport } from './routes/admin.subscribers'
 import { Route as AdminStatsRouteImport } from './routes/admin.stats'
 import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
+import { Route as AdminBroadcastRouteImport } from './routes/admin.broadcast'
 import { Route as AdminBotsRouteImport } from './routes/admin.bots'
 import { Route as AdminArchiveRouteImport } from './routes/admin.archive'
 import { Route as AdminTicketsIdRouteImport } from './routes/admin.tickets.$id'
@@ -81,6 +82,11 @@ const AdminSettingsRoute = AdminSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminBroadcastRoute = AdminBroadcastRouteImport.update({
+  id: '/broadcast',
+  path: '/broadcast',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminBotsRoute = AdminBotsRouteImport.update({
   id: '/bots',
   path: '/bots',
@@ -114,6 +120,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/admin/archive': typeof AdminArchiveRoute
   '/admin/bots': typeof AdminBotsRoute
+  '/admin/broadcast': typeof AdminBroadcastRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/stats': typeof AdminStatsRoute
   '/admin/subscribers': typeof AdminSubscribersRoute
@@ -131,6 +138,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/admin/archive': typeof AdminArchiveRoute
   '/admin/bots': typeof AdminBotsRoute
+  '/admin/broadcast': typeof AdminBroadcastRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/stats': typeof AdminStatsRoute
   '/admin/subscribers': typeof AdminSubscribersRoute
@@ -150,6 +158,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/admin/archive': typeof AdminArchiveRoute
   '/admin/bots': typeof AdminBotsRoute
+  '/admin/broadcast': typeof AdminBroadcastRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/stats': typeof AdminStatsRoute
   '/admin/subscribers': typeof AdminSubscribersRoute
@@ -170,6 +179,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/admin/archive'
     | '/admin/bots'
+    | '/admin/broadcast'
     | '/admin/settings'
     | '/admin/stats'
     | '/admin/subscribers'
@@ -187,6 +197,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/admin/archive'
     | '/admin/bots'
+    | '/admin/broadcast'
     | '/admin/settings'
     | '/admin/stats'
     | '/admin/subscribers'
@@ -205,6 +216,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/admin/archive'
     | '/admin/bots'
+    | '/admin/broadcast'
     | '/admin/settings'
     | '/admin/stats'
     | '/admin/subscribers'
@@ -308,6 +320,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSettingsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/broadcast': {
+      id: '/admin/broadcast'
+      path: '/broadcast'
+      fullPath: '/admin/broadcast'
+      preLoaderRoute: typeof AdminBroadcastRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/bots': {
       id: '/admin/bots'
       path: '/bots'
@@ -349,6 +368,7 @@ declare module '@tanstack/react-router' {
 interface AdminRouteChildren {
   AdminArchiveRoute: typeof AdminArchiveRoute
   AdminBotsRoute: typeof AdminBotsRoute
+  AdminBroadcastRoute: typeof AdminBroadcastRoute
   AdminSettingsRoute: typeof AdminSettingsRoute
   AdminStatsRoute: typeof AdminStatsRoute
   AdminSubscribersRoute: typeof AdminSubscribersRoute
@@ -359,6 +379,7 @@ interface AdminRouteChildren {
 const AdminRouteChildren: AdminRouteChildren = {
   AdminArchiveRoute: AdminArchiveRoute,
   AdminBotsRoute: AdminBotsRoute,
+  AdminBroadcastRoute: AdminBroadcastRoute,
   AdminSettingsRoute: AdminSettingsRoute,
   AdminStatsRoute: AdminStatsRoute,
   AdminSubscribersRoute: AdminSubscribersRoute,
