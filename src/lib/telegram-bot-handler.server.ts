@@ -350,7 +350,13 @@ async function handleMessage(
   }
 }
 
-async function handleCallback(admin: Admin, bot: BotKey, cb: TgCallback): Promise<void> {
+async function handleCallback(
+  admin: Admin,
+  bot: BotKey,
+  service: string,
+  cb: TgCallback,
+): Promise<void> {
+
   const data = cb.data ?? "";
   const chatId = cb.message?.chat?.id;
   const messageId = cb.message?.message_id;
