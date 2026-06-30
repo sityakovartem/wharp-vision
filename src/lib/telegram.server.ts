@@ -1,20 +1,53 @@
 // Server-only Telegram helpers. Never import from client code.
 import { createHash } from "crypto";
 
-export type BotKey = "horda";
+export type BotKey = "horda" | "hit";
+
+export const BOT_KEYS: BotKey[] = ["horda", "hit"];
+
+export const BOT_LABEL: Record<BotKey, string> = {
+  horda: "Хорда ВПН",
+  hit: "HitVPN",
+};
 
 export const BOT_TOKEN_ENV: Record<BotKey, string> = {
   horda: "TELEGRAM_HORDA_BOT_TOKEN",
+  hit: "TELEGRAM_HIT_BOT_TOKEN",
 };
 
 export const BOT_SERVICE: Record<BotKey, string> = {
   horda: "horda",
+  hit: "hit",
 };
 
-export function getBotToken(bot: BotKey): string {
-  const name = BOT_TOKEN_ENV[bot];
-  const token = process.env[name];
-  if (!token) throw new Error(`${name} is not configured`);
+export function isBotKey(v: unknown): v is BotKey {
+  return v === "horda" || v === "hit";
+}
+
+// Read bot token: DB (bot_configs) first, env fallback.
+export async function getBotToken(bot: BotKey): Promise<string> {
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data } = await (supabaseAdmin as unknown as {
+      from: (t: string) => {
+        select: (c: string) => {
+          eq: (c: string, v: string) => {
+            maybeSingle: () => Promise<{ data: { token: string | null } | null }>;
+          };
+        };
+      };
+    })
+      .from("bot_configs")
+      .select("token")
+      .eq("bot", bot)
+      .maybeSingle();
+    if (data?.token) return data.token;
+  } catch (err) {
+    console.error("[telegram] failed to read bot_configs", err);
+  }
+  const envName = BOT_TOKEN_ENV[bot];
+  const token = process.env[envName];
+  if (!token) throw new Error(`Bot token for "${bot}" is not configured`);
   return token;
 }
 
@@ -32,7 +65,7 @@ type SendOpts = {
 };
 
 async function tgCall(bot: BotKey, method: string, payload: unknown): Promise<unknown> {
-  const token = getBotToken(bot);
+  const token = await getBotToken(bot);
   const res = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -50,12 +83,13 @@ export async function tgSendMessage(
   chatId: number,
   text: string,
   opts: SendOpts = {},
-): Promise<void> {
-  await tgCall(bot, "sendMessage", {
+): Promise<{ ok: boolean; error?: string }> {
+  const r = (await tgCall(bot, "sendMessage", {
     chat_id: chatId,
     text: text.slice(0, 4000),
     ...opts,
-  });
+  })) as { ok?: boolean; description?: string } | null;
+  return { ok: !!r?.ok, error: r?.description };
 }
 
 export async function tgSendDocument(
