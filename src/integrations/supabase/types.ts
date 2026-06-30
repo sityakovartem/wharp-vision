@@ -14,6 +14,33 @@ export type Database = {
   }
   public: {
     Tables: {
+      bot_configs: {
+        Row: {
+          bot: string
+          created_at: string
+          token: string | null
+          updated_at: string
+          updated_by: string | null
+          webhook_url: string | null
+        }
+        Insert: {
+          bot: string
+          created_at?: string
+          token?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          webhook_url?: string | null
+        }
+        Update: {
+          bot?: string
+          created_at?: string
+          token?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          webhook_url?: string | null
+        }
+        Relationships: []
+      }
       quick_replies: {
         Row: {
           attachments: Json
@@ -181,6 +208,42 @@ export type Database = {
           state?: string
           topic?: string | null
           updated_at?: string
+        }
+        Relationships: []
+      }
+      telegram_subscribers: {
+        Row: {
+          blocked: boolean
+          bot: string
+          chat_id: number
+          first_name: string | null
+          last_name: string | null
+          source_key: string | null
+          subscribed_at: string
+          updated_at: string
+          username: string | null
+        }
+        Insert: {
+          blocked?: boolean
+          bot: string
+          chat_id: number
+          first_name?: string | null
+          last_name?: string | null
+          source_key?: string | null
+          subscribed_at?: string
+          updated_at?: string
+          username?: string | null
+        }
+        Update: {
+          blocked?: boolean
+          bot?: string
+          chat_id?: number
+          first_name?: string | null
+          last_name?: string | null
+          source_key?: string | null
+          subscribed_at?: string
+          updated_at?: string
+          username?: string | null
         }
         Relationships: []
       }
