@@ -1,11 +1,13 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-
-type BotKey = "horda";
+import { isBotKey, type BotKey } from "./telegram.server";
 
 export const setupTelegramWebhook = createServerFn({ method: "POST" })
+  .inputValidator((data: { bot: BotKey }) => {
+    if (!isBotKey(data?.bot)) throw new Error("Invalid bot");
+    return data;
+  })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: { bot: BotKey }) => data)
   .handler(async ({ data, context }) => {
     const { data: isAdmin } = await context.supabase.rpc("has_role", {
       _user_id: context.userId,
@@ -14,7 +16,7 @@ export const setupTelegramWebhook = createServerFn({ method: "POST" })
     if (!isAdmin) throw new Error("Forbidden");
 
     const { getBotToken, deriveWebhookSecret } = await import("./telegram.server");
-    const token = getBotToken(data.bot);
+    const token = await getBotToken(data.bot);
     const secret = deriveWebhookSecret(token);
 
     const baseUrl =
@@ -28,7 +30,12 @@ export const setupTelegramWebhook = createServerFn({ method: "POST" })
       body: JSON.stringify({
         url: webhookUrl,
         secret_token: secret,
-        allowed_updates: ["message", "edited_message", "callback_query"],
+        allowed_updates: [
+          "message",
+          "edited_message",
+          "callback_query",
+          "my_chat_member",
+        ],
         drop_pending_updates: false,
       }),
     });
