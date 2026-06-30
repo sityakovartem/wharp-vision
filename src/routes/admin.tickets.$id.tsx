@@ -259,8 +259,14 @@ function OperatorChat() {
         attachments,
       });
       if (error) throw error;
+      if (isTelegram) {
+        relayToTg({ data: { ticketId: id, body: trimmed, attachments } }).catch((err) =>
+          console.error("[tg relay]", err),
+        );
+      }
       setBody("");
       setPending([]);
+
     } catch {
       toast.error("Не удалось отправить");
     } finally {
