@@ -363,6 +363,42 @@ function OperatorChat() {
               <span className="text-sm text-muted-foreground">—</span>
             )}
           </div>
+          {isTelegram && (
+            <div className="col-span-2 lg:col-span-1 rounded-lg border border-sky-500/40 bg-sky-500/10 p-2.5">
+              <div className="text-xs uppercase tracking-wider text-sky-600 dark:text-sky-300 mb-1.5 font-semibold">
+                Telegram • {ticket.telegram_bot ?? "—"}
+              </div>
+              <div className="space-y-1 text-xs">
+                {ticket.telegram_username && (
+                  <div className="flex justify-between gap-2">
+                    <span className="text-muted-foreground">Username</span>
+                    <span className="font-mono truncate">@{ticket.telegram_username}</span>
+                  </div>
+                )}
+                <div className="flex justify-between gap-2">
+                  <span className="text-muted-foreground">User ID</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (ticket.telegram_user_id == null) return;
+                      navigator.clipboard.writeText(String(ticket.telegram_user_id));
+                      toast.success("TG ID скопирован");
+                    }}
+                    className="font-mono hover:text-sky-600 dark:hover:text-sky-300 transition"
+                    title="Скопировать"
+                  >
+                    {ticket.telegram_user_id ?? "—"}
+                  </button>
+                </div>
+                {ticket.telegram_chat_id != null && (
+                  <div className="flex justify-between gap-2">
+                    <span className="text-muted-foreground">Chat ID</span>
+                    <span className="font-mono">{ticket.telegram_chat_id}</span>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
           <div>
             <div className="text-xs uppercase tracking-wider text-muted-foreground mb-1">Тема</div>
             <div className="text-sm">{ticket.topic ?? "—"}</div>
