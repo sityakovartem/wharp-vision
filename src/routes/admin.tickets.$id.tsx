@@ -33,7 +33,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { formatMskSmart, formatMskTime } from "@/lib/time";
 import { useServerFn } from "@tanstack/react-start";
-import { relayOperatorMessage } from "@/lib/telegram.functions";
+import { relayOperatorMessage, relayTicketClosed } from "@/lib/telegram.functions";
 
 
 export const Route = createFileRoute("/admin/tickets/$id")({
@@ -104,6 +104,7 @@ function OperatorChat() {
   const isTelegram = ticket?.source === "telegram";
 
   const relayToTg = useServerFn(relayOperatorMessage);
+  const relayClosedToTg = useServerFn(relayTicketClosed);
 
 
 
@@ -317,6 +318,11 @@ function OperatorChat() {
       return;
     }
     toast.success("Обращение закрыто");
+    if (isTelegram) {
+      relayClosedToTg({ data: { ticketId: id } }).catch((err) =>
+        console.error("[tg close relay]", err),
+      );
+    }
   };
 
   const reopen = async () => {
@@ -370,12 +376,23 @@ function OperatorChat() {
               </div>
               <div className="space-y-1 text-xs">
                 {ticket.telegram_username && (
-                  <div className="flex justify-between gap-2">
+                  <div className="flex items-center justify-between gap-2">
                     <span className="text-muted-foreground">Username</span>
-                    <span className="font-mono truncate">@{ticket.telegram_username}</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard.writeText(`@${ticket.telegram_username}`);
+                        toast.success("Username скопирован");
+                      }}
+                      className="inline-flex items-center gap-1 font-mono truncate hover:text-sky-600 dark:hover:text-sky-300 transition"
+                      title="Скопировать"
+                    >
+                      <span className="truncate">@{ticket.telegram_username}</span>
+                      <Copy className="h-3 w-3 shrink-0" />
+                    </button>
                   </div>
                 )}
-                <div className="flex justify-between gap-2">
+                <div className="flex items-center justify-between gap-2">
                   <span className="text-muted-foreground">User ID</span>
                   <button
                     type="button"
@@ -384,16 +401,28 @@ function OperatorChat() {
                       navigator.clipboard.writeText(String(ticket.telegram_user_id));
                       toast.success("TG ID скопирован");
                     }}
-                    className="font-mono hover:text-sky-600 dark:hover:text-sky-300 transition"
+                    className="inline-flex items-center gap-1 font-mono hover:text-sky-600 dark:hover:text-sky-300 transition"
                     title="Скопировать"
                   >
-                    {ticket.telegram_user_id ?? "—"}
+                    <span>{ticket.telegram_user_id ?? "—"}</span>
+                    {ticket.telegram_user_id != null && <Copy className="h-3 w-3 shrink-0" />}
                   </button>
                 </div>
                 {ticket.telegram_chat_id != null && (
-                  <div className="flex justify-between gap-2">
+                  <div className="flex items-center justify-between gap-2">
                     <span className="text-muted-foreground">Chat ID</span>
-                    <span className="font-mono">{ticket.telegram_chat_id}</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard.writeText(String(ticket.telegram_chat_id));
+                        toast.success("Chat ID скопирован");
+                      }}
+                      className="inline-flex items-center gap-1 font-mono hover:text-sky-600 dark:hover:text-sky-300 transition"
+                      title="Скопировать"
+                    >
+                      <span>{ticket.telegram_chat_id}</span>
+                      <Copy className="h-3 w-3 shrink-0" />
+                    </button>
                   </div>
                 )}
               </div>
