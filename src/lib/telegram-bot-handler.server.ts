@@ -314,6 +314,16 @@ async function handleMessage(
     return;
   }
 
+  if (state === "auto_closed") {
+    await tgSendMessage(
+      bot,
+      chatId,
+      "Обращение закрыто автоматически. Нажмите «🔄 Возобновить» в сообщении выше, чтобы продолжить, или /start для нового обращения.",
+    );
+    return;
+  }
+
+
   if (state === "awaiting_rating") {
     if (session?.rated_ticket_id && text) {
       const { data: t } = await admin
@@ -340,7 +350,13 @@ async function handleMessage(
   }
 }
 
-async function handleCallback(admin: Admin, bot: BotKey, cb: TgCallback): Promise<void> {
+async function handleCallback(
+  admin: Admin,
+  bot: BotKey,
+  service: string,
+  cb: TgCallback,
+): Promise<void> {
+
   const data = cb.data ?? "";
   const chatId = cb.message?.chat?.id;
   const messageId = cb.message?.message_id;
@@ -394,8 +410,73 @@ async function handleCallback(admin: Admin, bot: BotKey, cb: TgCallback): Promis
     return;
   }
 
+  if (data.startsWith("resume:")) {
+    const ticketId = data.slice("resume:".length);
+    const { data: old } = await admin
+      .from("support_tickets")
+      .select("topic, subject")
+      .eq("id", ticketId)
+      .maybeSingle();
+    const oldRow = old as { topic: string | null; subject: string | null } | null;
+    const topic = oldRow?.topic ?? "Возобновлено";
+    const subject = (oldRow?.subject ?? topic).slice(0, 80);
+    const user = cb.from;
+
+    const { data: created, error: insErr } = await admin
+      .from("support_tickets")
+      .insert({
+        service,
+        source: "telegram",
+        telegram_chat_id: chatId,
+        telegram_user_id: user?.id ?? null,
+        telegram_username: user?.username ?? null,
+        telegram_bot: bot,
+        client_id: displayName(user),
+        subject,
+        topic,
+        status: "open",
+      })
+      .select("id")
+      .single();
+    if (insErr || !created) {
+      console.error(`[tg/${bot}] resume insert error`, insErr);
+      await tgAnswerCallback(bot, cb.id, "Не удалось возобновить");
+      return;
+    }
+    await admin.from("support_messages").insert({
+      ticket_id: (created as { id: string }).id,
+      sender: "user",
+      body: `(обращение возобновлено пользователем по теме «${topic}»)`,
+    });
+    await tgAnswerCallback(bot, cb.id, "Возобновлено");
+    await tgEditReplyMarkup(bot, chatId, messageId, null);
+    await setSession(admin, bot, chatId, { state: "chatting", topic });
+    await tgSendMessage(
+      bot,
+      chatId,
+      "✅ Обращение возобновлено. Опишите, что осталось решить — оператор скоро ответит.",
+      { reply_markup: chattingKeyboard() },
+    );
+    return;
+  }
+
+  if (data.startsWith("confirm_close:")) {
+    const ticketId = data.slice("confirm_close:".length);
+    await tgAnswerCallback(bot, cb.id, "Закрыто");
+    await tgEditReplyMarkup(bot, chatId, messageId, null);
+    await tgSendMessage(bot, chatId, "Пожалуйста, оцените работу оператора:", {
+      reply_markup: ratingKeyboard(ticketId),
+    });
+    await setSession(admin, bot, chatId, {
+      state: "awaiting_rating",
+      rated_ticket_id: ticketId,
+    });
+    return;
+  }
+
   await tgAnswerCallback(bot, cb.id);
 }
+
 
 export async function handleTelegramWebhook(
   bot: BotKey,
@@ -440,7 +521,7 @@ export async function handleTelegramWebhook(
         await markBlocked(admin, bot, update.my_chat_member.chat.id);
       }
     } else if (update.callback_query) {
-      await handleCallback(admin, bot, update.callback_query);
+      await handleCallback(admin, bot, service, update.callback_query);
     } else {
       const msg = update.message ?? update.edited_message;
       if (msg?.chat?.id) await handleMessage(admin, bot, service, msg);
