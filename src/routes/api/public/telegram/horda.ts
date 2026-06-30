@@ -119,7 +119,7 @@ async function startFlow(admin: any, chatId: number): Promise<void> {
   await tgSendMessage(
     BOT,
     chatId,
-    "👋 Здравствуйте! Я бот поддержки Хорда ВПН.\n\nВыберите тему обращения кнопкой ниже или нажмите «Другая», чтобы описать свою.",
+    "👋 Здравствуйте! Вы обратились в тех. поддержку сервиса Хорда ВПН\n\nВыберите тему обращения:",
     { reply_markup: topicsKeyboard(TOPICS) },
   );
 }
