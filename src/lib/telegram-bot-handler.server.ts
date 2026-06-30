@@ -1,0 +1,453 @@
+// Shared Telegram webhook handler for all bots. Server-only.
+import { timingSafeEqual } from "crypto";
+import {
+  deriveWebhookSecret,
+  getBotToken,
+  tgSendMessage,
+  tgAnswerCallback,
+  tgEditReplyMarkup,
+  topicsKeyboard,
+  chattingKeyboard,
+  removeKeyboard,
+  ratingKeyboard,
+  BOT_LABEL,
+  type BotKey,
+} from "./telegram.server";
+import { TOPICS } from "./topics";
+
+const CLOSE_BUTTON = "❌ Закрыть обращение";
+
+function safeEqual(a: string, b: string): boolean {
+  const left = Buffer.from(a);
+  const right = Buffer.from(b);
+  return left.length === right.length && timingSafeEqual(left, right);
+}
+
+type TgUser = {
+  id: number;
+  username?: string;
+  first_name?: string;
+  last_name?: string;
+};
+
+type TgMessage = {
+  message_id: number;
+  chat: { id: number };
+  from?: TgUser;
+  text?: string;
+  caption?: string;
+};
+
+type TgCallback = {
+  id: string;
+  from?: TgUser;
+  message?: TgMessage;
+  data?: string;
+};
+
+type Session = {
+  chat_id: number;
+  bot: string;
+  state: string;
+  topic: string | null;
+  rated_ticket_id: string | null;
+};
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Admin = { from: (t: string) => any };
+
+function displayName(u?: TgUser): string {
+  if (!u) return "—";
+  const name = [u.first_name, u.last_name].filter(Boolean).join(" ");
+  return u.username ? `@${u.username}` : name || String(u.id);
+}
+
+async function upsertSubscriber(
+  admin: Admin,
+  bot: BotKey,
+  chatId: number,
+  user?: TgUser,
+): Promise<void> {
+  try {
+    await admin.from("telegram_subscribers").upsert(
+      {
+        chat_id: chatId,
+        bot,
+        username: user?.username ?? null,
+        first_name: user?.first_name ?? null,
+        last_name: user?.last_name ?? null,
+        blocked: false,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "chat_id,bot" },
+    );
+  } catch (err) {
+    console.error("[tg] subscriber upsert error", err);
+  }
+}
+
+async function markBlocked(admin: Admin, bot: BotKey, chatId: number): Promise<void> {
+  try {
+    await admin
+      .from("telegram_subscribers")
+      .update({ blocked: true, updated_at: new Date().toISOString() })
+      .eq("chat_id", chatId)
+      .eq("bot", bot);
+  } catch {
+    /* ignore */
+  }
+}
+
+async function getSession(admin: Admin, bot: BotKey, chatId: number): Promise<Session | null> {
+  const { data } = await admin
+    .from("telegram_sessions")
+    .select("*")
+    .eq("chat_id", chatId)
+    .eq("bot", bot)
+    .maybeSingle();
+  return (data as Session | null) ?? null;
+}
+
+async function setSession(
+  admin: Admin,
+  bot: BotKey,
+  chatId: number,
+  patch: Partial<Omit<Session, "chat_id" | "bot">>,
+): Promise<void> {
+  await admin.from("telegram_sessions").upsert(
+    {
+      chat_id: chatId,
+      bot,
+      state: patch.state ?? "idle",
+      topic: patch.topic ?? null,
+      rated_ticket_id: patch.rated_ticket_id ?? null,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: "chat_id,bot" },
+  );
+}
+
+async function findOpenTicket(
+  admin: Admin,
+  bot: BotKey,
+  chatId: number,
+): Promise<{ id: string } | null> {
+  const { data } = await admin
+    .from("support_tickets")
+    .select("id")
+    .eq("telegram_chat_id", chatId)
+    .eq("telegram_bot", bot)
+    .eq("status", "open")
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  return (data as { id: string } | null) ?? null;
+}
+
+async function closeOpenTickets(admin: Admin, bot: BotKey, chatId: number): Promise<void> {
+  await admin
+    .from("support_tickets")
+    .update({ status: "closed", closed_at: new Date().toISOString() })
+    .eq("telegram_chat_id", chatId)
+    .eq("telegram_bot", bot)
+    .eq("status", "open");
+}
+
+async function startFlow(admin: Admin, bot: BotKey, chatId: number): Promise<void> {
+  await closeOpenTickets(admin, bot, chatId);
+  await setSession(admin, bot, chatId, { state: "awaiting_topic" });
+  await tgSendMessage(
+    bot,
+    chatId,
+    `Здравствуйте! Вы обратились в тех. поддержку ${BOT_LABEL[bot]}\n\nВыберите тему обращения:`,
+    { reply_markup: topicsKeyboard(TOPICS) },
+  );
+}
+
+async function handleMessage(
+  admin: Admin,
+  bot: BotKey,
+  service: string,
+  msg: TgMessage,
+): Promise<void> {
+  const chatId = msg.chat.id;
+  const user = msg.from;
+  await upsertSubscriber(admin, bot, chatId, user);
+  const text = (msg.text ?? msg.caption ?? "").trim();
+  const isStart = text === "/start" || text.startsWith("/start ");
+  const isClose = text === "/close" || text === CLOSE_BUTTON;
+
+  if (isStart) {
+    await startFlow(admin, bot, chatId);
+    return;
+  }
+
+  if (isClose) {
+    const open = await findOpenTicket(admin, bot, chatId);
+    if (open) {
+      await admin
+        .from("support_tickets")
+        .update({ status: "closed", closed_at: new Date().toISOString() })
+        .eq("id", open.id);
+      await tgSendMessage(bot, chatId, "Обращение закрыто. Спасибо!", {
+        reply_markup: removeKeyboard(),
+      });
+      await tgSendMessage(bot, chatId, "Пожалуйста, оцените работу оператора:", {
+        reply_markup: ratingKeyboard(open.id),
+      });
+      await setSession(admin, bot, chatId, {
+        state: "awaiting_rating",
+        rated_ticket_id: open.id,
+      });
+    } else {
+      await tgSendMessage(
+        bot,
+        chatId,
+        "Нет открытых обращений. Нажмите /start, чтобы создать новое.",
+      );
+    }
+    return;
+  }
+
+  const session = await getSession(admin, bot, chatId);
+  const state = session?.state ?? "idle";
+
+  if (state === "idle") {
+    await startFlow(admin, bot, chatId);
+    return;
+  }
+
+  if (state === "awaiting_topic") {
+    const matched = TOPICS.find((t) => t.toLowerCase() === text.toLowerCase());
+    if (matched && matched !== "Другая") {
+      await setSession(admin, bot, chatId, { state: "awaiting_message", topic: matched });
+      await tgSendMessage(
+        bot,
+        chatId,
+        `Тема: «${matched}».\nТеперь подробно опишите проблему одним сообщением.`,
+      );
+      return;
+    }
+    await tgSendMessage(bot, chatId, "Пожалуйста, выберите тему кнопкой ниже.", {
+      reply_markup: topicsKeyboard(TOPICS),
+    });
+    return;
+  }
+
+  if (state === "awaiting_custom_topic") {
+    if (!text) {
+      await tgSendMessage(bot, chatId, "Опишите тему текстом.");
+      return;
+    }
+    const topic = text.slice(0, 100);
+    await setSession(admin, bot, chatId, { state: "awaiting_message", topic });
+    await tgSendMessage(
+      bot,
+      chatId,
+      `Тема: «${topic}».\nТеперь подробно опишите проблему одним сообщением.`,
+    );
+    return;
+  }
+
+  if (state === "awaiting_message") {
+    if (!text) {
+      await tgSendMessage(bot, chatId, "Опишите проблему текстом.");
+      return;
+    }
+    const topic = session?.topic ?? "Telegram";
+    const subject = text.slice(0, 80);
+    const { data: created, error: insErr } = await admin
+      .from("support_tickets")
+      .insert({
+        service,
+        source: "telegram",
+        telegram_chat_id: chatId,
+        telegram_user_id: user?.id ?? null,
+        telegram_username: user?.username ?? null,
+        telegram_bot: bot,
+        client_id: displayName(user),
+        subject,
+        topic,
+        status: "open",
+      })
+      .select("id")
+      .single();
+    if (insErr || !created) {
+      console.error(`[tg/${bot}] ticket insert error`, insErr);
+      await tgSendMessage(bot, chatId, "Не удалось создать обращение. Попробуйте позже.");
+      return;
+    }
+    await admin.from("support_messages").insert({
+      ticket_id: created.id,
+      sender: "user",
+      body: text,
+    });
+    await setSession(admin, bot, chatId, { state: "chatting", topic });
+    await tgSendMessage(
+      bot,
+      chatId,
+      "✅ Обращение создано. Оператор скоро ответит — пишите сюда любые уточнения.\n\nКнопкой ниже вы можете закрыть обращение в любой момент.",
+      { reply_markup: chattingKeyboard() },
+    );
+    return;
+  }
+
+  if (state === "chatting") {
+    if (!text) {
+      await tgSendMessage(
+        bot,
+        chatId,
+        "Отправьте текстовое сообщение. Файлы пока не поддерживаются.",
+      );
+      return;
+    }
+    const open = await findOpenTicket(admin, bot, chatId);
+    if (!open) {
+      await startFlow(admin, bot, chatId);
+      return;
+    }
+    await admin.from("support_messages").insert({
+      ticket_id: open.id,
+      sender: "user",
+      body: text,
+    });
+    return;
+  }
+
+  if (state === "awaiting_rating") {
+    if (session?.rated_ticket_id && text) {
+      const { data: t } = await admin
+        .from("support_tickets")
+        .select("rating")
+        .eq("id", session.rated_ticket_id)
+        .maybeSingle();
+      if ((t as { rating: number | null } | null)?.rating) {
+        await admin
+          .from("support_tickets")
+          .update({ rating_comment: text.slice(0, 1000) })
+          .eq("id", session.rated_ticket_id);
+        await tgSendMessage(
+          bot,
+          chatId,
+          "Спасибо за отзыв! Нажмите /start, чтобы создать новое обращение.",
+        );
+        await setSession(admin, bot, chatId, { state: "idle" });
+        return;
+      }
+    }
+    await tgSendMessage(bot, chatId, "Нажмите /start, чтобы создать новое обращение.");
+    return;
+  }
+}
+
+async function handleCallback(admin: Admin, bot: BotKey, cb: TgCallback): Promise<void> {
+  const data = cb.data ?? "";
+  const chatId = cb.message?.chat?.id;
+  const messageId = cb.message?.message_id;
+  if (!chatId || !messageId) {
+    await tgAnswerCallback(bot, cb.id);
+    return;
+  }
+
+  if (data.startsWith("topic:")) {
+    const idx = Number(data.slice("topic:".length));
+    const topic = TOPICS[idx];
+    if (!topic) {
+      await tgAnswerCallback(bot, cb.id, "Неизвестная тема");
+      return;
+    }
+    await tgAnswerCallback(bot, cb.id, topic);
+    await tgEditReplyMarkup(bot, chatId, messageId, null);
+    if (topic === "Другая") {
+      await setSession(admin, bot, chatId, { state: "awaiting_custom_topic" });
+      await tgSendMessage(bot, chatId, "Опишите тему обращения одним коротким сообщением.");
+    } else {
+      await setSession(admin, bot, chatId, { state: "awaiting_message", topic });
+      await tgSendMessage(
+        bot,
+        chatId,
+        `Тема: «${topic}».\nТеперь подробно опишите проблему одним сообщением.`,
+      );
+    }
+    return;
+  }
+
+  if (data.startsWith("rate:")) {
+    const [, ticketId, nStr] = data.split(":");
+    const n = Number(nStr);
+    if (!ticketId || !Number.isFinite(n) || n < 1 || n > 5) {
+      await tgAnswerCallback(bot, cb.id, "Неверная оценка");
+      return;
+    }
+    await admin.from("support_tickets").update({ rating: n }).eq("id", ticketId);
+    await tgAnswerCallback(bot, cb.id, `Оценка: ${n}`);
+    await tgEditReplyMarkup(bot, chatId, messageId, null);
+    await tgSendMessage(
+      bot,
+      chatId,
+      `Спасибо за оценку (${"⭐".repeat(n)})!\n\nЕсли хотите оставить комментарий — напишите его одним сообщением. Или нажмите /start, чтобы создать новое обращение.`,
+    );
+    await setSession(admin, bot, chatId, {
+      state: "awaiting_rating",
+      rated_ticket_id: ticketId,
+    });
+    return;
+  }
+
+  await tgAnswerCallback(bot, cb.id);
+}
+
+export async function handleTelegramWebhook(
+  bot: BotKey,
+  service: string,
+  request: Request,
+): Promise<Response> {
+  let token: string;
+  try {
+    token = await getBotToken(bot);
+  } catch (err) {
+    console.error(err);
+    return new Response("Bot not configured", { status: 503 });
+  }
+
+  const expected = deriveWebhookSecret(token);
+  const actual = request.headers.get("X-Telegram-Bot-Api-Secret-Token") ?? "";
+  if (!safeEqual(actual, expected)) {
+    return new Response("Unauthorized", { status: 401 });
+  }
+
+  const update = (await request.json().catch(() => null)) as
+    | {
+        update_id?: number;
+        message?: TgMessage;
+        edited_message?: TgMessage;
+        callback_query?: TgCallback;
+        my_chat_member?: {
+          chat: { id: number };
+          new_chat_member?: { status?: string };
+        };
+      }
+    | null;
+  if (!update) return Response.json({ ok: true });
+
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const admin = supabaseAdmin as unknown as Admin;
+
+  try {
+    if (update.my_chat_member) {
+      const status = update.my_chat_member.new_chat_member?.status;
+      if (status === "kicked" || status === "left") {
+        await markBlocked(admin, bot, update.my_chat_member.chat.id);
+      }
+    } else if (update.callback_query) {
+      await handleCallback(admin, bot, update.callback_query);
+    } else {
+      const msg = update.message ?? update.edited_message;
+      if (msg?.chat?.id) await handleMessage(admin, bot, service, msg);
+    }
+  } catch (err) {
+    console.error(`[tg/${bot}] handler error`, err);
+  }
+
+  return Response.json({ ok: true });
+}
