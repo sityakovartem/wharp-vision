@@ -8,7 +8,7 @@ import {
 } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { LayoutDashboard, BarChart3, LogOut, Loader2, Sun, Moon, Settings as SettingsIcon, Bot } from "lucide-react";
+import { LayoutDashboard, BarChart3, LogOut, Loader2, Sun, Moon, Settings as SettingsIcon, Bot, Archive, Users, Megaphone } from "lucide-react";
 import wharpLogo from "@/assets/wharp-logo.svg";
 import { cn } from "@/lib/utils";
 import { useCurrentService } from "@/hooks/useCurrentService";
@@ -164,6 +164,46 @@ function AdminLayout() {
                 >
                   <Bot className="h-4 w-4" />
                   <span className="hidden sm:inline">Боты</span>
+                </Link>
+              )}
+              <Link
+                to="/admin/archive"
+                className={cn(
+                  "flex items-center gap-1.5 rounded-md px-2 sm:px-3 py-1.5 text-sm sm:text-[15px] transition-colors",
+                  isActive("/admin/archive")
+                    ? "bg-muted text-foreground"
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted/50",
+                )}
+              >
+                <Archive className="h-4 w-4" />
+                <span className="hidden sm:inline">Архив</span>
+              </Link>
+              {isAdmin && (
+                <Link
+                  to="/admin/subscribers"
+                  className={cn(
+                    "flex items-center gap-1.5 rounded-md px-2 sm:px-3 py-1.5 text-sm sm:text-[15px] transition-colors",
+                    isActive("/admin/subscribers")
+                      ? "bg-muted text-foreground"
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted/50",
+                  )}
+                >
+                  <Users className="h-4 w-4" />
+                  <span className="hidden sm:inline">База</span>
+                </Link>
+              )}
+              {isAdmin && (
+                <Link
+                  to="/admin/broadcast"
+                  className={cn(
+                    "flex items-center gap-1.5 rounded-md px-2 sm:px-3 py-1.5 text-sm sm:text-[15px] transition-colors",
+                    isActive("/admin/broadcast")
+                      ? "bg-muted text-foreground"
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted/50",
+                  )}
+                >
+                  <Megaphone className="h-4 w-4" />
+                  <span className="hidden sm:inline">Рассылка</span>
                 </Link>
               )}
               <Link
