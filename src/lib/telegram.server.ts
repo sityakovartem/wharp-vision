@@ -24,7 +24,26 @@ export function deriveWebhookSecret(botToken: string): string {
     .digest("base64url");
 }
 
-type SendOpts = { parse_mode?: "HTML" | "Markdown" };
+type ReplyMarkup = Record<string, unknown>;
+
+type SendOpts = {
+  parse_mode?: "HTML" | "Markdown";
+  reply_markup?: ReplyMarkup;
+};
+
+async function tgCall(bot: BotKey, method: string, payload: unknown): Promise<unknown> {
+  const token = getBotToken(bot);
+  const res = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const body = await res.text().catch(() => "");
+    console.error(`[telegram] ${method} failed [${res.status}]: ${body}`);
+  }
+  return res.json().catch(() => null);
+}
 
 export async function tgSendMessage(
   bot: BotKey,
@@ -32,20 +51,11 @@ export async function tgSendMessage(
   text: string,
   opts: SendOpts = {},
 ): Promise<void> {
-  const token = getBotToken(bot);
-  const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      chat_id: chatId,
-      text: text.slice(0, 4000),
-      ...opts,
-    }),
+  await tgCall(bot, "sendMessage", {
+    chat_id: chatId,
+    text: text.slice(0, 4000),
+    ...opts,
   });
-  if (!res.ok) {
-    const body = await res.text().catch(() => "");
-    console.error(`[telegram] sendMessage failed [${res.status}]: ${body}`);
-  }
 }
 
 export async function tgSendDocument(
@@ -54,18 +64,72 @@ export async function tgSendDocument(
   fileUrl: string,
   caption?: string,
 ): Promise<void> {
-  const token = getBotToken(bot);
-  const res = await fetch(`https://api.telegram.org/bot${token}/sendDocument`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      chat_id: chatId,
-      document: fileUrl,
-      caption: caption?.slice(0, 1000),
-    }),
+  await tgCall(bot, "sendDocument", {
+    chat_id: chatId,
+    document: fileUrl,
+    caption: caption?.slice(0, 1000),
   });
-  if (!res.ok) {
-    const body = await res.text().catch(() => "");
-    console.error(`[telegram] sendDocument failed [${res.status}]: ${body}`);
+}
+
+export async function tgAnswerCallback(
+  bot: BotKey,
+  callbackId: string,
+  text?: string,
+): Promise<void> {
+  await tgCall(bot, "answerCallbackQuery", {
+    callback_query_id: callbackId,
+    text: text?.slice(0, 200),
+  });
+}
+
+export async function tgEditReplyMarkup(
+  bot: BotKey,
+  chatId: number,
+  messageId: number,
+  reply_markup: ReplyMarkup | null,
+): Promise<void> {
+  await tgCall(bot, "editMessageReplyMarkup", {
+    chat_id: chatId,
+    message_id: messageId,
+    reply_markup: reply_markup ?? { inline_keyboard: [] },
+  });
+}
+
+// Builds inline keyboard for topic selection (2 columns).
+export function topicsKeyboard(topics: readonly string[]): ReplyMarkup {
+  const rows: { text: string; callback_data: string }[][] = [];
+  for (let i = 0; i < topics.length; i += 2) {
+    const row = [topics[i], topics[i + 1]]
+      .filter((t): t is string => Boolean(t))
+      .map((t, j) => ({
+        text: t,
+        callback_data: `topic:${i + j}`,
+      }));
+    rows.push(row);
   }
+  return { inline_keyboard: rows };
+}
+
+export function ratingKeyboard(ticketId: string): ReplyMarkup {
+  return {
+    inline_keyboard: [
+      [1, 2, 3, 4, 5].map((n) => ({
+        text: "⭐".repeat(n),
+        callback_data: `rate:${ticketId}:${n}`,
+      })),
+    ],
+  };
+}
+
+// Persistent reply keyboard with a "close ticket" button — shown while chatting.
+export function chattingKeyboard(): ReplyMarkup {
+  return {
+    keyboard: [[{ text: "❌ Закрыть обращение" }]],
+    resize_keyboard: true,
+    is_persistent: true,
+  };
+}
+
+export function removeKeyboard(): ReplyMarkup {
+  return { remove_keyboard: true };
 }

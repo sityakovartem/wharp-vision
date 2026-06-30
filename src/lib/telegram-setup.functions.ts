@@ -7,7 +7,6 @@ export const setupTelegramWebhook = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: { bot: BotKey }) => data)
   .handler(async ({ data, context }) => {
-    // Admin only
     const { data: isAdmin } = await context.supabase.rpc("has_role", {
       _user_id: context.userId,
       _role: "admin",
@@ -29,7 +28,7 @@ export const setupTelegramWebhook = createServerFn({ method: "POST" })
       body: JSON.stringify({
         url: webhookUrl,
         secret_token: secret,
-        allowed_updates: ["message", "edited_message"],
+        allowed_updates: ["message", "edited_message", "callback_query"],
         drop_pending_updates: false,
       }),
     });
