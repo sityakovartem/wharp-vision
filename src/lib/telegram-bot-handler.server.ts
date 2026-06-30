@@ -456,7 +456,7 @@ export async function handleTelegramWebhook(
         await markBlocked(admin, bot, update.my_chat_member.chat.id);
       }
     } else if (update.callback_query) {
-      await handleCallback(admin, bot, update.callback_query);
+      await handleCallback(admin, bot, service, update.callback_query);
     } else {
       const msg = update.message ?? update.edited_message;
       if (msg?.chat?.id) await handleMessage(admin, bot, service, msg);
