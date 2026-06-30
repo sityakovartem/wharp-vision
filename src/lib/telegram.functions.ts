@@ -19,7 +19,7 @@ export const relayOperatorMessage = createServerFn({ method: "POST" })
       return { ok: false, skipped: true as const };
     }
     const bot = ticket.telegram_bot;
-    if (bot !== "horda") return { ok: false, skipped: true as const };
+    if (bot !== "horda" && bot !== "hit") return { ok: false, skipped: true as const };
 
     const { tgSendMessage, tgSendDocument } = await import("./telegram.server");
 
