@@ -152,6 +152,20 @@ function AdminLayout() {
                   <span className="hidden sm:inline">Статистика</span>
                 </Link>
               )}
+              {isAdmin && (
+                <Link
+                  to="/admin/bots"
+                  className={cn(
+                    "flex items-center gap-1.5 rounded-md px-2 sm:px-3 py-1.5 text-sm sm:text-[15px] transition-colors",
+                    isActive("/admin/bots")
+                      ? "bg-muted text-foreground"
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted/50",
+                  )}
+                >
+                  <Bot className="h-4 w-4" />
+                  <span className="hidden sm:inline">Боты</span>
+                </Link>
+              )}
               <Link
                 to="/admin/settings"
                 className={cn(
