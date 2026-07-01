@@ -8,11 +8,33 @@ import {
 } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { LayoutDashboard, BarChart3, LogOut, Loader2, Sun, Moon, Settings as SettingsIcon, Bot, Archive, Users, Megaphone } from "lucide-react";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import {
+  LayoutDashboard,
+  BarChart3,
+  LogOut,
+  Loader2,
+  Sun,
+  Moon,
+  Settings as SettingsIcon,
+  Bot,
+  Archive,
+  Users,
+  Megaphone,
+  Menu,
+  UserCog,
+} from "lucide-react";
 import wharpLogo from "@/assets/wharp-logo.svg";
 import { cn } from "@/lib/utils";
 import { useCurrentService } from "@/hooks/useCurrentService";
 import { SERVICES, SERVICE_LABELS } from "@/lib/services";
+
 
 export const Route = createFileRoute("/admin")({
   component: AdminLayout,
