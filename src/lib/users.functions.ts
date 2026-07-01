@@ -88,6 +88,7 @@ export const createUserAccount = createServerFn({ method: "POST" })
     (d: {
       email: string;
       password: string;
+      name?: string;
       is_admin: boolean;
       operator_services: Service[];
     }) => d,
@@ -100,11 +101,13 @@ export const createUserAccount = createServerFn({ method: "POST" })
     if (!data.password || data.password.length < 8)
       throw new Error("Пароль минимум 8 символов");
 
+    const displayName = (data.name ?? "").trim();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: created, error } = await supabaseAdmin.auth.admin.createUser({
       email,
       password: data.password,
       email_confirm: true,
+      user_metadata: displayName ? { display_name: displayName } : {},
     });
     if (error) throw new Error(error.message);
     const userId = created.user!.id;
