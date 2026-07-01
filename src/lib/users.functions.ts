@@ -211,3 +211,20 @@ export const deleteUserAccount = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true };
   });
+
+export const setUserName = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { user_id: string; name: string }) => d)
+  .handler(async ({ context, data }) => {
+    await ensureAdmin(context.supabase, context.userId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: got, error: gErr } = await supabaseAdmin.auth.admin.getUserById(data.user_id);
+    if (gErr) throw new Error(gErr.message);
+    const prevMeta = (got.user?.user_metadata ?? {}) as Record<string, unknown>;
+    const name = data.name.trim();
+    const { error } = await supabaseAdmin.auth.admin.updateUserById(data.user_id, {
+      user_metadata: { ...prevMeta, display_name: name || null },
+    });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
