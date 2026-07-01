@@ -56,7 +56,10 @@ const PIE_COLORS = ["hsl(var(--primary))", "#8b5cf6", "#06b6d4", "#f59e0b", "#10
 function StatsPage() {
   const navigate = Route.useNavigate();
   const svc = useCurrentService();
+  const fetchUsers = useServerFn(listUsers);
   const [tickets, setTickets] = useState<Ticket[] | null>(null);
+  const [users, setUsers] = useState<UserRow[]>([]);
+  const [operatorId, setOperatorId] = useState<string>("all");
   const [range, setRange] = useState<DateRange | undefined>({
     from: subDays(new Date(), 13),
     to: new Date(),
