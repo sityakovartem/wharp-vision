@@ -197,26 +197,80 @@ function UserCard({
     setServices((p) => (p.includes(s) ? p.filter((x) => x !== s) : [...p, s]));
   };
 
+  const [showPw, setShowPw] = useState(false);
+  const role: "admin" | "operator" = isAdmin ? "admin" : "operator";
+
+  const copyPassword = async () => {
+    if (!user.password) return;
+    try {
+      await navigator.clipboard.writeText(user.password);
+      toast.success("Пароль скопирован");
+    } catch {
+      toast.error("Не удалось скопировать");
+    }
+  };
+
   return (
     <li className="rounded-2xl bg-card border border-border p-3 sm:p-4 space-y-3">
-      <div className="flex items-start justify-between gap-2 flex-wrap">
-        <div className="min-w-0 flex-1">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
+        <div className="min-w-0 space-y-1.5">
           <div className="font-medium truncate flex items-center gap-2">
             {user.email}
             {isMe && (
-              <Badge variant="outline" className="text-[10px]">
-                вы
-              </Badge>
+              <Badge variant="outline" className="text-[10px] shrink-0">вы</Badge>
             )}
+            <Badge
+              variant="outline"
+              className={`text-[10px] shrink-0 gap-1 ${
+                isAdmin
+                  ? "border-amber-500/40 text-amber-700 bg-amber-500/10"
+                  : "border-sky-500/40 text-sky-700 bg-sky-500/10"
+              }`}
+            >
+              {isAdmin ? <Shield className="h-3 w-3" /> : <UserIcon className="h-3 w-3" />}
+              {isAdmin ? "администратор" : "оператор"}
+            </Badge>
           </div>
-          <div className="text-xs text-muted-foreground mt-0.5">
+          <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-0.5 text-xs">
+            <span className="text-muted-foreground">Логин:</span>
+            <span className="font-mono truncate">{user.email}</span>
+            <span className="text-muted-foreground">Пароль:</span>
+            <span className="flex items-center gap-1 min-w-0">
+              {user.password ? (
+                <>
+                  <span className="font-mono truncate">
+                    {showPw ? user.password : "•".repeat(Math.min(user.password.length, 10))}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setShowPw((v) => !v)}
+                    className="shrink-0 p-0.5 text-muted-foreground hover:text-foreground"
+                    aria-label={showPw ? "Скрыть" : "Показать"}
+                  >
+                    {showPw ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={copyPassword}
+                    className="shrink-0 p-0.5 text-muted-foreground hover:text-foreground"
+                    aria-label="Скопировать"
+                  >
+                    <Copy className="h-3.5 w-3.5" />
+                  </button>
+                </>
+              ) : (
+                <span className="text-muted-foreground italic">не сохранён — сбросьте пароль</span>
+              )}
+            </span>
+          </div>
+          <div className="text-[11px] text-muted-foreground">
             Последний вход:{" "}
             {user.last_sign_in_at
               ? new Date(user.last_sign_in_at).toLocaleString("ru-RU")
               : "—"}
           </div>
         </div>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 shrink-0">
           <Button
             size="sm"
             variant="ghost"
@@ -224,7 +278,7 @@ function UserCard({
             className="gap-1.5"
           >
             <KeyRound className="h-4 w-4" />
-            <span className="hidden sm:inline">Пароль</span>
+            <span className="hidden sm:inline">Сбросить</span>
           </Button>
           {!isMe && (
             <Button
@@ -240,53 +294,64 @@ function UserCard({
       </div>
 
       <div className="space-y-2">
-        <label className="flex items-center gap-2 text-sm cursor-pointer">
-          <input
-            type="checkbox"
-            checked={isAdmin}
-            onChange={(e) => setIsAdmin(e.target.checked)}
-            className="h-4 w-4"
-          />
-          <Shield className="h-3.5 w-3.5" />
-          Администратор (полный доступ ко всем сервисам)
-        </label>
-        <div>
-          <div className="text-xs text-muted-foreground mb-1.5">
-            Оператор сервисов:
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            {SERVICES.map((s) => {
-              const active = services.includes(s);
-              return (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => toggleService(s)}
-                  className={`px-3 py-1.5 rounded-md text-sm border transition-colors ${
-                    active
-                      ? "bg-primary text-primary-foreground border-primary"
-                      : "bg-background border-border text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {SERVICE_LABELS[s]}
-                </button>
-              );
-            })}
-          </div>
+        <div className="text-xs text-muted-foreground">Роль</div>
+        <div className="inline-flex rounded-lg bg-muted p-0.5">
+          <button
+            type="button"
+            onClick={() => setIsAdmin(true)}
+            className={`flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-md transition-colors ${
+              role === "admin" ? "bg-background shadow-sm font-medium" : "text-muted-foreground"
+            }`}
+          >
+            <Shield className="h-3.5 w-3.5" /> Администратор
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsAdmin(false)}
+            className={`flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-md transition-colors ${
+              role === "operator" ? "bg-background shadow-sm font-medium" : "text-muted-foreground"
+            }`}
+          >
+            <UserIcon className="h-3.5 w-3.5" /> Оператор
+          </button>
         </div>
+        {!isAdmin && (
+          <div>
+            <div className="text-xs text-muted-foreground mb-1.5">Сервисы оператора</div>
+            <div className="flex flex-wrap gap-1.5">
+              {SERVICES.map((s) => {
+                const active = services.includes(s);
+                return (
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() => toggleService(s)}
+                    className={`px-3 py-1.5 rounded-md text-sm border transition-colors ${
+                      active
+                        ? "bg-primary text-primary-foreground border-primary"
+                        : "bg-background border-border text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {SERVICE_LABELS[s]}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </div>
 
       {dirty && (
         <div className="flex justify-end">
           <Button
             size="sm"
-            disabled={saving}
+            disabled={saving || (!isAdmin && services.length === 0)}
             onClick={async () => {
               setSaving(true);
               try {
                 await onSaveRoles({
                   is_admin: isAdmin,
-                  operator_services: services,
+                  operator_services: isAdmin ? [] : services,
                 });
               } finally {
                 setSaving(false);
