@@ -17,14 +17,14 @@ import { Route as SupportIndexRouteImport } from './routes/support.index'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as SupportIdRouteImport } from './routes/support.$id'
 import { Route as ApiSubRouteImport } from './routes/api.sub'
-import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as AdminSubscribersRouteImport } from './routes/admin.subscribers'
 import { Route as AdminStatsRouteImport } from './routes/admin.stats'
 import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
 import { Route as AdminBroadcastRouteImport } from './routes/admin.broadcast'
-import { Route as AdminBotsRouteImport } from './routes/admin.bots'
 import { Route as AdminArchiveRouteImport } from './routes/admin.archive'
 import { Route as AdminTicketsIdRouteImport } from './routes/admin.tickets.$id'
+import { Route as AdminSettingsUsersRouteImport } from './routes/admin.settings.users'
+import { Route as AdminSettingsBotsRouteImport } from './routes/admin.settings.bots'
 import { Route as ApiPublicTelegramHordaRouteImport } from './routes/api/public/telegram/horda'
 import { Route as ApiPublicTelegramHitRouteImport } from './routes/api/public/telegram/hit'
 import { Route as ApiPublicHooksAutoCloseStaleTicketsRouteImport } from './routes/api/public/hooks/auto-close-stale-tickets'
@@ -69,11 +69,6 @@ const ApiSubRoute = ApiSubRouteImport.update({
   path: '/api/sub',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AdminUsersRoute = AdminUsersRouteImport.update({
-  id: '/users',
-  path: '/users',
-  getParentRoute: () => AdminRoute,
-} as any)
 const AdminSubscribersRoute = AdminSubscribersRouteImport.update({
   id: '/subscribers',
   path: '/subscribers',
@@ -94,11 +89,6 @@ const AdminBroadcastRoute = AdminBroadcastRouteImport.update({
   path: '/broadcast',
   getParentRoute: () => AdminRoute,
 } as any)
-const AdminBotsRoute = AdminBotsRouteImport.update({
-  id: '/bots',
-  path: '/bots',
-  getParentRoute: () => AdminRoute,
-} as any)
 const AdminArchiveRoute = AdminArchiveRouteImport.update({
   id: '/archive',
   path: '/archive',
@@ -108,6 +98,16 @@ const AdminTicketsIdRoute = AdminTicketsIdRouteImport.update({
   id: '/tickets/$id',
   path: '/tickets/$id',
   getParentRoute: () => AdminRoute,
+} as any)
+const AdminSettingsUsersRoute = AdminSettingsUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => AdminSettingsRoute,
+} as any)
+const AdminSettingsBotsRoute = AdminSettingsBotsRouteImport.update({
+  id: '/bots',
+  path: '/bots',
+  getParentRoute: () => AdminSettingsRoute,
 } as any)
 const ApiPublicTelegramHordaRoute = ApiPublicTelegramHordaRouteImport.update({
   id: '/api/public/telegram/horda',
@@ -132,16 +132,16 @@ export interface FileRoutesByFullPath {
   '/client': typeof ClientRoute
   '/login': typeof LoginRoute
   '/admin/archive': typeof AdminArchiveRoute
-  '/admin/bots': typeof AdminBotsRoute
   '/admin/broadcast': typeof AdminBroadcastRoute
-  '/admin/settings': typeof AdminSettingsRoute
+  '/admin/settings': typeof AdminSettingsRouteWithChildren
   '/admin/stats': typeof AdminStatsRoute
   '/admin/subscribers': typeof AdminSubscribersRoute
-  '/admin/users': typeof AdminUsersRoute
   '/api/sub': typeof ApiSubRoute
   '/support/$id': typeof SupportIdRoute
   '/admin/': typeof AdminIndexRoute
   '/support/': typeof SupportIndexRoute
+  '/admin/settings/bots': typeof AdminSettingsBotsRoute
+  '/admin/settings/users': typeof AdminSettingsUsersRoute
   '/admin/tickets/$id': typeof AdminTicketsIdRoute
   '/api/public/hooks/auto-close-stale-tickets': typeof ApiPublicHooksAutoCloseStaleTicketsRoute
   '/api/public/telegram/hit': typeof ApiPublicTelegramHitRoute
@@ -152,16 +152,16 @@ export interface FileRoutesByTo {
   '/client': typeof ClientRoute
   '/login': typeof LoginRoute
   '/admin/archive': typeof AdminArchiveRoute
-  '/admin/bots': typeof AdminBotsRoute
   '/admin/broadcast': typeof AdminBroadcastRoute
-  '/admin/settings': typeof AdminSettingsRoute
+  '/admin/settings': typeof AdminSettingsRouteWithChildren
   '/admin/stats': typeof AdminStatsRoute
   '/admin/subscribers': typeof AdminSubscribersRoute
-  '/admin/users': typeof AdminUsersRoute
   '/api/sub': typeof ApiSubRoute
   '/support/$id': typeof SupportIdRoute
   '/admin': typeof AdminIndexRoute
   '/support': typeof SupportIndexRoute
+  '/admin/settings/bots': typeof AdminSettingsBotsRoute
+  '/admin/settings/users': typeof AdminSettingsUsersRoute
   '/admin/tickets/$id': typeof AdminTicketsIdRoute
   '/api/public/hooks/auto-close-stale-tickets': typeof ApiPublicHooksAutoCloseStaleTicketsRoute
   '/api/public/telegram/hit': typeof ApiPublicTelegramHitRoute
@@ -174,16 +174,16 @@ export interface FileRoutesById {
   '/client': typeof ClientRoute
   '/login': typeof LoginRoute
   '/admin/archive': typeof AdminArchiveRoute
-  '/admin/bots': typeof AdminBotsRoute
   '/admin/broadcast': typeof AdminBroadcastRoute
-  '/admin/settings': typeof AdminSettingsRoute
+  '/admin/settings': typeof AdminSettingsRouteWithChildren
   '/admin/stats': typeof AdminStatsRoute
   '/admin/subscribers': typeof AdminSubscribersRoute
-  '/admin/users': typeof AdminUsersRoute
   '/api/sub': typeof ApiSubRoute
   '/support/$id': typeof SupportIdRoute
   '/admin/': typeof AdminIndexRoute
   '/support/': typeof SupportIndexRoute
+  '/admin/settings/bots': typeof AdminSettingsBotsRoute
+  '/admin/settings/users': typeof AdminSettingsUsersRoute
   '/admin/tickets/$id': typeof AdminTicketsIdRoute
   '/api/public/hooks/auto-close-stale-tickets': typeof ApiPublicHooksAutoCloseStaleTicketsRoute
   '/api/public/telegram/hit': typeof ApiPublicTelegramHitRoute
@@ -197,16 +197,16 @@ export interface FileRouteTypes {
     | '/client'
     | '/login'
     | '/admin/archive'
-    | '/admin/bots'
     | '/admin/broadcast'
     | '/admin/settings'
     | '/admin/stats'
     | '/admin/subscribers'
-    | '/admin/users'
     | '/api/sub'
     | '/support/$id'
     | '/admin/'
     | '/support/'
+    | '/admin/settings/bots'
+    | '/admin/settings/users'
     | '/admin/tickets/$id'
     | '/api/public/hooks/auto-close-stale-tickets'
     | '/api/public/telegram/hit'
@@ -217,16 +217,16 @@ export interface FileRouteTypes {
     | '/client'
     | '/login'
     | '/admin/archive'
-    | '/admin/bots'
     | '/admin/broadcast'
     | '/admin/settings'
     | '/admin/stats'
     | '/admin/subscribers'
-    | '/admin/users'
     | '/api/sub'
     | '/support/$id'
     | '/admin'
     | '/support'
+    | '/admin/settings/bots'
+    | '/admin/settings/users'
     | '/admin/tickets/$id'
     | '/api/public/hooks/auto-close-stale-tickets'
     | '/api/public/telegram/hit'
@@ -238,16 +238,16 @@ export interface FileRouteTypes {
     | '/client'
     | '/login'
     | '/admin/archive'
-    | '/admin/bots'
     | '/admin/broadcast'
     | '/admin/settings'
     | '/admin/stats'
     | '/admin/subscribers'
-    | '/admin/users'
     | '/api/sub'
     | '/support/$id'
     | '/admin/'
     | '/support/'
+    | '/admin/settings/bots'
+    | '/admin/settings/users'
     | '/admin/tickets/$id'
     | '/api/public/hooks/auto-close-stale-tickets'
     | '/api/public/telegram/hit'
@@ -325,13 +325,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiSubRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/admin/users': {
-      id: '/admin/users'
-      path: '/users'
-      fullPath: '/admin/users'
-      preLoaderRoute: typeof AdminUsersRouteImport
-      parentRoute: typeof AdminRoute
-    }
     '/admin/subscribers': {
       id: '/admin/subscribers'
       path: '/subscribers'
@@ -360,13 +353,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminBroadcastRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/admin/bots': {
-      id: '/admin/bots'
-      path: '/bots'
-      fullPath: '/admin/bots'
-      preLoaderRoute: typeof AdminBotsRouteImport
-      parentRoute: typeof AdminRoute
-    }
     '/admin/archive': {
       id: '/admin/archive'
       path: '/archive'
@@ -380,6 +366,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/tickets/$id'
       preLoaderRoute: typeof AdminTicketsIdRouteImport
       parentRoute: typeof AdminRoute
+    }
+    '/admin/settings/users': {
+      id: '/admin/settings/users'
+      path: '/users'
+      fullPath: '/admin/settings/users'
+      preLoaderRoute: typeof AdminSettingsUsersRouteImport
+      parentRoute: typeof AdminSettingsRoute
+    }
+    '/admin/settings/bots': {
+      id: '/admin/settings/bots'
+      path: '/bots'
+      fullPath: '/admin/settings/bots'
+      preLoaderRoute: typeof AdminSettingsBotsRouteImport
+      parentRoute: typeof AdminSettingsRoute
     }
     '/api/public/telegram/horda': {
       id: '/api/public/telegram/horda'
@@ -405,26 +405,36 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AdminSettingsRouteChildren {
+  AdminSettingsBotsRoute: typeof AdminSettingsBotsRoute
+  AdminSettingsUsersRoute: typeof AdminSettingsUsersRoute
+}
+
+const AdminSettingsRouteChildren: AdminSettingsRouteChildren = {
+  AdminSettingsBotsRoute: AdminSettingsBotsRoute,
+  AdminSettingsUsersRoute: AdminSettingsUsersRoute,
+}
+
+const AdminSettingsRouteWithChildren = AdminSettingsRoute._addFileChildren(
+  AdminSettingsRouteChildren,
+)
+
 interface AdminRouteChildren {
   AdminArchiveRoute: typeof AdminArchiveRoute
-  AdminBotsRoute: typeof AdminBotsRoute
   AdminBroadcastRoute: typeof AdminBroadcastRoute
-  AdminSettingsRoute: typeof AdminSettingsRoute
+  AdminSettingsRoute: typeof AdminSettingsRouteWithChildren
   AdminStatsRoute: typeof AdminStatsRoute
   AdminSubscribersRoute: typeof AdminSubscribersRoute
-  AdminUsersRoute: typeof AdminUsersRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminTicketsIdRoute: typeof AdminTicketsIdRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
   AdminArchiveRoute: AdminArchiveRoute,
-  AdminBotsRoute: AdminBotsRoute,
   AdminBroadcastRoute: AdminBroadcastRoute,
-  AdminSettingsRoute: AdminSettingsRoute,
+  AdminSettingsRoute: AdminSettingsRouteWithChildren,
   AdminStatsRoute: AdminStatsRoute,
   AdminSubscribersRoute: AdminSubscribersRoute,
-  AdminUsersRoute: AdminUsersRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminTicketsIdRoute: AdminTicketsIdRoute,
 }

@@ -24,7 +24,7 @@ import {
 } from "@/lib/users.functions";
 import { supabase } from "@/integrations/supabase/client";
 
-export const Route = createFileRoute("/admin/users")({
+export const Route = createFileRoute("/admin/settings/users")({
   component: UsersPage,
 });
 
