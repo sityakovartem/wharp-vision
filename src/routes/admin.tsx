@@ -152,7 +152,8 @@ function AdminLayout() {
       : location.pathname.startsWith(i.to),
   );
 
-  const [menuOpen, setMenuOpen] = useState(false);
+
+
 
   return (
     <div className="min-h-[100dvh] bg-muted/30">
