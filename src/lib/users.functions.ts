@@ -183,6 +183,9 @@ export const resetUserPassword = createServerFn({ method: "POST" })
       password: data.password,
     });
     if (error) throw new Error(error.message);
+    await supabaseAdmin
+      .from("user_credentials")
+      .upsert({ user_id: data.user_id, password: data.password, updated_at: new Date().toISOString() });
     return { ok: true };
   });
 
