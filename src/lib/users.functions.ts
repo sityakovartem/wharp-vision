@@ -1,0 +1,182 @@
+import { createServerFn } from "@tanstack/react-start";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+
+type Role = "admin" | "operator";
+type Service = "wharp" | "horda" | "hit";
+
+export type UserRow = {
+  id: string;
+  email: string;
+  created_at: string;
+  last_sign_in_at: string | null;
+  is_admin: boolean;
+  operator_services: Service[];
+};
+
+async function ensureAdmin(supabase: any, userId: string) {
+  const { data, error } = await supabase.rpc("has_role", {
+    _user_id: userId,
+    _role: "admin",
+  });
+  if (error || !data) throw new Error("Forbidden");
+}
+
+export const listUsers = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await ensureAdmin(context.supabase, context.userId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const { data: usersData, error: uErr } =
+      await supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 200 });
+    if (uErr) throw uErr;
+
+    const { data: rolesData, error: rErr } = await supabaseAdmin
+      .from("user_roles")
+      .select("user_id, role, service");
+    if (rErr) throw rErr;
+
+    const rolesByUser = new Map<
+      string,
+      { is_admin: boolean; operator_services: Service[] }
+    >();
+    for (const r of rolesData ?? []) {
+      const entry = rolesByUser.get(r.user_id) ?? {
+        is_admin: false,
+        operator_services: [] as Service[],
+      };
+      if (r.role === "admin") entry.is_admin = true;
+      if (r.role === "operator" && r.service)
+        entry.operator_services.push(r.service as Service);
+      rolesByUser.set(r.user_id, entry);
+    }
+
+    const users: UserRow[] = (usersData.users ?? []).map((u) => {
+      const e = rolesByUser.get(u.id) ?? { is_admin: false, operator_services: [] };
+      return {
+        id: u.id,
+        email: u.email ?? "",
+        created_at: u.created_at ?? "",
+        last_sign_in_at: u.last_sign_in_at ?? null,
+        is_admin: e.is_admin,
+        operator_services: e.operator_services.sort(),
+      };
+    });
+    users.sort((a, b) => a.email.localeCompare(b.email));
+    return users;
+  });
+
+export const createUserAccount = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(
+    (d: {
+      email: string;
+      password: string;
+      is_admin: boolean;
+      operator_services: Service[];
+    }) => d,
+  )
+  .handler(async ({ context, data }) => {
+    await ensureAdmin(context.supabase, context.userId);
+    const email = data.email.trim().toLowerCase();
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+      throw new Error("Некорректный email");
+    if (!data.password || data.password.length < 8)
+      throw new Error("Пароль минимум 8 символов");
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: created, error } = await supabaseAdmin.auth.admin.createUser({
+      email,
+      password: data.password,
+      email_confirm: true,
+    });
+    if (error) throw new Error(error.message);
+    const userId = created.user!.id;
+
+    const rows: { user_id: string; role: Role; service: Service | null }[] = [];
+    if (data.is_admin) rows.push({ user_id: userId, role: "admin", service: null });
+    const services = Array.from(new Set(data.operator_services)).filter(
+      (s): s is Service => s === "wharp" || s === "horda" || s === "hit",
+    );
+    for (const s of services)
+      rows.push({ user_id: userId, role: "operator", service: s });
+
+    if (rows.length > 0) {
+      const { error: rErr } = await supabaseAdmin.from("user_roles").insert(rows);
+      if (rErr) throw new Error(rErr.message);
+    }
+    return { ok: true, id: userId };
+  });
+
+export const setUserRoles = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(
+    (d: {
+      user_id: string;
+      is_admin: boolean;
+      operator_services: Service[];
+    }) => d,
+  )
+  .handler(async ({ context, data }) => {
+    await ensureAdmin(context.supabase, context.userId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    // safety: don't let the last admin remove their own admin role
+    if (!data.is_admin && data.user_id === context.userId) {
+      const { count } = await supabaseAdmin
+        .from("user_roles")
+        .select("*", { count: "exact", head: true })
+        .eq("role", "admin");
+      if ((count ?? 0) <= 1)
+        throw new Error("Нельзя снять последнего администратора");
+    }
+
+    const { error: delErr } = await supabaseAdmin
+      .from("user_roles")
+      .delete()
+      .eq("user_id", data.user_id);
+    if (delErr) throw new Error(delErr.message);
+
+    const rows: { user_id: string; role: Role; service: Service | null }[] = [];
+    if (data.is_admin)
+      rows.push({ user_id: data.user_id, role: "admin", service: null });
+    const services = Array.from(new Set(data.operator_services)).filter(
+      (s): s is Service => s === "wharp" || s === "horda" || s === "hit",
+    );
+    for (const s of services)
+      rows.push({ user_id: data.user_id, role: "operator", service: s });
+
+    if (rows.length > 0) {
+      const { error: iErr } = await supabaseAdmin.from("user_roles").insert(rows);
+      if (iErr) throw new Error(iErr.message);
+    }
+    return { ok: true };
+  });
+
+export const resetUserPassword = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { user_id: string; password: string }) => d)
+  .handler(async ({ context, data }) => {
+    await ensureAdmin(context.supabase, context.userId);
+    if (!data.password || data.password.length < 8)
+      throw new Error("Пароль минимум 8 символов");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.auth.admin.updateUserById(data.user_id, {
+      password: data.password,
+    });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const deleteUserAccount = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { user_id: string }) => d)
+  .handler(async ({ context, data }) => {
+    await ensureAdmin(context.supabase, context.userId);
+    if (data.user_id === context.userId)
+      throw new Error("Нельзя удалить самого себя");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.auth.admin.deleteUser(data.user_id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
