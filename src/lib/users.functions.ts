@@ -11,6 +11,7 @@ export type UserRow = {
   last_sign_in_at: string | null;
   is_admin: boolean;
   operator_services: Service[];
+  password: string | null;
 };
 
 async function ensureAdmin(supabase: any, userId: string) {
@@ -36,6 +37,13 @@ export const listUsers = createServerFn({ method: "GET" })
       .select("user_id, role, service");
     if (rErr) throw rErr;
 
+    const { data: credsData } = await supabaseAdmin
+      .from("user_credentials")
+      .select("user_id, password");
+    const passwordByUser = new Map<string, string>(
+      (credsData ?? []).map((c: any) => [c.user_id, c.password]),
+    );
+
     const rolesByUser = new Map<
       string,
       { is_admin: boolean; operator_services: Service[] }
@@ -60,6 +68,7 @@ export const listUsers = createServerFn({ method: "GET" })
         last_sign_in_at: u.last_sign_in_at ?? null,
         is_admin: e.is_admin,
         operator_services: e.operator_services.sort(),
+        password: passwordByUser.get(u.id) ?? null,
       };
     });
     users.sort((a, b) => a.email.localeCompare(b.email));
@@ -93,13 +102,20 @@ export const createUserAccount = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     const userId = created.user!.id;
 
+    await supabaseAdmin
+      .from("user_credentials")
+      .upsert({ user_id: userId, password: data.password, updated_at: new Date().toISOString() });
+
     const rows: { user_id: string; role: Role; service: Service | null }[] = [];
-    if (data.is_admin) rows.push({ user_id: userId, role: "admin", service: null });
-    const services = Array.from(new Set(data.operator_services)).filter(
-      (s): s is Service => s === "wharp" || s === "horda" || s === "hit",
-    );
-    for (const s of services)
-      rows.push({ user_id: userId, role: "operator", service: s });
+    if (data.is_admin) {
+      rows.push({ user_id: userId, role: "admin", service: null });
+    } else {
+      const services = Array.from(new Set(data.operator_services)).filter(
+        (s): s is Service => s === "wharp" || s === "horda" || s === "hit",
+      );
+      for (const s of services)
+        rows.push({ user_id: userId, role: "operator", service: s });
+    }
 
     if (rows.length > 0) {
       const { error: rErr } = await supabaseAdmin.from("user_roles").insert(rows);
@@ -138,13 +154,15 @@ export const setUserRoles = createServerFn({ method: "POST" })
     if (delErr) throw new Error(delErr.message);
 
     const rows: { user_id: string; role: Role; service: Service | null }[] = [];
-    if (data.is_admin)
+    if (data.is_admin) {
       rows.push({ user_id: data.user_id, role: "admin", service: null });
-    const services = Array.from(new Set(data.operator_services)).filter(
-      (s): s is Service => s === "wharp" || s === "horda" || s === "hit",
-    );
-    for (const s of services)
-      rows.push({ user_id: data.user_id, role: "operator", service: s });
+    } else {
+      const services = Array.from(new Set(data.operator_services)).filter(
+        (s): s is Service => s === "wharp" || s === "horda" || s === "hit",
+      );
+      for (const s of services)
+        rows.push({ user_id: data.user_id, role: "operator", service: s });
+    }
 
     if (rows.length > 0) {
       const { error: iErr } = await supabaseAdmin.from("user_roles").insert(rows);
@@ -165,6 +183,9 @@ export const resetUserPassword = createServerFn({ method: "POST" })
       password: data.password,
     });
     if (error) throw new Error(error.message);
+    await supabaseAdmin
+      .from("user_credentials")
+      .upsert({ user_id: data.user_id, password: data.password, updated_at: new Date().toISOString() });
     return { ok: true };
   });
 
