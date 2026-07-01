@@ -7,6 +7,7 @@ type Service = "wharp" | "horda" | "hit";
 export type UserRow = {
   id: string;
   email: string;
+  display_name: string | null;
   created_at: string;
   last_sign_in_at: string | null;
   is_admin: boolean;
