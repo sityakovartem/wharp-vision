@@ -62,9 +62,15 @@ export const listUsers = createServerFn({ method: "GET" })
 
     const users: UserRow[] = (usersData.users ?? []).map((u) => {
       const e = rolesByUser.get(u.id) ?? { is_admin: false, operator_services: [] };
+      const meta = (u.user_metadata ?? {}) as Record<string, unknown>;
+      const displayName =
+        (typeof meta.display_name === "string" && meta.display_name) ||
+        (typeof meta.name === "string" && (meta.name as string)) ||
+        null;
       return {
         id: u.id,
         email: u.email ?? "",
+        display_name: displayName,
         created_at: u.created_at ?? "",
         last_sign_in_at: u.last_sign_in_at ?? null,
         is_admin: e.is_admin,
