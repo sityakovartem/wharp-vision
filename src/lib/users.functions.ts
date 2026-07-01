@@ -102,13 +102,20 @@ export const createUserAccount = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     const userId = created.user!.id;
 
+    await supabaseAdmin
+      .from("user_credentials")
+      .upsert({ user_id: userId, password: data.password, updated_at: new Date().toISOString() });
+
     const rows: { user_id: string; role: Role; service: Service | null }[] = [];
-    if (data.is_admin) rows.push({ user_id: userId, role: "admin", service: null });
-    const services = Array.from(new Set(data.operator_services)).filter(
-      (s): s is Service => s === "wharp" || s === "horda" || s === "hit",
-    );
-    for (const s of services)
-      rows.push({ user_id: userId, role: "operator", service: s });
+    if (data.is_admin) {
+      rows.push({ user_id: userId, role: "admin", service: null });
+    } else {
+      const services = Array.from(new Set(data.operator_services)).filter(
+        (s): s is Service => s === "wharp" || s === "horda" || s === "hit",
+      );
+      for (const s of services)
+        rows.push({ user_id: userId, role: "operator", service: s });
+    }
 
     if (rows.length > 0) {
       const { error: rErr } = await supabaseAdmin.from("user_roles").insert(rows);
