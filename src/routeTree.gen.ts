@@ -19,6 +19,7 @@ import { Route as SupportIdRouteImport } from './routes/support.$id'
 import { Route as ApiSubRouteImport } from './routes/api.sub'
 import { Route as AdminSubscribersRouteImport } from './routes/admin.subscribers'
 import { Route as AdminStatsRouteImport } from './routes/admin.stats'
+import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
 import { Route as AdminBroadcastRouteImport } from './routes/admin.broadcast'
 import { Route as AdminArchiveRouteImport } from './routes/admin.archive'
 import { Route as AdminTicketsIdRouteImport } from './routes/admin.tickets.$id'
@@ -79,6 +80,11 @@ const AdminStatsRoute = AdminStatsRouteImport.update({
   path: '/stats',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminSettingsRoute = AdminSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminBroadcastRoute = AdminBroadcastRouteImport.update({
   id: '/broadcast',
   path: '/broadcast',
@@ -95,20 +101,20 @@ const AdminTicketsIdRoute = AdminTicketsIdRouteImport.update({
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminSettingsUsersRoute = AdminSettingsUsersRouteImport.update({
-  id: '/settings/users',
-  path: '/settings/users',
-  getParentRoute: () => AdminRoute,
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => AdminSettingsRoute,
 } as any)
 const AdminSettingsQuickRepliesRoute =
   AdminSettingsQuickRepliesRouteImport.update({
-    id: '/settings/quick-replies',
-    path: '/settings/quick-replies',
-    getParentRoute: () => AdminRoute,
+    id: '/quick-replies',
+    path: '/quick-replies',
+    getParentRoute: () => AdminSettingsRoute,
   } as any)
 const AdminSettingsBotsRoute = AdminSettingsBotsRouteImport.update({
-  id: '/settings/bots',
-  path: '/settings/bots',
-  getParentRoute: () => AdminRoute,
+  id: '/bots',
+  path: '/bots',
+  getParentRoute: () => AdminSettingsRoute,
 } as any)
 const ApiPublicTelegramHordaRoute = ApiPublicTelegramHordaRouteImport.update({
   id: '/api/public/telegram/horda',
@@ -134,6 +140,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/admin/archive': typeof AdminArchiveRoute
   '/admin/broadcast': typeof AdminBroadcastRoute
+  '/admin/settings': typeof AdminSettingsRouteWithChildren
   '/admin/stats': typeof AdminStatsRoute
   '/admin/subscribers': typeof AdminSubscribersRoute
   '/api/sub': typeof ApiSubRoute
@@ -154,6 +161,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/admin/archive': typeof AdminArchiveRoute
   '/admin/broadcast': typeof AdminBroadcastRoute
+  '/admin/settings': typeof AdminSettingsRouteWithChildren
   '/admin/stats': typeof AdminStatsRoute
   '/admin/subscribers': typeof AdminSubscribersRoute
   '/api/sub': typeof ApiSubRoute
@@ -176,6 +184,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/admin/archive': typeof AdminArchiveRoute
   '/admin/broadcast': typeof AdminBroadcastRoute
+  '/admin/settings': typeof AdminSettingsRouteWithChildren
   '/admin/stats': typeof AdminStatsRoute
   '/admin/subscribers': typeof AdminSubscribersRoute
   '/api/sub': typeof ApiSubRoute
@@ -199,6 +208,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/admin/archive'
     | '/admin/broadcast'
+    | '/admin/settings'
     | '/admin/stats'
     | '/admin/subscribers'
     | '/api/sub'
@@ -219,6 +229,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/admin/archive'
     | '/admin/broadcast'
+    | '/admin/settings'
     | '/admin/stats'
     | '/admin/subscribers'
     | '/api/sub'
@@ -240,6 +251,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/admin/archive'
     | '/admin/broadcast'
+    | '/admin/settings'
     | '/admin/stats'
     | '/admin/subscribers'
     | '/api/sub'
@@ -340,6 +352,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminStatsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/settings': {
+      id: '/admin/settings'
+      path: '/settings'
+      fullPath: '/admin/settings'
+      preLoaderRoute: typeof AdminSettingsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/broadcast': {
       id: '/admin/broadcast'
       path: '/broadcast'
@@ -363,24 +382,24 @@ declare module '@tanstack/react-router' {
     }
     '/admin/settings/users': {
       id: '/admin/settings/users'
-      path: '/settings/users'
+      path: '/users'
       fullPath: '/admin/settings/users'
       preLoaderRoute: typeof AdminSettingsUsersRouteImport
-      parentRoute: typeof AdminRoute
+      parentRoute: typeof AdminSettingsRoute
     }
     '/admin/settings/quick-replies': {
       id: '/admin/settings/quick-replies'
-      path: '/settings/quick-replies'
+      path: '/quick-replies'
       fullPath: '/admin/settings/quick-replies'
       preLoaderRoute: typeof AdminSettingsQuickRepliesRouteImport
-      parentRoute: typeof AdminRoute
+      parentRoute: typeof AdminSettingsRoute
     }
     '/admin/settings/bots': {
       id: '/admin/settings/bots'
-      path: '/settings/bots'
+      path: '/bots'
       fullPath: '/admin/settings/bots'
       preLoaderRoute: typeof AdminSettingsBotsRouteImport
-      parentRoute: typeof AdminRoute
+      parentRoute: typeof AdminSettingsRoute
     }
     '/api/public/telegram/horda': {
       id: '/api/public/telegram/horda'
@@ -406,27 +425,39 @@ declare module '@tanstack/react-router' {
   }
 }
 
-interface AdminRouteChildren {
-  AdminArchiveRoute: typeof AdminArchiveRoute
-  AdminBroadcastRoute: typeof AdminBroadcastRoute
-  AdminStatsRoute: typeof AdminStatsRoute
-  AdminSubscribersRoute: typeof AdminSubscribersRoute
-  AdminIndexRoute: typeof AdminIndexRoute
+interface AdminSettingsRouteChildren {
   AdminSettingsBotsRoute: typeof AdminSettingsBotsRoute
   AdminSettingsQuickRepliesRoute: typeof AdminSettingsQuickRepliesRoute
   AdminSettingsUsersRoute: typeof AdminSettingsUsersRoute
+}
+
+const AdminSettingsRouteChildren: AdminSettingsRouteChildren = {
+  AdminSettingsBotsRoute: AdminSettingsBotsRoute,
+  AdminSettingsQuickRepliesRoute: AdminSettingsQuickRepliesRoute,
+  AdminSettingsUsersRoute: AdminSettingsUsersRoute,
+}
+
+const AdminSettingsRouteWithChildren = AdminSettingsRoute._addFileChildren(
+  AdminSettingsRouteChildren,
+)
+
+interface AdminRouteChildren {
+  AdminArchiveRoute: typeof AdminArchiveRoute
+  AdminBroadcastRoute: typeof AdminBroadcastRoute
+  AdminSettingsRoute: typeof AdminSettingsRouteWithChildren
+  AdminStatsRoute: typeof AdminStatsRoute
+  AdminSubscribersRoute: typeof AdminSubscribersRoute
+  AdminIndexRoute: typeof AdminIndexRoute
   AdminTicketsIdRoute: typeof AdminTicketsIdRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
   AdminArchiveRoute: AdminArchiveRoute,
   AdminBroadcastRoute: AdminBroadcastRoute,
+  AdminSettingsRoute: AdminSettingsRouteWithChildren,
   AdminStatsRoute: AdminStatsRoute,
   AdminSubscribersRoute: AdminSubscribersRoute,
   AdminIndexRoute: AdminIndexRoute,
-  AdminSettingsBotsRoute: AdminSettingsBotsRoute,
-  AdminSettingsQuickRepliesRoute: AdminSettingsQuickRepliesRoute,
-  AdminSettingsUsersRoute: AdminSettingsUsersRoute,
   AdminTicketsIdRoute: AdminTicketsIdRoute,
 }
 
