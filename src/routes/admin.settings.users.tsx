@@ -93,15 +93,12 @@ function UsersPage() {
 
   return (
     <div className="max-w-4xl space-y-4">
-      <header className="flex items-center justify-between gap-3 flex-wrap">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Пользователи</h1>
-          <p className="text-sm text-muted-foreground">
-            Учётки операторов и администраторов. Права выдаются на конкретные сервисы.
-          </p>
-        </div>
-        <Button size="sm" onClick={() => setOpenCreate(true)} className="gap-1.5">
-          <Plus className="h-4 w-4" /> Новый пользователь
+      <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+        <p className="min-w-0 text-sm text-muted-foreground">
+          Учётки операторов и администраторов. Логин и пароль видны только администраторам.
+        </p>
+        <Button size="sm" onClick={() => setOpenCreate(true)} className="gap-1.5 shrink-0">
+          <Plus className="h-4 w-4" /> <span className="hidden sm:inline">Новый пользователь</span>
         </Button>
       </header>
 
