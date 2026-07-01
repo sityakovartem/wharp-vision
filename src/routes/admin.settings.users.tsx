@@ -18,6 +18,7 @@ import {
   listUsers,
   createUserAccount,
   setUserRoles,
+  setUserName,
   resetUserPassword,
   deleteUserAccount,
   type UserRow,
@@ -32,6 +33,7 @@ function UsersPage() {
   const list = useServerFn(listUsers);
   const create = useServerFn(createUserAccount);
   const setRoles = useServerFn(setUserRoles);
+  const setName = useServerFn(setUserName);
   const resetPwd = useServerFn(resetUserPassword);
   const del = useServerFn(deleteUserAccount);
 
@@ -115,10 +117,19 @@ function UsersPage() {
               key={u.id}
               user={u}
               isMe={u.id === meId}
-              onSaveRoles={async (patch) => {
+              onSaveServices={async (services) => {
                 try {
-                  await setRoles({ data: { user_id: u.id, ...patch } });
-                  toast.success("Права обновлены");
+                  await setRoles({ data: { user_id: u.id, is_admin: u.is_admin, operator_services: services } });
+                  toast.success("Сервисы обновлены");
+                  load();
+                } catch (e) {
+                  toast.error(e instanceof Error ? e.message : "Ошибка");
+                }
+              }}
+              onSaveName={async (name) => {
+                try {
+                  await setName({ data: { user_id: u.id, name } });
+                  toast.success("Имя обновлено");
                   load();
                 } catch (e) {
                   toast.error(e instanceof Error ? e.message : "Ошибка");
@@ -128,6 +139,7 @@ function UsersPage() {
                 try {
                   await resetPwd({ data: { user_id: u.id, password } });
                   toast.success("Пароль обновлён");
+                  load();
                 } catch (e) {
                   toast.error(e instanceof Error ? e.message : "Ошибка");
                 }
@@ -164,47 +176,47 @@ function UsersPage() {
 function UserCard({
   user,
   isMe,
-  onSaveRoles,
+  onSaveServices,
+  onSaveName,
   onResetPassword,
   onDelete,
 }: {
   user: UserRow;
   isMe: boolean;
-  onSaveRoles: (p: {
-    is_admin: boolean;
-    operator_services: ServiceKey[];
-  }) => Promise<void>;
+  onSaveServices: (services: ServiceKey[]) => Promise<void>;
+  onSaveName: (name: string) => Promise<void>;
   onResetPassword: (pw: string) => Promise<void>;
   onDelete: () => Promise<void>;
 }) {
-  const [isAdmin, setIsAdmin] = useState(user.is_admin);
   const [services, setServices] = useState<ServiceKey[]>(user.operator_services);
+  const [name, setName] = useState(user.display_name ?? "");
   const [saving, setSaving] = useState(false);
+  const [savingName, setSavingName] = useState(false);
   const [pwOpen, setPwOpen] = useState(false);
   const [pw, setPw] = useState("");
+  const [showPw, setShowPw] = useState(false);
 
   useEffect(() => {
-    setIsAdmin(user.is_admin);
     setServices(user.operator_services);
-  }, [user.is_admin, user.operator_services]);
+  }, [user.operator_services]);
+  useEffect(() => {
+    setName(user.display_name ?? "");
+  }, [user.display_name]);
 
-  const dirty =
-    isAdmin !== user.is_admin ||
+  const isAdmin = user.is_admin;
+  const servicesDirty =
     services.slice().sort().join(",") !==
-      user.operator_services.slice().sort().join(",");
+    user.operator_services.slice().sort().join(",");
+  const nameDirty = name.trim() !== (user.display_name ?? "");
 
   const toggleService = (s: ServiceKey) => {
     setServices((p) => (p.includes(s) ? p.filter((x) => x !== s) : [...p, s]));
   };
 
-  const [showPw, setShowPw] = useState(false);
-  const role: "admin" | "operator" = isAdmin ? "admin" : "operator";
-
-  const copyPassword = async () => {
-    if (!user.password) return;
+  const copy = async (text: string, label: string) => {
     try {
-      await navigator.clipboard.writeText(user.password);
-      toast.success("Пароль скопирован");
+      await navigator.clipboard.writeText(text);
+      toast.success(`${label} скопирован`);
     } catch {
       toast.error("Не удалось скопировать");
     }
@@ -214,8 +226,8 @@ function UserCard({
     <li className="rounded-2xl bg-card border border-border p-3 sm:p-4 space-y-3">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
         <div className="min-w-0 space-y-1.5">
-          <div className="font-medium truncate flex items-center gap-2">
-            {user.email}
+          <div className="font-medium truncate flex items-center gap-2 flex-wrap">
+            <span className="truncate">{user.display_name || user.email}</span>
             {isMe && (
               <Badge variant="outline" className="text-[10px] shrink-0">вы</Badge>
             )}
@@ -231,9 +243,19 @@ function UserCard({
               {isAdmin ? "администратор" : "оператор"}
             </Badge>
           </div>
-          <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-0.5 text-xs">
+          <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-0.5 text-xs items-center">
             <span className="text-muted-foreground">Логин:</span>
-            <span className="font-mono truncate">{user.email}</span>
+            <span className="flex items-center gap-1 min-w-0">
+              <span className="font-mono truncate">{user.email}</span>
+              <button
+                type="button"
+                onClick={() => copy(user.email, "Логин")}
+                className="shrink-0 p-0.5 text-muted-foreground hover:text-foreground"
+                aria-label="Скопировать логин"
+              >
+                <Copy className="h-3.5 w-3.5" />
+              </button>
+            </span>
             <span className="text-muted-foreground">Пароль:</span>
             <span className="flex items-center gap-1 min-w-0">
               {user.password ? (
@@ -251,9 +273,9 @@ function UserCard({
                   </button>
                   <button
                     type="button"
-                    onClick={copyPassword}
+                    onClick={() => copy(user.password!, "Пароль")}
                     className="shrink-0 p-0.5 text-muted-foreground hover:text-foreground"
-                    aria-label="Скопировать"
+                    aria-label="Скопировать пароль"
                   >
                     <Copy className="h-3.5 w-3.5" />
                   </button>
@@ -293,74 +315,76 @@ function UserCard({
         </div>
       </div>
 
-      <div className="space-y-2">
-        <div className="text-xs text-muted-foreground">Роль</div>
-        <div className="inline-flex rounded-lg bg-muted p-0.5">
-          <button
-            type="button"
-            onClick={() => setIsAdmin(true)}
-            className={`flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-md transition-colors ${
-              role === "admin" ? "bg-background shadow-sm font-medium" : "text-muted-foreground"
-            }`}
-          >
-            <Shield className="h-3.5 w-3.5" /> Администратор
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsAdmin(false)}
-            className={`flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-md transition-colors ${
-              role === "operator" ? "bg-background shadow-sm font-medium" : "text-muted-foreground"
-            }`}
-          >
-            <UserIcon className="h-3.5 w-3.5" /> Оператор
-          </button>
+      <div className="space-y-1.5">
+        <div className="text-xs text-muted-foreground">Имя</div>
+        <div className="flex gap-2">
+          <Input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Например, Иван"
+            className="h-9"
+          />
+          {nameDirty && (
+            <Button
+              size="sm"
+              disabled={savingName}
+              onClick={async () => {
+                setSavingName(true);
+                try {
+                  await onSaveName(name.trim());
+                } finally {
+                  setSavingName(false);
+                }
+              }}
+              className="gap-1.5"
+            >
+              <Save className="h-4 w-4" />
+            </Button>
+          )}
         </div>
-        {!isAdmin && (
-          <div>
-            <div className="text-xs text-muted-foreground mb-1.5">Сервисы оператора</div>
-            <div className="flex flex-wrap gap-1.5">
-              {SERVICES.map((s) => {
-                const active = services.includes(s);
-                return (
-                  <button
-                    key={s}
-                    type="button"
-                    onClick={() => toggleService(s)}
-                    className={`px-3 py-1.5 rounded-md text-sm border transition-colors ${
-                      active
-                        ? "bg-primary text-primary-foreground border-primary"
-                        : "bg-background border-border text-muted-foreground hover:text-foreground"
-                    }`}
-                  >
-                    {SERVICE_LABELS[s]}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
       </div>
 
-      {dirty && (
-        <div className="flex justify-end">
-          <Button
-            size="sm"
-            disabled={saving || (!isAdmin && services.length === 0)}
-            onClick={async () => {
-              setSaving(true);
-              try {
-                await onSaveRoles({
-                  is_admin: isAdmin,
-                  operator_services: isAdmin ? [] : services,
-                });
-              } finally {
-                setSaving(false);
-              }
-            }}
-            className="gap-1.5"
-          >
-            <Save className="h-4 w-4" /> Сохранить
-          </Button>
+      {!isAdmin && (
+        <div className="space-y-2">
+          <div className="text-xs text-muted-foreground">Сервисы оператора</div>
+          <div className="flex flex-wrap gap-1.5">
+            {SERVICES.map((s) => {
+              const active = services.includes(s);
+              return (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => toggleService(s)}
+                  className={`px-3 py-1.5 rounded-md text-sm border transition-colors ${
+                    active
+                      ? "bg-primary text-primary-foreground border-primary"
+                      : "bg-background border-border text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {SERVICE_LABELS[s]}
+                </button>
+              );
+            })}
+          </div>
+          {servicesDirty && (
+            <div className="flex justify-end">
+              <Button
+                size="sm"
+                disabled={saving || services.length === 0}
+                onClick={async () => {
+                  setSaving(true);
+                  try {
+                    await onSaveServices(services);
+                  } finally {
+                    setSaving(false);
+                  }
+                }}
+                className="gap-1.5"
+              >
+                <Save className="h-4 w-4" /> Сохранить
+              </Button>
+            </div>
+          )}
         </div>
       )}
 
@@ -407,11 +431,13 @@ function CreateDialog({
   onCreate: (p: {
     email: string;
     password: string;
+    name: string;
     is_admin: boolean;
     operator_services: ServiceKey[];
   }) => Promise<void>;
 }) {
   const [email, setEmail] = useState("");
+  const [name, setName] = useState("");
   const [pw, setPw] = useState("");
   const [isAdmin, setIsAdmin] = useState(false);
   const [services, setServices] = useState<ServiceKey[]>([]);
@@ -420,6 +446,7 @@ function CreateDialog({
   useEffect(() => {
     if (!open) {
       setEmail("");
+      setName("");
       setPw("");
       setIsAdmin(false);
       setServices([]);
@@ -442,6 +469,14 @@ function CreateDialog({
           <DialogTitle>Новый пользователь</DialogTitle>
         </DialogHeader>
         <div className="space-y-3">
+          <div>
+            <div className="text-xs text-muted-foreground mb-1">Имя</div>
+            <Input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Например, Иван"
+            />
+          </div>
           <div>
             <div className="text-xs text-muted-foreground mb-1">Email</div>
             <Input
@@ -522,6 +557,7 @@ function CreateDialog({
                 await onCreate({
                   email: email.trim().toLowerCase(),
                   password: pw,
+                  name: name.trim(),
                   is_admin: isAdmin,
                   operator_services: isAdmin ? [] : services,
                 });

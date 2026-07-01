@@ -7,6 +7,7 @@ type Service = "wharp" | "horda" | "hit";
 export type UserRow = {
   id: string;
   email: string;
+  display_name: string | null;
   created_at: string;
   last_sign_in_at: string | null;
   is_admin: boolean;
@@ -61,9 +62,15 @@ export const listUsers = createServerFn({ method: "GET" })
 
     const users: UserRow[] = (usersData.users ?? []).map((u) => {
       const e = rolesByUser.get(u.id) ?? { is_admin: false, operator_services: [] };
+      const meta = (u.user_metadata ?? {}) as Record<string, unknown>;
+      const displayName =
+        (typeof meta.display_name === "string" && meta.display_name) ||
+        (typeof meta.name === "string" && (meta.name as string)) ||
+        null;
       return {
         id: u.id,
         email: u.email ?? "",
+        display_name: displayName,
         created_at: u.created_at ?? "",
         last_sign_in_at: u.last_sign_in_at ?? null,
         is_admin: e.is_admin,
@@ -81,6 +88,7 @@ export const createUserAccount = createServerFn({ method: "POST" })
     (d: {
       email: string;
       password: string;
+      name?: string;
       is_admin: boolean;
       operator_services: Service[];
     }) => d,
@@ -93,11 +101,13 @@ export const createUserAccount = createServerFn({ method: "POST" })
     if (!data.password || data.password.length < 8)
       throw new Error("Пароль минимум 8 символов");
 
+    const displayName = (data.name ?? "").trim();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: created, error } = await supabaseAdmin.auth.admin.createUser({
       email,
       password: data.password,
       email_confirm: true,
+      user_metadata: displayName ? { display_name: displayName } : {},
     });
     if (error) throw new Error(error.message);
     const userId = created.user!.id;
@@ -198,6 +208,23 @@ export const deleteUserAccount = createServerFn({ method: "POST" })
       throw new Error("Нельзя удалить самого себя");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.auth.admin.deleteUser(data.user_id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const setUserName = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { user_id: string; name: string }) => d)
+  .handler(async ({ context, data }) => {
+    await ensureAdmin(context.supabase, context.userId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: got, error: gErr } = await supabaseAdmin.auth.admin.getUserById(data.user_id);
+    if (gErr) throw new Error(gErr.message);
+    const prevMeta = (got.user?.user_metadata ?? {}) as Record<string, unknown>;
+    const name = data.name.trim();
+    const { error } = await supabaseAdmin.auth.admin.updateUserById(data.user_id, {
+      user_metadata: { ...prevMeta, display_name: name || null },
+    });
     if (error) throw new Error(error.message);
     return { ok: true };
   });
