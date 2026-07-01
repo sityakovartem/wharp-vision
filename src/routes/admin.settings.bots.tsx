@@ -10,7 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { listBots, saveBotToken, type BotInfo } from "@/lib/bots.functions";
 import { setupTelegramWebhook } from "@/lib/telegram-setup.functions";
 
-export const Route = createFileRoute("/admin/bots")({
+export const Route = createFileRoute("/admin/settings/bots")({
   component: BotsPage,
 });
 
