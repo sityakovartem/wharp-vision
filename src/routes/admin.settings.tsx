@@ -50,7 +50,7 @@ function SettingsLayout() {
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Настройки</h1>
       </div>
-      <nav className="flex gap-1 overflow-x-auto border-b border-border -mx-3 sm:mx-0 px-3 sm:px-0">
+      <div className="inline-flex flex-wrap gap-1 rounded-xl bg-muted p-1">
         {tabs.map((t) => {
           const Icon = t.icon;
           const active = location.pathname.startsWith(t.to);
@@ -59,10 +59,10 @@ function SettingsLayout() {
               key={t.to}
               to={t.to}
               className={cn(
-                "flex items-center gap-1.5 whitespace-nowrap px-3 py-2 text-sm border-b-2 -mb-px transition-colors",
+                "flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm transition-colors",
                 active
-                  ? "border-foreground text-foreground font-medium"
-                  : "border-transparent text-muted-foreground hover:text-foreground",
+                  ? "bg-background text-foreground shadow-sm font-medium"
+                  : "text-muted-foreground hover:text-foreground",
               )}
             >
               <Icon className="h-4 w-4" />
@@ -70,7 +70,7 @@ function SettingsLayout() {
             </Link>
           );
         })}
-      </nav>
+      </div>
       <Outlet />
     </div>
   );
