@@ -523,7 +523,7 @@ function CreateDialog({
                   email: email.trim().toLowerCase(),
                   password: pw,
                   is_admin: isAdmin,
-                  operator_services: services,
+                  operator_services: isAdmin ? [] : services,
                 });
               } catch (e) {
                 toast.error(e instanceof Error ? e.message : "Ошибка");
