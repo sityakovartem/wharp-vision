@@ -124,7 +124,7 @@ function StatsPage() {
       .sort((a, b) => b.count - a.count);
   }, [tickets, users, emailById, svc.service]);
 
-  const filtered = useMemo(() => {
+  const dateFiltered = useMemo(() => {
     if (!tickets) return null;
     if (!range?.from) return tickets;
     const from = startOfDay(range.from).getTime();
@@ -134,6 +134,69 @@ function StatsPage() {
       return c >= from && c <= to;
     });
   }, [tickets, range]);
+
+  const filtered = useMemo(() => {
+    if (!dateFiltered) return null;
+    if (operatorId === "all") return dateFiltered;
+    if (operatorId === "none") return dateFiltered.filter((t) => !t.operator_id);
+    return dateFiltered.filter((t) => t.operator_id === operatorId);
+  }, [dateFiltered, operatorId]);
+
+  const perOperator = useMemo(() => {
+    if (!dateFiltered) return [] as Array<{
+      id: string;
+      email: string;
+      total: number;
+      closed: number;
+      avgResponse: number | null;
+      avgResolution: number | null;
+      avgRating: number | null;
+      ratings: number;
+    }>;
+    const groups = new Map<string, Ticket[]>();
+    for (const t of dateFiltered) {
+      const k = t.operator_id ?? "__none__";
+      const arr = groups.get(k) ?? [];
+      arr.push(t);
+      groups.set(k, arr);
+    }
+    const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
+    return Array.from(groups.entries())
+      .map(([id, list]) => {
+        const responseMins: number[] = [];
+        const resolutionMins: number[] = [];
+        const ratings: number[] = [];
+        let closed = 0;
+        for (const t of list) {
+          if (t.first_response_at)
+            responseMins.push(
+              (new Date(t.first_response_at).getTime() - new Date(t.created_at).getTime()) / 60000,
+            );
+          if (t.closed_at) {
+            closed += 1;
+            resolutionMins.push(
+              (new Date(t.closed_at).getTime() - new Date(t.created_at).getTime()) / 60000,
+            );
+          }
+          if (t.rating) ratings.push(t.rating);
+        }
+        return {
+          id,
+          email:
+            id === "__none__"
+              ? "Без оператора"
+              : emailById.get(id) ?? id.slice(0, 8),
+          total: list.length,
+          closed,
+          avgResponse: avg(responseMins),
+          avgResolution: avg(resolutionMins),
+          avgRating: ratings.length ? ratings.reduce((a, b) => a + b, 0) / ratings.length : null,
+          ratings: ratings.length,
+        };
+      })
+      .sort((a, b) => b.total - a.total);
+  }, [dateFiltered, emailById]);
+
 
   const summary = useMemo(() => {
     if (!filtered) return null;
