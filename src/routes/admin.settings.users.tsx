@@ -431,11 +431,13 @@ function CreateDialog({
   onCreate: (p: {
     email: string;
     password: string;
+    name: string;
     is_admin: boolean;
     operator_services: ServiceKey[];
   }) => Promise<void>;
 }) {
   const [email, setEmail] = useState("");
+  const [name, setName] = useState("");
   const [pw, setPw] = useState("");
   const [isAdmin, setIsAdmin] = useState(false);
   const [services, setServices] = useState<ServiceKey[]>([]);
@@ -444,6 +446,7 @@ function CreateDialog({
   useEffect(() => {
     if (!open) {
       setEmail("");
+      setName("");
       setPw("");
       setIsAdmin(false);
       setServices([]);
