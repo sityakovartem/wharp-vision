@@ -288,6 +288,7 @@ export type Database = {
         Returns: boolean
       }
       operator_service: { Args: { _user_id: string }; Returns: string }
+      operator_services: { Args: { _user_id: string }; Returns: string[] }
     }
     Enums: {
       app_role: "operator" | "admin"
