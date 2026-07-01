@@ -20,6 +20,8 @@ import { useCurrentService } from "@/hooks/useCurrentService";
 import { SERVICE_LABELS, type ServiceKey } from "@/lib/services";
 import { useServerFn } from "@tanstack/react-start";
 import { setupTelegramWebhook } from "@/lib/telegram-setup.functions";
+import { StaffManagementBlock } from "@/components/admin/StaffManagementBlock";
+
 
 function TelegramSetupBlock() {
   const setup = useServerFn(setupTelegramWebhook);
