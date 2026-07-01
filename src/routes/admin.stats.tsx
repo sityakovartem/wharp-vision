@@ -463,6 +463,62 @@ function StatsPage() {
           )}
         </Card>
       </div>
+
+      <Card title="Разбивка по сотрудникам">
+        {perOperator.length === 0 ? (
+          <p className="text-sm text-muted-foreground">Пока нет данных</p>
+        ) : (
+          <div className="overflow-x-auto -mx-4 sm:mx-0">
+            <table className="w-full text-sm min-w-[560px]">
+              <thead>
+                <tr className="text-left text-xs text-muted-foreground border-b border-border">
+                  <th className="font-medium px-4 sm:px-2 py-2">Сотрудник</th>
+                  <th className="font-medium px-2 py-2 text-right">Всего</th>
+                  <th className="font-medium px-2 py-2 text-right">Закрыто</th>
+                  <th className="font-medium px-2 py-2 text-right">1-й ответ</th>
+                  <th className="font-medium px-2 py-2 text-right">Решение</th>
+                  <th className="font-medium px-4 sm:px-2 py-2 text-right">Оценка</th>
+                </tr>
+              </thead>
+              <tbody>
+                {perOperator.map((r) => (
+                  <tr
+                    key={r.id}
+                    className={cn(
+                      "border-b border-border last:border-0 transition-colors cursor-pointer hover:bg-muted/50",
+                      operatorId === (r.id === "__none__" ? "none" : r.id) && "bg-muted/40",
+                    )}
+                    onClick={() =>
+                      setOperatorId(r.id === "__none__" ? "none" : r.id)
+                    }
+                  >
+                    <td className="px-4 sm:px-2 py-2 truncate max-w-[220px]">{r.email}</td>
+                    <td className="px-2 py-2 text-right tabular-nums">{r.total}</td>
+                    <td className="px-2 py-2 text-right tabular-nums text-muted-foreground">{r.closed}</td>
+                    <td className="px-2 py-2 text-right tabular-nums text-muted-foreground">
+                      {fmtMinutes(r.avgResponse)}
+                    </td>
+                    <td className="px-2 py-2 text-right tabular-nums text-muted-foreground">
+                      {fmtMinutes(r.avgResolution)}
+                    </td>
+                    <td className="px-4 sm:px-2 py-2 text-right tabular-nums">
+                      {r.avgRating ? (
+                        <span className="inline-flex items-center gap-1">
+                          {r.avgRating.toFixed(2)}
+                          <Star className="h-3 w-3 fill-current text-amber-500" />
+                          <span className="text-xs text-muted-foreground">({r.ratings})</span>
+                        </span>
+                      ) : (
+                        <span className="text-muted-foreground">—</span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Card>
     </div>
   );
 }
