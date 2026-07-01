@@ -22,12 +22,13 @@ import {
   Loader2,
   Sun,
   Moon,
-  Settings as SettingsIcon,
+  MessagesSquare,
   Archive,
   Users,
   Megaphone,
   Menu,
   UserCog,
+  Bot,
 } from "lucide-react";
 import wharpLogo from "@/assets/wharp-logo.svg";
 import { cn } from "@/lib/utils";
