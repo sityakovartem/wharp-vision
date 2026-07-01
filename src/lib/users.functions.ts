@@ -154,13 +154,15 @@ export const setUserRoles = createServerFn({ method: "POST" })
     if (delErr) throw new Error(delErr.message);
 
     const rows: { user_id: string; role: Role; service: Service | null }[] = [];
-    if (data.is_admin)
+    if (data.is_admin) {
       rows.push({ user_id: data.user_id, role: "admin", service: null });
-    const services = Array.from(new Set(data.operator_services)).filter(
-      (s): s is Service => s === "wharp" || s === "horda" || s === "hit",
-    );
-    for (const s of services)
-      rows.push({ user_id: data.user_id, role: "operator", service: s });
+    } else {
+      const services = Array.from(new Set(data.operator_services)).filter(
+        (s): s is Service => s === "wharp" || s === "horda" || s === "hit",
+      );
+      for (const s of services)
+        rows.push({ user_id: data.user_id, role: "operator", service: s });
+    }
 
     if (rows.length > 0) {
       const { error: iErr } = await supabaseAdmin.from("user_roles").insert(rows);
