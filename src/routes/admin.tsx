@@ -55,6 +55,8 @@ function AdminLayout() {
   const [email, setEmail] = useState<string>("");
   const [isAdmin, setIsAdmin] = useState(false);
   const svc = useCurrentService();
+  const [menuOpen, setMenuOpen] = useState(false);
+
   const [theme, setTheme] = useState<"dark" | "light">(() => {
     if (typeof window === "undefined") return "light";
     return (localStorage.getItem("admin-theme") as "dark" | "light") ?? "light";
