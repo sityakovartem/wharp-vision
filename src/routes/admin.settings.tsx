@@ -285,17 +285,19 @@ function SettingsPage() {
   const canEdit = (_r: QuickReply) => !!userId;
 
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className="max-w-3xl space-y-4 sm:space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Настройки</h1>
-        <p className="text-sm text-muted-foreground">
+        <h1 className="text-xl sm:text-2xl font-semibold tracking-tight">Настройки</h1>
+        <p className="text-xs sm:text-sm text-muted-foreground">
           Быстрые ответы оператора для сервиса{" "}
           <span className="font-medium text-foreground">{SERVICE_LABELS[svc.service]}</span>.
           Общие видят все операторы этого сервиса, личные — только вы.
         </p>
       </div>
 
+      {isAdmin && <StaffManagementBlock currentUserId={userId} />}
       {isAdmin && <TelegramSetupBlock />}
+
 
 
 
