@@ -23,7 +23,6 @@ import {
   Sun,
   Moon,
   Settings as SettingsIcon,
-  Bot,
   Archive,
   Users,
   Megaphone,
@@ -138,7 +137,7 @@ function AdminLayout() {
   const navItems = [
     { to: "/admin", label: "Тикеты", icon: LayoutDashboard, adminOnly: false },
     { to: "/admin/stats", label: "Статистика", icon: BarChart3, adminOnly: true },
-    { to: "/admin/bots", label: "Боты", icon: Bot, adminOnly: true },
+    
     { to: "/admin/archive", label: "Архив", icon: Archive, adminOnly: false },
     { to: "/admin/subscribers", label: "База", icon: Users, adminOnly: true },
     { to: "/admin/broadcast", label: "Рассылка", icon: Megaphone, adminOnly: true },
