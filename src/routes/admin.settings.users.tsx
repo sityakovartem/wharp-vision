@@ -117,10 +117,19 @@ function UsersPage() {
               key={u.id}
               user={u}
               isMe={u.id === meId}
-              onSaveRoles={async (patch) => {
+              onSaveServices={async (services) => {
                 try {
-                  await setRoles({ data: { user_id: u.id, ...patch } });
-                  toast.success("Права обновлены");
+                  await setRoles({ data: { user_id: u.id, is_admin: u.is_admin, operator_services: services } });
+                  toast.success("Сервисы обновлены");
+                  load();
+                } catch (e) {
+                  toast.error(e instanceof Error ? e.message : "Ошибка");
+                }
+              }}
+              onSaveName={async (name) => {
+                try {
+                  await setName({ data: { user_id: u.id, name } });
+                  toast.success("Имя обновлено");
                   load();
                 } catch (e) {
                   toast.error(e instanceof Error ? e.message : "Ошибка");
@@ -130,6 +139,7 @@ function UsersPage() {
                 try {
                   await resetPwd({ data: { user_id: u.id, password } });
                   toast.success("Пароль обновлён");
+                  load();
                 } catch (e) {
                   toast.error(e instanceof Error ? e.message : "Ошибка");
                 }
