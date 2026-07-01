@@ -20,7 +20,7 @@ import { useCurrentService } from "@/hooks/useCurrentService";
 import { SERVICE_LABELS, type ServiceKey } from "@/lib/services";
 
 
-export const Route = createFileRoute("/admin/settings")({
+export const Route = createFileRoute("/admin/settings/quick-replies")({
   component: SettingsPage,
 });
 
