@@ -14,15 +14,18 @@ import {
   Cell,
   Legend,
 } from "recharts";
-import { Star, Clock, MessageSquare, CheckCircle2, CalendarIcon } from "lucide-react";
+import { Star, Clock, MessageSquare, CheckCircle2, CalendarIcon, Users } from "lucide-react";
 import { format, subDays, startOfDay, endOfDay, differenceInCalendarDays, eachDayOfInterval } from "date-fns";
 import { ru } from "date-fns/locale";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import type { DateRange } from "react-day-picker";
 import { useCurrentService } from "@/hooks/useCurrentService";
+import { useServerFn } from "@tanstack/react-start";
+import { listUsers, type UserRow } from "@/lib/users.functions";
 
 export const Route = createFileRoute("/admin/stats")({
   component: StatsPage,
@@ -36,6 +39,7 @@ type Ticket = {
   closed_at: string | null;
   first_response_at: string | null;
   rating: number | null;
+  operator_id: string | null;
 };
 
 function fmtMinutes(mins: number | null): string {
@@ -52,7 +56,10 @@ const PIE_COLORS = ["hsl(var(--primary))", "#8b5cf6", "#06b6d4", "#f59e0b", "#10
 function StatsPage() {
   const navigate = Route.useNavigate();
   const svc = useCurrentService();
+  const fetchUsers = useServerFn(listUsers);
   const [tickets, setTickets] = useState<Ticket[] | null>(null);
+  const [users, setUsers] = useState<UserRow[]>([]);
+  const [operatorId, setOperatorId] = useState<string>("all");
   const [range, setRange] = useState<DateRange | undefined>({
     from: subDays(new Date(), 13),
     to: new Date(),
@@ -75,20 +82,49 @@ function StatsPage() {
         return;
       }
       setTickets(null);
-      const { data } = await supabase
-        .from("support_tickets")
-        .select("id,topic,status,created_at,closed_at,first_response_at,rating")
-        .eq("service", svc.service)
-        .order("created_at", { ascending: false })
-        .limit(2000);
-      if (!cancelled) setTickets((data ?? []) as Ticket[]);
+      const [{ data }, usersData] = await Promise.all([
+        supabase
+          .from("support_tickets")
+          .select("id,topic,status,created_at,closed_at,first_response_at,rating,operator_id")
+          .eq("service", svc.service)
+          .order("created_at", { ascending: false })
+          .limit(2000),
+        fetchUsers().catch(() => [] as UserRow[]),
+      ]);
+      if (!cancelled) {
+        setTickets((data ?? []) as Ticket[]);
+        setUsers(usersData);
+      }
     })();
     return () => {
       cancelled = true;
     };
-  }, [navigate, svc.ready, svc.service]);
+  }, [navigate, svc.ready, svc.service, fetchUsers]);
 
-  const filtered = useMemo(() => {
+  const emailById = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const u of users) m.set(u.id, u.email);
+    return m;
+  }, [users]);
+
+  const operatorOptions = useMemo(() => {
+    if (!tickets) return [] as { id: string; email: string; count: number }[];
+    const counts = new Map<string, number>();
+    for (const t of tickets) {
+      if (t.operator_id) counts.set(t.operator_id, (counts.get(t.operator_id) ?? 0) + 1);
+    }
+    // include all admin/operator users with role for this service even if 0 tickets
+    for (const u of users) {
+      if (u.is_admin || u.operator_services.includes(svc.service as any)) {
+        if (!counts.has(u.id)) counts.set(u.id, 0);
+      }
+    }
+    return Array.from(counts.entries())
+      .map(([id, count]) => ({ id, email: emailById.get(id) ?? id.slice(0, 8), count }))
+      .sort((a, b) => b.count - a.count);
+  }, [tickets, users, emailById, svc.service]);
+
+  const dateFiltered = useMemo(() => {
     if (!tickets) return null;
     if (!range?.from) return tickets;
     const from = startOfDay(range.from).getTime();
@@ -98,6 +134,69 @@ function StatsPage() {
       return c >= from && c <= to;
     });
   }, [tickets, range]);
+
+  const filtered = useMemo(() => {
+    if (!dateFiltered) return null;
+    if (operatorId === "all") return dateFiltered;
+    if (operatorId === "none") return dateFiltered.filter((t) => !t.operator_id);
+    return dateFiltered.filter((t) => t.operator_id === operatorId);
+  }, [dateFiltered, operatorId]);
+
+  const perOperator = useMemo(() => {
+    if (!dateFiltered) return [] as Array<{
+      id: string;
+      email: string;
+      total: number;
+      closed: number;
+      avgResponse: number | null;
+      avgResolution: number | null;
+      avgRating: number | null;
+      ratings: number;
+    }>;
+    const groups = new Map<string, Ticket[]>();
+    for (const t of dateFiltered) {
+      const k = t.operator_id ?? "__none__";
+      const arr = groups.get(k) ?? [];
+      arr.push(t);
+      groups.set(k, arr);
+    }
+    const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
+    return Array.from(groups.entries())
+      .map(([id, list]) => {
+        const responseMins: number[] = [];
+        const resolutionMins: number[] = [];
+        const ratings: number[] = [];
+        let closed = 0;
+        for (const t of list) {
+          if (t.first_response_at)
+            responseMins.push(
+              (new Date(t.first_response_at).getTime() - new Date(t.created_at).getTime()) / 60000,
+            );
+          if (t.closed_at) {
+            closed += 1;
+            resolutionMins.push(
+              (new Date(t.closed_at).getTime() - new Date(t.created_at).getTime()) / 60000,
+            );
+          }
+          if (t.rating) ratings.push(t.rating);
+        }
+        return {
+          id,
+          email:
+            id === "__none__"
+              ? "Без оператора"
+              : emailById.get(id) ?? id.slice(0, 8),
+          total: list.length,
+          closed,
+          avgResponse: avg(responseMins),
+          avgResolution: avg(resolutionMins),
+          avgRating: ratings.length ? ratings.reduce((a, b) => a + b, 0) / ratings.length : null,
+          ratings: ratings.length,
+        };
+      })
+      .sort((a, b) => b.total - a.total);
+  }, [dateFiltered, emailById]);
+
 
   const summary = useMemo(() => {
     if (!filtered) return null;
@@ -203,7 +302,22 @@ function StatsPage() {
           <h1 className="text-2xl font-semibold tracking-tight">Статистика</h1>
           <p className="text-sm text-muted-foreground">всего обращений: {summary.total}</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Select value={operatorId} onValueChange={setOperatorId}>
+            <SelectTrigger className="h-9 w-[180px] gap-1.5">
+              <Users className="h-4 w-4" />
+              <SelectValue placeholder="Все сотрудники" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Все сотрудники</SelectItem>
+              <SelectItem value="none">Без оператора</SelectItem>
+              {operatorOptions.map((o) => (
+                <SelectItem key={o.id} value={o.id}>
+                  {o.email} {o.count > 0 && `(${o.count})`}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
           {presets.map((p) => (
             <Button
               key={p.days}
@@ -237,6 +351,7 @@ function StatsPage() {
           </Popover>
         </div>
       </div>
+
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <StatCard
@@ -348,6 +463,62 @@ function StatsPage() {
           )}
         </Card>
       </div>
+
+      <Card title="Разбивка по сотрудникам">
+        {perOperator.length === 0 ? (
+          <p className="text-sm text-muted-foreground">Пока нет данных</p>
+        ) : (
+          <div className="overflow-x-auto -mx-4 sm:mx-0">
+            <table className="w-full text-sm min-w-[560px]">
+              <thead>
+                <tr className="text-left text-xs text-muted-foreground border-b border-border">
+                  <th className="font-medium px-4 sm:px-2 py-2">Сотрудник</th>
+                  <th className="font-medium px-2 py-2 text-right">Всего</th>
+                  <th className="font-medium px-2 py-2 text-right">Закрыто</th>
+                  <th className="font-medium px-2 py-2 text-right">1-й ответ</th>
+                  <th className="font-medium px-2 py-2 text-right">Решение</th>
+                  <th className="font-medium px-4 sm:px-2 py-2 text-right">Оценка</th>
+                </tr>
+              </thead>
+              <tbody>
+                {perOperator.map((r) => (
+                  <tr
+                    key={r.id}
+                    className={cn(
+                      "border-b border-border last:border-0 transition-colors cursor-pointer hover:bg-muted/50",
+                      operatorId === (r.id === "__none__" ? "none" : r.id) && "bg-muted/40",
+                    )}
+                    onClick={() =>
+                      setOperatorId(r.id === "__none__" ? "none" : r.id)
+                    }
+                  >
+                    <td className="px-4 sm:px-2 py-2 truncate max-w-[220px]">{r.email}</td>
+                    <td className="px-2 py-2 text-right tabular-nums">{r.total}</td>
+                    <td className="px-2 py-2 text-right tabular-nums text-muted-foreground">{r.closed}</td>
+                    <td className="px-2 py-2 text-right tabular-nums text-muted-foreground">
+                      {fmtMinutes(r.avgResponse)}
+                    </td>
+                    <td className="px-2 py-2 text-right tabular-nums text-muted-foreground">
+                      {fmtMinutes(r.avgResolution)}
+                    </td>
+                    <td className="px-4 sm:px-2 py-2 text-right tabular-nums">
+                      {r.avgRating ? (
+                        <span className="inline-flex items-center gap-1">
+                          {r.avgRating.toFixed(2)}
+                          <Star className="h-3 w-3 fill-current text-amber-500" />
+                          <span className="text-xs text-muted-foreground">({r.ratings})</span>
+                        </span>
+                      ) : (
+                        <span className="text-muted-foreground">—</span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Card>
     </div>
   );
 }
