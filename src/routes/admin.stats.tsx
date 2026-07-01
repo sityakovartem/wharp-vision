@@ -14,15 +14,18 @@ import {
   Cell,
   Legend,
 } from "recharts";
-import { Star, Clock, MessageSquare, CheckCircle2, CalendarIcon } from "lucide-react";
+import { Star, Clock, MessageSquare, CheckCircle2, CalendarIcon, Users } from "lucide-react";
 import { format, subDays, startOfDay, endOfDay, differenceInCalendarDays, eachDayOfInterval } from "date-fns";
 import { ru } from "date-fns/locale";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import type { DateRange } from "react-day-picker";
 import { useCurrentService } from "@/hooks/useCurrentService";
+import { useServerFn } from "@tanstack/react-start";
+import { listUsers, type UserRow } from "@/lib/users.functions";
 
 export const Route = createFileRoute("/admin/stats")({
   component: StatsPage,
