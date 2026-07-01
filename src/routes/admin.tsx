@@ -139,7 +139,7 @@ function AdminLayout() {
     { to: "/admin/archive", label: "Архив", icon: Archive, adminOnly: false },
     { to: "/admin/subscribers", label: "База", icon: Users, adminOnly: true },
     { to: "/admin/broadcast", label: "Рассылка", icon: Megaphone, adminOnly: true },
-    { to: "/admin/settings", label: "Настройки", icon: SettingsIcon, adminOnly: false },
+    { to: "/admin/settings", label: "Настройки", icon: SettingsIcon, adminOnly: true },
   ].filter((i) => !i.adminOnly || isAdmin);
 
   const activeItem = navItems.find((i) =>

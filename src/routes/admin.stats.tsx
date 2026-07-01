@@ -101,14 +101,14 @@ function StatsPage() {
     };
   }, [navigate, svc.ready, svc.service, fetchUsers]);
 
-  const emailById = useMemo(() => {
+  const nameById = useMemo(() => {
     const m = new Map<string, string>();
-    for (const u of users) m.set(u.id, u.email);
+    for (const u of users) m.set(u.id, (u.display_name && u.display_name.trim()) || u.email);
     return m;
   }, [users]);
 
   const operatorOptions = useMemo(() => {
-    if (!tickets) return [] as { id: string; email: string; count: number }[];
+    if (!tickets) return [] as { id: string; name: string; count: number }[];
     const counts = new Map<string, number>();
     for (const t of tickets) {
       if (t.operator_id) counts.set(t.operator_id, (counts.get(t.operator_id) ?? 0) + 1);
@@ -120,9 +120,9 @@ function StatsPage() {
       }
     }
     return Array.from(counts.entries())
-      .map(([id, count]) => ({ id, email: emailById.get(id) ?? id.slice(0, 8), count }))
+      .map(([id, count]) => ({ id, name: nameById.get(id) ?? id.slice(0, 8), count }))
       .sort((a, b) => b.count - a.count);
-  }, [tickets, users, emailById, svc.service]);
+  }, [tickets, users, nameById, svc.service]);
 
   const dateFiltered = useMemo(() => {
     if (!tickets) return null;
@@ -145,7 +145,7 @@ function StatsPage() {
   const perOperator = useMemo(() => {
     if (!dateFiltered) return [] as Array<{
       id: string;
-      email: string;
+      name: string;
       total: number;
       closed: number;
       avgResponse: number | null;
@@ -182,10 +182,10 @@ function StatsPage() {
         }
         return {
           id,
-          email:
+          name:
             id === "__none__"
               ? "Без оператора"
-              : emailById.get(id) ?? id.slice(0, 8),
+              : nameById.get(id) ?? id.slice(0, 8),
           total: list.length,
           closed,
           avgResponse: avg(responseMins),
@@ -195,7 +195,7 @@ function StatsPage() {
         };
       })
       .sort((a, b) => b.total - a.total);
-  }, [dateFiltered, emailById]);
+  }, [dateFiltered, nameById]);
 
 
   const summary = useMemo(() => {
@@ -313,7 +313,7 @@ function StatsPage() {
               <SelectItem value="none">Без оператора</SelectItem>
               {operatorOptions.map((o) => (
                 <SelectItem key={o.id} value={o.id}>
-                  {o.email} {o.count > 0 && `(${o.count})`}
+                  {o.name} {o.count > 0 && `(${o.count})`}
                 </SelectItem>
               ))}
             </SelectContent>
