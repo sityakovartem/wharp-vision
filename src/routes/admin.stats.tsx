@@ -82,18 +82,47 @@ function StatsPage() {
         return;
       }
       setTickets(null);
-      const { data } = await supabase
-        .from("support_tickets")
-        .select("id,topic,status,created_at,closed_at,first_response_at,rating")
-        .eq("service", svc.service)
-        .order("created_at", { ascending: false })
-        .limit(2000);
-      if (!cancelled) setTickets((data ?? []) as Ticket[]);
+      const [{ data }, usersData] = await Promise.all([
+        supabase
+          .from("support_tickets")
+          .select("id,topic,status,created_at,closed_at,first_response_at,rating,operator_id")
+          .eq("service", svc.service)
+          .order("created_at", { ascending: false })
+          .limit(2000),
+        fetchUsers().catch(() => [] as UserRow[]),
+      ]);
+      if (!cancelled) {
+        setTickets((data ?? []) as Ticket[]);
+        setUsers(usersData);
+      }
     })();
     return () => {
       cancelled = true;
     };
-  }, [navigate, svc.ready, svc.service]);
+  }, [navigate, svc.ready, svc.service, fetchUsers]);
+
+  const emailById = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const u of users) m.set(u.id, u.email);
+    return m;
+  }, [users]);
+
+  const operatorOptions = useMemo(() => {
+    if (!tickets) return [] as { id: string; email: string; count: number }[];
+    const counts = new Map<string, number>();
+    for (const t of tickets) {
+      if (t.operator_id) counts.set(t.operator_id, (counts.get(t.operator_id) ?? 0) + 1);
+    }
+    // include all admin/operator users with role for this service even if 0 tickets
+    for (const u of users) {
+      if (u.is_admin || u.operator_services.includes(svc.service as any)) {
+        if (!counts.has(u.id)) counts.set(u.id, 0);
+      }
+    }
+    return Array.from(counts.entries())
+      .map(([id, count]) => ({ id, email: emailById.get(id) ?? id.slice(0, 8), count }))
+      .sort((a, b) => b.count - a.count);
+  }, [tickets, users, emailById, svc.service]);
 
   const filtered = useMemo(() => {
     if (!tickets) return null;
