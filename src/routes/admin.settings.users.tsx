@@ -18,6 +18,7 @@ import {
   listUsers,
   createUserAccount,
   setUserRoles,
+  setUserName,
   resetUserPassword,
   deleteUserAccount,
   type UserRow,
