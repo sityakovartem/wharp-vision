@@ -37,6 +37,13 @@ export const listUsers = createServerFn({ method: "GET" })
       .select("user_id, role, service");
     if (rErr) throw rErr;
 
+    const { data: credsData } = await supabaseAdmin
+      .from("user_credentials")
+      .select("user_id, password");
+    const passwordByUser = new Map<string, string>(
+      (credsData ?? []).map((c: any) => [c.user_id, c.password]),
+    );
+
     const rolesByUser = new Map<
       string,
       { is_admin: boolean; operator_services: Service[] }
@@ -61,6 +68,7 @@ export const listUsers = createServerFn({ method: "GET" })
         last_sign_in_at: u.last_sign_in_at ?? null,
         is_admin: e.is_admin,
         operator_services: e.operator_services.sort(),
+        password: passwordByUser.get(u.id) ?? null,
       };
     });
     users.sort((a, b) => a.email.localeCompare(b.email));
