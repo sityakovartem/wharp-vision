@@ -139,9 +139,7 @@ function AdminLayout() {
     { to: "/admin/archive", label: "Архив", icon: Archive, adminOnly: false },
     { to: "/admin/subscribers", label: "База", icon: Users, adminOnly: true },
     { to: "/admin/broadcast", label: "Рассылка", icon: Megaphone, adminOnly: true },
-    { to: "/admin/settings", label: "Быстрые ответы", icon: MessagesSquare, adminOnly: false },
-    { to: "/admin/bots", label: "Боты", icon: Bot, adminOnly: true },
-    { to: "/admin/users", label: "Сотрудники", icon: UserCog, adminOnly: true },
+    { to: "/admin/settings", label: "Настройки", icon: SettingsIcon, adminOnly: false },
   ].filter((i) => !i.adminOnly || isAdmin);
 
   const activeItem = navItems.find((i) =>
