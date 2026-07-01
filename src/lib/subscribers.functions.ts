@@ -185,21 +185,18 @@ export const listClosedTickets = createServerFn({ method: "POST" })
   }))
   .middleware([requireSupabaseAuth])
   .handler(async ({ data, context }): Promise<{ rows: ClosedTicketRow[]; total: number }> => {
-    // operators see their allowed services, admins see all
+    // operators see their service, admins see all
     const { data: isAdmin } = await context.supabase.rpc("has_role", {
       _user_id: context.userId,
       _role: "admin",
     });
     let serviceFilter: string | null = data.service;
-    let allowedServices: string[] | null = null;
     if (!isAdmin) {
-      const { data: svcList } = await context.supabase.rpc("operator_services", {
+      const { data: opSvc } = await context.supabase.rpc("operator_service", {
         _user_id: context.userId,
       });
-      const list = (svcList ?? []) as string[];
-      if (!list.length) throw new Error("Forbidden");
-      if (data.service && !list.includes(data.service)) throw new Error("Forbidden");
-      allowedServices = list;
+      if (!opSvc) throw new Error("Forbidden");
+      serviceFilter = opSvc;
     }
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -212,8 +209,6 @@ export const listClosedTickets = createServerFn({ method: "POST" })
       )
       .eq("status", "closed");
     if (serviceFilter) qb = qb.eq("service", serviceFilter);
-    else if (allowedServices) qb = qb.in("service", allowedServices);
-
     if (data.q) {
       const term = data.q.replace(/[%_]/g, "\\$&");
       qb = qb.or(

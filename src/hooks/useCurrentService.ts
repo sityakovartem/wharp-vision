@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { isServiceKey, parseService, SERVICES, type ServiceKey } from "@/lib/services";
+import { isServiceKey, parseService, type ServiceKey } from "@/lib/services";
 
 const LS_KEY = "admin-service";
 const EVT = "admin-service-change";
@@ -8,9 +8,9 @@ const EVT = "admin-service-change";
 type State = {
   ready: boolean;
   isAdmin: boolean;
-  /** All services this user can access (admins see all). */
-  allowedServices: ServiceKey[];
-  /** Active service used for filtering. */
+  /** Operator's fixed service (null for admins). */
+  operatorService: ServiceKey | null;
+  /** Active service used for filtering — admins can change. */
   service: ServiceKey;
 };
 
@@ -18,7 +18,7 @@ export function useCurrentService() {
   const [state, setState] = useState<State>({
     ready: false,
     isAdmin: false,
-    allowedServices: [],
+    operatorService: null,
     service: "wharp",
   });
 
@@ -34,36 +34,33 @@ export function useCurrentService() {
       if (cancelled) return;
       const list = roles ?? [];
       const isAdmin = list.some((r) => r.role === "admin");
-      const opServices = list
-        .filter((r) => r.role === "operator" && isServiceKey(r.service))
-        .map((r) => r.service as ServiceKey);
-      const allowed: ServiceKey[] = isAdmin
-        ? SERVICES
-        : Array.from(new Set(opServices));
+      const opRow = list.find((r) => r.role === "operator");
+      const opService =
+        opRow && isServiceKey(opRow.service) ? (opRow.service as ServiceKey) : null;
 
       let active: ServiceKey;
-      const stored =
-        typeof window !== "undefined" ? window.localStorage.getItem(LS_KEY) : null;
-      const storedKey = parseService(stored, allowed[0] ?? "wharp");
-      if (allowed.length === 0) active = "wharp";
-      else if (allowed.includes(storedKey)) active = storedKey;
-      else active = allowed[0];
+      if (isAdmin) {
+        const stored =
+          typeof window !== "undefined" ? window.localStorage.getItem(LS_KEY) : null;
+        active = parseService(stored, "wharp");
+      } else {
+        active = opService ?? "wharp";
+      }
 
-      setState({ ready: true, isAdmin, allowedServices: allowed, service: active });
+      setState({ ready: true, isAdmin, operatorService: opService, service: active });
     })();
     return () => {
       cancelled = true;
     };
   }, []);
 
+  // Listen for cross-component service changes (admin switcher).
   useEffect(() => {
     if (typeof window === "undefined") return;
     const handler = (e: Event) => {
       const next = (e as CustomEvent<ServiceKey>).detail;
       if (!isServiceKey(next)) return;
-      setState((prev) =>
-        prev.allowedServices.includes(next) ? { ...prev, service: next } : prev,
-      );
+      setState((prev) => (prev.isAdmin ? { ...prev, service: next } : prev));
     };
     window.addEventListener(EVT, handler as EventListener);
     return () => window.removeEventListener(EVT, handler as EventListener);
@@ -71,7 +68,7 @@ export function useCurrentService() {
 
   const setService = useCallback((s: ServiceKey) => {
     setState((prev) => {
-      if (!prev.allowedServices.includes(s)) return prev;
+      if (!prev.isAdmin) return prev;
       if (typeof window !== "undefined") {
         window.localStorage.setItem(LS_KEY, s);
         window.dispatchEvent(new CustomEvent<ServiceKey>(EVT, { detail: s }));
@@ -80,10 +77,5 @@ export function useCurrentService() {
     });
   }, []);
 
-  // Backward-compat: some code reads operatorService (first non-admin service)
-  const operatorService: ServiceKey | null = state.isAdmin
-    ? null
-    : state.allowedServices[0] ?? null;
-
-  return { ...state, operatorService, setService };
+  return { ...state, setService };
 }

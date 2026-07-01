@@ -147,7 +147,7 @@ function SupportPage() {
   return (
     <div className="min-h-screen bg-background text-foreground relative">
       <main className="pt-24 pb-16 sm:pt-32 sm:pb-24">
-        <section className="mx-auto max-w-[1300px] px-4 sm:px-6">
+        <section className="mx-auto max-w-2xl px-4 sm:px-6">
           <div className="text-mono text-xs uppercase tracking-widest text-primary">
             / поддержка
           </div>

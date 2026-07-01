@@ -179,9 +179,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <div className="mx-auto max-w-[1300px]">
-        <Outlet />
-      </div>
+      <Outlet />
       <Toaster />
     </QueryClientProvider>
   );
