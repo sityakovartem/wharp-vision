@@ -557,6 +557,7 @@ function CreateDialog({
                 await onCreate({
                   email: email.trim().toLowerCase(),
                   password: pw,
+                  name: name.trim(),
                   is_admin: isAdmin,
                   operator_services: isAdmin ? [] : services,
                 });
