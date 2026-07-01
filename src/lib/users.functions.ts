@@ -11,6 +11,7 @@ export type UserRow = {
   last_sign_in_at: string | null;
   is_admin: boolean;
   operator_services: Service[];
+  password: string | null;
 };
 
 async function ensureAdmin(supabase: any, userId: string) {
