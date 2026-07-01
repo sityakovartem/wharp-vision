@@ -33,6 +33,7 @@ function UsersPage() {
   const list = useServerFn(listUsers);
   const create = useServerFn(createUserAccount);
   const setRoles = useServerFn(setUserRoles);
+  const setName = useServerFn(setUserName);
   const resetPwd = useServerFn(resetUserPassword);
   const del = useServerFn(deleteUserAccount);
 
