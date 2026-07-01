@@ -492,7 +492,7 @@ function StatsPage() {
                       setOperatorId(r.id === "__none__" ? "none" : r.id)
                     }
                   >
-                    <td className="px-4 sm:px-2 py-2 truncate max-w-[220px]">{r.email}</td>
+                    <td className="px-4 sm:px-2 py-2 truncate max-w-[220px]">{r.name}</td>
                     <td className="px-2 py-2 text-right tabular-nums">{r.total}</td>
                     <td className="px-2 py-2 text-right tabular-nums text-muted-foreground">{r.closed}</td>
                     <td className="px-2 py-2 text-right tabular-nums text-muted-foreground">
