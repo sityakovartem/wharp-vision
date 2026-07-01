@@ -22,12 +22,13 @@ import {
   Loader2,
   Sun,
   Moon,
-  Settings as SettingsIcon,
+  MessagesSquare,
   Archive,
   Users,
   Megaphone,
   Menu,
   UserCog,
+  Bot,
 } from "lucide-react";
 import wharpLogo from "@/assets/wharp-logo.svg";
 import { cn } from "@/lib/utils";
@@ -137,12 +138,12 @@ function AdminLayout() {
   const navItems = [
     { to: "/admin", label: "Тикеты", icon: LayoutDashboard, adminOnly: false },
     { to: "/admin/stats", label: "Статистика", icon: BarChart3, adminOnly: true },
-    
     { to: "/admin/archive", label: "Архив", icon: Archive, adminOnly: false },
     { to: "/admin/subscribers", label: "База", icon: Users, adminOnly: true },
     { to: "/admin/broadcast", label: "Рассылка", icon: Megaphone, adminOnly: true },
-    { to: "/admin/users", label: "Пользователи", icon: UserCog, adminOnly: true },
-    { to: "/admin/settings", label: "Настройки", icon: SettingsIcon, adminOnly: false },
+    { to: "/admin/settings", label: "Быстрые ответы", icon: MessagesSquare, adminOnly: false },
+    { to: "/admin/bots", label: "Боты", icon: Bot, adminOnly: true },
+    { to: "/admin/users", label: "Сотрудники", icon: UserCog, adminOnly: true },
   ].filter((i) => !i.adminOnly || isAdmin);
 
   const activeItem = navItems.find((i) =>

@@ -18,47 +18,6 @@ import {
 } from "lucide-react";
 import { useCurrentService } from "@/hooks/useCurrentService";
 import { SERVICE_LABELS, type ServiceKey } from "@/lib/services";
-import { useServerFn } from "@tanstack/react-start";
-import { setupTelegramWebhook } from "@/lib/telegram-setup.functions";
-
-function TelegramSetupBlock() {
-  const setup = useServerFn(setupTelegramWebhook);
-  const [busy, setBusy] = useState(false);
-  const [info, setInfo] = useState<string | null>(null);
-  const onClick = async () => {
-    setBusy(true);
-    try {
-      const r = await setup({ data: { bot: "horda" } });
-      if (r.ok) {
-        toast.success("Webhook зарегистрирован");
-        setInfo(`URL: ${r.webhookUrl}`);
-      } else {
-        toast.error(`Ошибка ${r.status}`);
-        setInfo(JSON.stringify(r.body));
-      }
-    } catch (e) {
-      toast.error("Не удалось зарегистрировать");
-      setInfo(String(e));
-    } finally {
-      setBusy(false);
-    }
-  };
-  return (
-    <section className="rounded-2xl bg-card border border-border p-4 space-y-3">
-      <h2 className="text-base font-semibold">Telegram-бот «horda»</h2>
-      <p className="text-sm text-muted-foreground">
-        Нажмите, чтобы зарегистрировать webhook у Telegram. Делается один раз
-        (или после смены домена/токена).
-      </p>
-      <Button onClick={onClick} disabled={busy} size="sm">
-        {busy ? "…" : "Зарегистрировать webhook"}
-      </Button>
-      {info && (
-        <pre className="text-xs text-muted-foreground whitespace-pre-wrap break-all">{info}</pre>
-      )}
-    </section>
-  );
-}
 
 
 export const Route = createFileRoute("/admin/settings")({
@@ -287,7 +246,7 @@ function SettingsPage() {
   return (
     <div className="max-w-3xl space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Настройки</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Быстрые ответы</h1>
         <p className="text-sm text-muted-foreground">
           Быстрые ответы оператора для сервиса{" "}
           <span className="font-medium text-foreground">{SERVICE_LABELS[svc.service]}</span>.
@@ -295,7 +254,7 @@ function SettingsPage() {
         </p>
       </div>
 
-      {isAdmin && <TelegramSetupBlock />}
+
 
 
 
