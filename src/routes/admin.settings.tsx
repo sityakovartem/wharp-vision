@@ -246,7 +246,7 @@ function SettingsPage() {
   return (
     <div className="max-w-3xl space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Настройки</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Быстрые ответы</h1>
         <p className="text-sm text-muted-foreground">
           Быстрые ответы оператора для сервиса{" "}
           <span className="font-medium text-foreground">{SERVICE_LABELS[svc.service]}</span>.
@@ -254,7 +254,7 @@ function SettingsPage() {
         </p>
       </div>
 
-      {isAdmin && <TelegramSetupBlock />}
+
 
 
 
