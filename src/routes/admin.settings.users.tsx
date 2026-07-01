@@ -462,39 +462,53 @@ function CreateDialog({
               onChange={(e) => setPw(e.target.value)}
             />
           </div>
-          <label className="flex items-center gap-2 text-sm cursor-pointer">
-            <input
-              type="checkbox"
-              checked={isAdmin}
-              onChange={(e) => setIsAdmin(e.target.checked)}
-              className="h-4 w-4"
-            />
-            <Shield className="h-3.5 w-3.5" /> Администратор
-          </label>
           <div>
-            <div className="text-xs text-muted-foreground mb-1.5">
-              Оператор сервисов
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {SERVICES.map((s) => {
-                const active = services.includes(s);
-                return (
-                  <button
-                    key={s}
-                    type="button"
-                    onClick={() => toggleService(s)}
-                    className={`px-3 py-1.5 rounded-md text-sm border transition-colors ${
-                      active
-                        ? "bg-primary text-primary-foreground border-primary"
-                        : "bg-background border-border text-muted-foreground hover:text-foreground"
-                    }`}
-                  >
-                    {SERVICE_LABELS[s]}
-                  </button>
-                );
-              })}
+            <div className="text-xs text-muted-foreground mb-1.5">Роль</div>
+            <div className="inline-flex rounded-lg bg-muted p-0.5">
+              <button
+                type="button"
+                onClick={() => setIsAdmin(true)}
+                className={`flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-md transition-colors ${
+                  isAdmin ? "bg-background shadow-sm font-medium" : "text-muted-foreground"
+                }`}
+              >
+                <Shield className="h-3.5 w-3.5" /> Администратор
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsAdmin(false)}
+                className={`flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-md transition-colors ${
+                  !isAdmin ? "bg-background shadow-sm font-medium" : "text-muted-foreground"
+                }`}
+              >
+                <UserIcon className="h-3.5 w-3.5" /> Оператор
+              </button>
             </div>
           </div>
+          {!isAdmin && (
+            <div>
+              <div className="text-xs text-muted-foreground mb-1.5">Сервисы оператора</div>
+              <div className="flex flex-wrap gap-1.5">
+                {SERVICES.map((s) => {
+                  const active = services.includes(s);
+                  return (
+                    <button
+                      key={s}
+                      type="button"
+                      onClick={() => toggleService(s)}
+                      className={`px-3 py-1.5 rounded-md text-sm border transition-colors ${
+                        active
+                          ? "bg-primary text-primary-foreground border-primary"
+                          : "bg-background border-border text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      {SERVICE_LABELS[s]}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
         <DialogFooter className="gap-2">
           <Button variant="ghost" onClick={() => onOpenChange(false)}>
