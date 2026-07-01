@@ -470,6 +470,14 @@ function CreateDialog({
         </DialogHeader>
         <div className="space-y-3">
           <div>
+            <div className="text-xs text-muted-foreground mb-1">Имя</div>
+            <Input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Например, Иван"
+            />
+          </div>
+          <div>
             <div className="text-xs text-muted-foreground mb-1">Email</div>
             <Input
               type="email"
