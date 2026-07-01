@@ -302,7 +302,22 @@ function StatsPage() {
           <h1 className="text-2xl font-semibold tracking-tight">Статистика</h1>
           <p className="text-sm text-muted-foreground">всего обращений: {summary.total}</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Select value={operatorId} onValueChange={setOperatorId}>
+            <SelectTrigger className="h-9 w-[180px] gap-1.5">
+              <Users className="h-4 w-4" />
+              <SelectValue placeholder="Все сотрудники" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Все сотрудники</SelectItem>
+              <SelectItem value="none">Без оператора</SelectItem>
+              {operatorOptions.map((o) => (
+                <SelectItem key={o.id} value={o.id}>
+                  {o.email} {o.count > 0 && `(${o.count})`}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
           {presets.map((p) => (
             <Button
               key={p.days}
@@ -336,6 +351,7 @@ function StatsPage() {
           </Popover>
         </div>
       </div>
+
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <StatCard
