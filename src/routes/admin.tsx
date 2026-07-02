@@ -6,8 +6,11 @@ import {
   useNavigate,
   useRouterState,
 } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { heartbeat } from "@/lib/activity.functions";
+
 import {
   Sheet,
   SheetContent,
@@ -99,6 +102,26 @@ function AdminLayout() {
       sub.subscription.unsubscribe();
     };
   }, [navigate]);
+
+  const ping = useServerFn(heartbeat);
+  useEffect(() => {
+    if (guard !== "ok") return;
+    let stopped = false;
+    const tick = () => {
+      if (stopped || document.visibilityState !== "visible") return;
+      ping().catch(() => {});
+    };
+    tick();
+    const id = window.setInterval(tick, 60_000);
+    const onVis = () => tick();
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      stopped = true;
+      window.clearInterval(id);
+      document.removeEventListener("visibilitychange", onVis);
+    };
+  }, [guard, ping]);
+
 
   const signOut = async () => {
     await supabase.auth.signOut();
