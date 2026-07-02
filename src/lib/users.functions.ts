@@ -272,3 +272,15 @@ export const listStaffBasic = createServerFn({ method: "GET" })
       return { id: u.id, email: u.email ?? "", display_name };
     });
   });
+
+export const reassignTicketOperator = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { ticket_id: string; new_operator: string | null }) => d)
+  .handler(async ({ context, data }) => {
+    const { error } = await context.supabase.rpc("reassign_ticket", {
+      _ticket_id: data.ticket_id,
+      _new_operator: data.new_operator,
+    });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
