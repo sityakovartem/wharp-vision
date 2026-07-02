@@ -12,7 +12,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { Plus, Trash2, KeyRound, Save, Shield, Loader2, Eye, EyeOff, Copy, User as UserIcon, History, Clock, Globe } from "lucide-react";
+import { Plus, Trash2, KeyRound, Save, Shield, Loader2, Eye, EyeOff, Copy, User as UserIcon, History, Clock, Globe, Smartphone, Monitor, Tablet } from "lucide-react";
 import { SERVICES, SERVICE_LABELS, type ServiceKey } from "@/lib/services";
 import {
   listUsers,
@@ -427,6 +427,16 @@ function UserCard({
   );
 }
 
+function detectDevice(uas: string[]): { label: string; Icon: typeof Smartphone; cls: string } {
+  const ua = (uas.find(Boolean) ?? "").toLowerCase();
+  if (!ua) return { label: "неизвестно", Icon: Monitor, cls: "bg-muted text-muted-foreground" };
+  if (/ipad|tablet|playbook|silk/.test(ua))
+    return { label: "планшет", Icon: Tablet, cls: "bg-violet-500/10 text-violet-600 dark:text-violet-400" };
+  if (/mobi|iphone|android|phone|ipod|blackberry|opera mini/.test(ua))
+    return { label: "смартфон", Icon: Smartphone, cls: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" };
+  return { label: "десктоп", Icon: Monitor, cls: "bg-sky-500/10 text-sky-600 dark:text-sky-400" };
+}
+
 function ActivityHistory({ userId, userName }: { userId: string; userName: string }) {
   const load = useServerFn(getUserActivity);
   const [open, setOpen] = useState(false);
@@ -535,15 +545,23 @@ function ActivityHistory({ userId, userName }: { userId: string; userName: strin
                       <span className="text-muted-foreground tabular-nums">{dur(dayMin)}</span>
                     </div>
                     <div className="rounded-lg border border-border divide-y divide-border">
-                      {list.map((s, i) => (
+                      {list.map((s, i) => {
+                        const device = detectDevice(s.user_agents);
+                        return (
                         <div key={i} className="p-2.5 text-xs space-y-1">
                           <div className="flex items-center justify-between gap-2 flex-wrap">
                             <span className="font-mono tabular-nums flex items-center gap-1.5">
                               <Clock className="h-3 w-3 text-sky-500" />
                               {fmt(s.started_at)} → {fmt(s.ended_at)}
                             </span>
-                            <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary font-medium">
-                              {dur(s.minutes)}
+                            <span className="flex items-center gap-1.5">
+                              <span className={`flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium ${device.cls}`}>
+                                <device.Icon className="h-3 w-3" />
+                                {device.label}
+                              </span>
+                              <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary font-medium">
+                                {dur(s.minutes)}
+                              </span>
                             </span>
                           </div>
                           {s.ips.length > 0 && (
@@ -553,7 +571,8 @@ function ActivityHistory({ userId, userName }: { userId: string; userName: strin
                             </div>
                           )}
                         </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   </div>
                 );
