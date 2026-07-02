@@ -61,6 +61,7 @@ type Ticket = {
   created_at: string;
   closed_at: string | null;
   first_response_at: string | null;
+  operator_id: string | null;
   rating: number | null;
   rating_comment: string | null;
   client_id: string | null;
