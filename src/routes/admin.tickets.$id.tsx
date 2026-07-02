@@ -33,7 +33,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { formatMskSmart, formatMskTime } from "@/lib/time";
 import { useServerFn } from "@tanstack/react-start";
-import { relayOperatorMessage, relayTicketClosed } from "@/lib/telegram.functions";
+import { relayOperatorMessage, relayTicketClosed, reopenTicket } from "@/lib/telegram.functions";
 import { listStaffBasic, reassignTicketOperator, type StaffBasic } from "@/lib/users.functions";
 import {
   Select,
