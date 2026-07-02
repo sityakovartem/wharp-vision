@@ -247,6 +247,27 @@ export type Database = {
         }
         Relationships: []
       }
+      user_activity: {
+        Row: {
+          ip: string | null
+          minute: string
+          user_agent: string | null
+          user_id: string
+        }
+        Insert: {
+          ip?: string | null
+          minute: string
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          ip?: string | null
+          minute?: string
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_credentials: {
         Row: {
           password: string
@@ -298,6 +319,16 @@ export type Database = {
         Args: { _service: string; _user_id: string }
         Returns: boolean
       }
+      get_user_activity_daily: {
+        Args: { _from: string; _to: string }
+        Returns: {
+          first_seen: string
+          last_seen: string
+          minutes_online: number
+          tickets_closed: number
+          user_id: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -307,6 +338,10 @@ export type Database = {
       }
       operator_service: { Args: { _user_id: string }; Returns: string }
       operator_services: { Args: { _user_id: string }; Returns: string[] }
+      record_user_activity: {
+        Args: { _ip: string; _ua: string }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "operator" | "admin"
