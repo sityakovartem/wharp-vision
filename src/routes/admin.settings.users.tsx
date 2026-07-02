@@ -427,7 +427,99 @@ function UserCard({
   );
 }
 
+function ActivityHistory({ userId }: { userId: string }) {
+  const load = useServerFn(getUserActivity);
+  const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [sessions, setSessions] = useState<UserSession[] | null>(null);
+
+  const toggle = async () => {
+    const next = !open;
+    setOpen(next);
+    if (next && sessions === null) {
+      setLoading(true);
+      try {
+        const r = await load({ data: { user_id: userId, days: 14 } });
+        setSessions(r.sessions);
+      } catch (e) {
+        toast.error(e instanceof Error ? e.message : "Ошибка");
+      } finally {
+        setLoading(false);
+      }
+    }
+  };
+
+  const fmt = (iso: string) =>
+    new Date(iso).toLocaleString("ru-RU", {
+      day: "2-digit",
+      month: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  const dur = (m: number) => {
+    const h = Math.floor(m / 60);
+    const mm = m % 60;
+    return h ? `${h}ч ${mm}м` : `${mm}м`;
+  };
+  const totalMin = sessions?.reduce((s, x) => s + x.minutes, 0) ?? 0;
+
+  return (
+    <div className="border-t border-border pt-3">
+      <button
+        type="button"
+        onClick={toggle}
+        className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
+      >
+        <History className="h-3.5 w-3.5" />
+        История входов и активность (14 дней)
+        <ChevronDown
+          className={`h-3.5 w-3.5 transition-transform ${open ? "rotate-180" : ""}`}
+        />
+      </button>
+      {open && (
+        <div className="mt-2 space-y-2">
+          {loading ? (
+            <div className="py-3 text-center text-muted-foreground">
+              <Loader2 className="h-4 w-4 animate-spin inline" />
+            </div>
+          ) : !sessions || sessions.length === 0 ? (
+            <p className="text-xs text-muted-foreground italic">
+              Нет данных об активности
+            </p>
+          ) : (
+            <>
+              <div className="text-[11px] text-muted-foreground">
+                Всего сессий: {sessions.length} · суммарно онлайн: {dur(totalMin)}
+              </div>
+              <div className="max-h-64 overflow-y-auto rounded-md border border-border divide-y divide-border">
+                {sessions.map((s, i) => (
+                  <div key={i} className="p-2 text-xs space-y-0.5">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <span className="font-mono tabular-nums">
+                        {fmt(s.started_at)} → {fmt(s.ended_at)}
+                      </span>
+                      <span className="px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
+                        {dur(s.minutes)}
+                      </span>
+                    </div>
+                    {s.ips.length > 0 && (
+                      <div className="text-muted-foreground">
+                        IP: <span className="font-mono">{s.ips.join(", ")}</span>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function CreateDialog({
+
   open,
   onOpenChange,
   onCreate,
