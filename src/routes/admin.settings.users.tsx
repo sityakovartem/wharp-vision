@@ -427,6 +427,16 @@ function UserCard({
   );
 }
 
+function detectDevice(uas: string[]): { label: string; Icon: typeof Smartphone; cls: string } {
+  const ua = (uas.find(Boolean) ?? "").toLowerCase();
+  if (!ua) return { label: "неизвестно", Icon: Monitor, cls: "bg-muted text-muted-foreground" };
+  if (/ipad|tablet|playbook|silk/.test(ua))
+    return { label: "планшет", Icon: Tablet, cls: "bg-violet-500/10 text-violet-600 dark:text-violet-400" };
+  if (/mobi|iphone|android|phone|ipod|blackberry|opera mini/.test(ua))
+    return { label: "смартфон", Icon: Smartphone, cls: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" };
+  return { label: "десктоп", Icon: Monitor, cls: "bg-sky-500/10 text-sky-600 dark:text-sky-400" };
+}
+
 function ActivityHistory({ userId, userName }: { userId: string; userName: string }) {
   const load = useServerFn(getUserActivity);
   const [open, setOpen] = useState(false);
