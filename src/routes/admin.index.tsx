@@ -103,6 +103,27 @@ function TicketsBoard() {
   const [topic, setTopic] = useState<string>("all");
   const [sort, setSort] = useState<SortKey>("activity");
   const [refreshing, setRefreshing] = useState(false);
+  const [meId, setMeId] = useState<string | null>(null);
+  const [canSeeAll, setCanSeeAll] = useState(false);
+
+  useEffect(() => {
+    (async () => {
+      const { data: u } = await supabase.auth.getUser();
+      const uid = u.user?.id ?? null;
+      setMeId(uid);
+      if (!uid) {
+        setCanSeeAll(false);
+        return;
+      }
+      const [{ data: roles }, { data: flags }] = await Promise.all([
+        supabase.from("user_roles").select("role").eq("user_id", uid),
+        supabase.from("user_flags").select("is_senior").eq("user_id", uid).maybeSingle(),
+      ]);
+      const isAdmin = (roles ?? []).some((r) => r.role === "admin");
+      const isSenior = !!flags?.is_senior;
+      setCanSeeAll(isAdmin || isSenior);
+    })();
+  }, []);
 
   const load = useCallback(async () => {
     if (!svc.ready) return;
