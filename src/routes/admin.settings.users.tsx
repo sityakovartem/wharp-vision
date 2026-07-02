@@ -257,6 +257,15 @@ function UserCard({
               {isAdmin ? <Shield className="h-3 w-3" /> : <UserIcon className="h-3 w-3" />}
               {isAdmin ? "администратор" : "оператор"}
             </Badge>
+            {!isAdmin && user.is_senior && (
+              <Badge
+                variant="outline"
+                className="text-[10px] shrink-0 gap-1 border-amber-500/40 text-amber-700 bg-amber-500/10"
+              >
+                <Crown className="h-3 w-3" />
+                старший
+              </Badge>
+            )}
           </div>
           <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-0.5 text-xs items-center">
             <span className="text-muted-foreground">Логин:</span>
