@@ -93,9 +93,37 @@ function OperatorChat() {
   const [replies, setReplies] = useState<QuickReply[]>([]);
   const [showReplies, setShowReplies] = useState(false);
   const [pending, setPending] = useState<File[]>([]);
+  const [meId, setMeId] = useState<string | null>(null);
+  const [canSeeAll, setCanSeeAll] = useState<boolean | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    (async () => {
+      const { data: u } = await supabase.auth.getUser();
+      const uid = u.user?.id ?? null;
+      setMeId(uid);
+      if (!uid) {
+        setCanSeeAll(false);
+        return;
+      }
+      const [{ data: roles }, { data: flags }] = await Promise.all([
+        supabase.from("user_roles").select("role").eq("user_id", uid),
+        supabase.from("user_flags").select("is_senior").eq("user_id", uid).maybeSingle(),
+      ]);
+      const isAdmin = (roles ?? []).some((r) => r.role === "admin");
+      setCanSeeAll(isAdmin || !!flags?.is_senior);
+    })();
+  }, []);
+
+  const forbidden =
+    ticket !== null &&
+    canSeeAll === false &&
+    meId !== null &&
+    ticket.status !== "closed" &&
+    ticket.operator_id !== null &&
+    ticket.operator_id !== meId;
 
   const MAX_FILE_SIZE = 10 * 1024 * 1024;
   const MAX_FILES = 5;
