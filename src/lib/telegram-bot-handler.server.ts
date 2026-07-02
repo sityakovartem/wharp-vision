@@ -365,6 +365,22 @@ async function handleCallback(
     return;
   }
 
+  if (data.startsWith("topicpg:")) {
+    const rest = data.slice("topicpg:".length);
+    if (rest === "noop") {
+      await tgAnswerCallback(bot, cb.id);
+      return;
+    }
+    const page = Number(rest);
+    if (!Number.isFinite(page)) {
+      await tgAnswerCallback(bot, cb.id);
+      return;
+    }
+    await tgEditReplyMarkup(bot, chatId, messageId, topicsKeyboard(TOPICS, page));
+    await tgAnswerCallback(bot, cb.id);
+    return;
+  }
+
   if (data.startsWith("topic:")) {
     const idx = Number(data.slice("topic:".length));
     const topic = TOPICS[idx];
