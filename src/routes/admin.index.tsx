@@ -199,6 +199,10 @@ function TicketsBoard() {
     if (!tickets) return null;
     const lowered = q.trim().toLowerCase();
     const result = tickets.filter((t) => {
+      // регулярный оператор видит только свободные и свои тикеты (закрытые видны всем со стороны сервиса)
+      if (!canSeeAll && t.status !== "closed" && t.operator_id && t.operator_id !== meId) {
+        return false;
+      }
       if (topic !== "all" && (t.topic ?? "") !== topic) return false;
       if (!lowered) return true;
       return (
