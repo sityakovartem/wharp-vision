@@ -129,17 +129,29 @@ export async function tgEditReplyMarkup(
   });
 }
 
-// Builds inline keyboard for topic selection (2 columns).
-export function topicsKeyboard(topics: readonly string[]): ReplyMarkup {
-  const rows: { text: string; callback_data: string }[][] = [];
-  for (let i = 0; i < topics.length; i += 2) {
-    const row = [topics[i], topics[i + 1]]
-      .filter((t): t is string => Boolean(t))
-      .map((t, j) => ({
-        text: t,
-        callback_data: `topic:${i + j}`,
-      }));
-    rows.push(row);
+// Builds inline keyboard for topic selection: one topic per row + pagination.
+export const TOPICS_PAGE_SIZE = 8;
+export function topicsKeyboard(topics: readonly string[], page = 0): ReplyMarkup {
+  const pageSize = TOPICS_PAGE_SIZE;
+  const totalPages = Math.max(1, Math.ceil(topics.length / pageSize));
+  const current = Math.min(Math.max(0, page), totalPages - 1);
+  const start = current * pageSize;
+  const slice = topics.slice(start, start + pageSize);
+  const rows: { text: string; callback_data: string }[][] = slice.map((t, j) => [
+    { text: t, callback_data: `topic:${start + j}` },
+  ]);
+  if (totalPages > 1) {
+    const nav: { text: string; callback_data: string }[] = [];
+    nav.push({
+      text: current > 0 ? "‹ Назад" : " ",
+      callback_data: current > 0 ? `topicpg:${current - 1}` : "topicpg:noop",
+    });
+    nav.push({ text: `${current + 1}/${totalPages}`, callback_data: "topicpg:noop" });
+    nav.push({
+      text: current < totalPages - 1 ? "Вперёд ›" : " ",
+      callback_data: current < totalPages - 1 ? `topicpg:${current + 1}` : "topicpg:noop",
+    });
+    rows.push(nav);
   }
   return { inline_keyboard: rows };
 }
