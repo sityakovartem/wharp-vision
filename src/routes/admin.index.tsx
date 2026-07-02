@@ -225,7 +225,7 @@ function TicketsBoard() {
       sorted.sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1));
     }
     return sorted;
-  }, [tickets, q, topic, metas, sort]);
+  }, [tickets, q, topic, metas, sort, meId, canSeeAll]);
 
   const grouped = useMemo(() => {
     const g: Record<ColumnKey, Ticket[]> = {
