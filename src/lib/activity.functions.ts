@@ -20,11 +20,12 @@ export const heartbeat = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const ip = clientIp();
-    const ua = getRequestHeader("user-agent") ?? null;
+    const ua = getRequestHeader("user-agent") ?? "";
     const { error } = await context.supabase.rpc("record_user_activity", {
-      _ip: ip,
+      _ip: ip ?? "",
       _ua: ua,
     });
+
     if (error) throw new Error(error.message);
     return { ok: true };
   });
