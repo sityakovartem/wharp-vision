@@ -6,8 +6,11 @@ import {
   useNavigate,
   useRouterState,
 } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { heartbeat } from "@/lib/activity.functions";
+
 import {
   Sheet,
   SheetContent,
