@@ -109,11 +109,12 @@ function ArchivePage() {
                     </Link>
                   </td>
                   <td className="px-3 py-2 max-w-[260px] truncate">{t.topic || t.subject || "—"}</td>
-                  {svc.isAdmin && (
+                  {svc.availableServices.length > 1 && (
                     <td className="px-3 py-2 text-xs">
                       <Badge variant="secondary">{SERVICE_LABELS[t.service as keyof typeof SERVICE_LABELS] ?? t.service}</Badge>
                     </td>
                   )}
+
                   <td className="px-3 py-2 text-xs">
                     {t.telegram_username ? `@${t.telegram_username}` : t.telegram_chat_id ? `id:${t.telegram_chat_id}` : "—"}
                   </td>
