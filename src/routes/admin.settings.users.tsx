@@ -535,15 +535,23 @@ function ActivityHistory({ userId, userName }: { userId: string; userName: strin
                       <span className="text-muted-foreground tabular-nums">{dur(dayMin)}</span>
                     </div>
                     <div className="rounded-lg border border-border divide-y divide-border">
-                      {list.map((s, i) => (
+                      {list.map((s, i) => {
+                        const device = detectDevice(s.user_agents);
+                        return (
                         <div key={i} className="p-2.5 text-xs space-y-1">
                           <div className="flex items-center justify-between gap-2 flex-wrap">
                             <span className="font-mono tabular-nums flex items-center gap-1.5">
                               <Clock className="h-3 w-3 text-sky-500" />
                               {fmt(s.started_at)} → {fmt(s.ended_at)}
                             </span>
-                            <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary font-medium">
-                              {dur(s.minutes)}
+                            <span className="flex items-center gap-1.5">
+                              <span className={`flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium ${device.cls}`}>
+                                <device.Icon className="h-3 w-3" />
+                                {device.label}
+                              </span>
+                              <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary font-medium">
+                                {dur(s.minutes)}
+                              </span>
                             </span>
                           </div>
                           {s.ips.length > 0 && (
@@ -553,7 +561,8 @@ function ActivityHistory({ userId, userName }: { userId: string; userName: strin
                             </div>
                           )}
                         </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   </div>
                 );
