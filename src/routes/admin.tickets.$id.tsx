@@ -97,9 +97,11 @@ function OperatorChat() {
   const [pending, setPending] = useState<File[]>([]);
   const [meId, setMeId] = useState<string | null>(null);
   const [canSeeAll, setCanSeeAll] = useState<boolean | null>(null);
+  const [staff, setStaff] = useState<Map<string, StaffBasic>>(new Map());
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
+  const loadStaff = useServerFn(listStaffBasic);
 
   useEffect(() => {
     (async () => {
