@@ -357,6 +357,10 @@ export type Database = {
       is_senior: { Args: { _user_id: string }; Returns: boolean }
       operator_service: { Args: { _user_id: string }; Returns: string }
       operator_services: { Args: { _user_id: string }; Returns: string[] }
+      reassign_ticket: {
+        Args: { _new_operator: string; _ticket_id: string }
+        Returns: undefined
+      }
       record_user_activity: {
         Args: { _ip: string; _ua: string }
         Returns: undefined
