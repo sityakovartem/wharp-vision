@@ -155,6 +155,7 @@ function OperatorChat() {
 
   const relayToTg = useServerFn(relayOperatorMessage);
   const relayClosedToTg = useServerFn(relayTicketClosed);
+  const reopenFn = useServerFn(reopenTicket);
 
 
 
