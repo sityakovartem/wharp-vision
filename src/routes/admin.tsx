@@ -283,9 +283,9 @@ function AdminLayout() {
             </nav>
           </div>
           <div className="hidden sm:flex items-center gap-1 shrink-0">
-            {svc.ready && svc.isAdmin && (
+            {svc.ready && svc.availableServices.length > 1 && (
               <div className="flex items-center rounded-md border border-border bg-background p-0.5 mr-1">
-                {SERVICES.map((s) => (
+                {svc.availableServices.map((s) => (
                   <button
                     key={s}
                     onClick={() => svc.setService(s)}
@@ -301,11 +301,12 @@ function AdminLayout() {
                 ))}
               </div>
             )}
-            {svc.ready && !svc.isAdmin && svc.operatorService && (
+            {svc.ready && svc.availableServices.length === 1 && (
               <span className="inline-block text-xs font-medium px-2 py-1 rounded-md bg-muted text-foreground mr-1">
-                {SERVICE_LABELS[svc.operatorService]}
+                {SERVICE_LABELS[svc.availableServices[0]]}
               </span>
             )}
+
             <Button
               variant="ghost"
               size="icon"
