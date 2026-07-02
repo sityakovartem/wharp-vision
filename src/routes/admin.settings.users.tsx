@@ -158,6 +158,15 @@ function UsersPage() {
                   toast.error(e instanceof Error ? e.message : "Ошибка");
                 }
               }}
+              onToggleSenior={async (v) => {
+                try {
+                  await setSenior({ data: { user_id: u.id, is_senior: v } });
+                  toast.success(v ? "Назначен старшим оператором" : "Статус старшего снят");
+                  load();
+                } catch (e) {
+                  toast.error(e instanceof Error ? e.message : "Ошибка");
+                }
+              }}
             />
           ))}
         </ul>
