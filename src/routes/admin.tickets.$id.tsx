@@ -410,6 +410,65 @@ function OperatorChat() {
       <div className="lg:order-2 contents lg:block">
         <aside className="rounded-2xl bg-card border border-border p-3 sm:p-4 grid grid-cols-2 lg:grid-cols-1 gap-x-3 gap-y-3 sm:gap-y-4 h-fit">
           <div className="col-span-2 lg:col-span-1">
+            <div className="text-xs uppercase tracking-wider text-muted-foreground mb-1.5 flex items-center gap-1">
+              <UserCircle2 className="h-3 w-3" /> Исполнитель
+            </div>
+            {canSeeAll && !isClosed ? (
+              <Select
+                value={ticket.operator_id ?? "__none"}
+                disabled={reassigning}
+                onValueChange={async (v) => {
+                  const next = v === "__none" ? null : v;
+                  if (next === ticket.operator_id) return;
+                  setReassigning(true);
+                  try {
+                    await reassignFn({ data: { ticket_id: ticket.id, new_operator: next } });
+                    setTicket((prev) => (prev ? { ...prev, operator_id: next } : prev));
+                    toast.success("Исполнитель обновлён");
+                  } catch (e: any) {
+                    toast.error(e?.message || "Не удалось назначить");
+                  } finally {
+                    setReassigning(false);
+                  }
+                }}
+              >
+                <SelectTrigger className="h-9 text-sm">
+                  <SelectValue placeholder="Не назначен" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__none">— свободен —</SelectItem>
+                  {Array.from(staff.values())
+                    .sort((a, b) =>
+                      (a.display_name || a.email).localeCompare(b.display_name || b.email),
+                    )
+                    .map((s) => (
+                      <SelectItem key={s.id} value={s.id}>
+                        {s.display_name || s.email}
+                        {s.id === meId ? " (вы)" : ""}
+                      </SelectItem>
+                    ))}
+                </SelectContent>
+              </Select>
+            ) : ticket.operator_id ? (
+              (() => {
+                const s = staff.get(ticket.operator_id);
+                const name = s?.display_name || s?.email || `${ticket.operator_id.slice(0, 8)}…`;
+                const mine = ticket.operator_id === meId;
+                return (
+                  <Badge
+                    variant={mine ? "default" : "secondary"}
+                    className="max-w-full truncate"
+                    title={name}
+                  >
+                    {mine ? `Вы · ${name}` : name}
+                  </Badge>
+                );
+              })()
+            ) : (
+              <Badge variant="outline">не назначен</Badge>
+            )}
+          </div>
+          <div className="col-span-2 lg:col-span-1">
             <div className="text-xs uppercase tracking-wider text-muted-foreground mb-1.5">
               ID клиента
             </div>
