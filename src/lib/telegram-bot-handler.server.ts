@@ -181,9 +181,16 @@ async function handleMessage(
   const isClose = text === "/close" || text === CLOSE_BUTTON;
 
   if (isStart) {
+    const open = await findOpenTicket(admin, bot, chatId);
+    if (open) {
+      await warnAlreadyOpen(bot, chatId);
+      await setSession(admin, bot, chatId, { state: "chatting" });
+      return;
+    }
     await startFlow(admin, bot, chatId);
     return;
   }
+
 
   if (isClose) {
     const open = await findOpenTicket(admin, bot, chatId);
