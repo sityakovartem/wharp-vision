@@ -567,3 +567,105 @@ function Card({
     </div>
   );
 }
+
+function ActivityByDay({ nameById }: { nameById: Map<string, string> }) {
+  const load = useServerFn(getActivityDaily);
+  const [today, setToday] = useState<ActivityDailyRow[] | null>(null);
+  const [yesterday, setYesterday] = useState<ActivityDailyRow[] | null>(null);
+  const [tab, setTab] = useState<"today" | "yesterday">("today");
+
+  useEffect(() => {
+    const now = new Date();
+    const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const startYest = new Date(startToday.getTime() - 86400_000);
+    const endToday = new Date(startToday.getTime() + 86400_000);
+
+    (async () => {
+      try {
+        const [t, y] = await Promise.all([
+          load({ data: { from: startToday.toISOString(), to: endToday.toISOString() } }),
+          load({ data: { from: startYest.toISOString(), to: startToday.toISOString() } }),
+        ]);
+        setToday(t);
+        setYesterday(y);
+      } catch {
+        setToday([]);
+        setYesterday([]);
+      }
+    })();
+  }, [load]);
+
+  const rows = tab === "today" ? today : yesterday;
+  const dur = (m: number) => {
+    const h = Math.floor(m / 60);
+    const mm = m % 60;
+    return h ? `${h}ч ${mm}м` : `${mm}м`;
+  };
+
+  return (
+    <Card title="Активность сотрудников">
+      <div className="inline-flex rounded-lg bg-muted p-0.5 mb-3">
+        {(["today", "yesterday"] as const).map((k) => (
+          <button
+            key={k}
+            onClick={() => setTab(k)}
+            className={cn(
+              "px-3 py-1.5 text-xs rounded-md transition-colors",
+              tab === k ? "bg-background shadow-sm font-medium" : "text-muted-foreground",
+            )}
+          >
+            {k === "today" ? "Сегодня" : "Вчера"}
+          </button>
+        ))}
+      </div>
+      {!rows ? (
+        <div className="py-6 text-center text-muted-foreground text-sm">Загрузка…</div>
+      ) : rows.length === 0 ? (
+        <p className="text-sm text-muted-foreground">Нет активности</p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="text-xs text-muted-foreground">
+              <tr className="border-b border-border">
+                <th className="text-left py-2 px-2 font-medium">Сотрудник</th>
+                <th className="text-left py-2 px-2 font-medium">Онлайн</th>
+                <th className="text-left py-2 px-2 font-medium">Первый пинг</th>
+                <th className="text-left py-2 px-2 font-medium">Последний пинг</th>
+                <th className="text-right py-2 px-2 font-medium">Закрыто тикетов</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[...rows]
+                .sort((a, b) => b.minutes_online - a.minutes_online)
+                .map((r) => (
+                  <tr key={r.user_id} className="border-b border-border/50">
+                    <td className="py-2 px-2">
+                      {nameById.get(r.user_id) ?? r.user_id.slice(0, 8)}
+                    </td>
+                    <td className="py-2 px-2 tabular-nums">{dur(r.minutes_online)}</td>
+                    <td className="py-2 px-2 text-xs text-muted-foreground tabular-nums">
+                      {r.first_seen
+                        ? new Date(r.first_seen).toLocaleTimeString("ru-RU", {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })
+                        : "—"}
+                    </td>
+                    <td className="py-2 px-2 text-xs text-muted-foreground tabular-nums">
+                      {r.last_seen
+                        ? new Date(r.last_seen).toLocaleTimeString("ru-RU", {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })
+                        : "—"}
+                    </td>
+                    <td className="py-2 px-2 text-right tabular-nums">{r.tickets_closed}</td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </Card>
+  );
+}
