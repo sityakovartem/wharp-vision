@@ -543,26 +543,6 @@ function OperatorChat() {
                 #{ticket.id.slice(0, 8)} • {formatMskSmart(ticket.created_at)}
               </div>
             </div>
-            {ticket.operator_id ? (
-              (() => {
-                const s = staff.get(ticket.operator_id);
-                const name = s?.display_name || s?.email || `${ticket.operator_id.slice(0, 8)}…`;
-                const mine = ticket.operator_id === meId;
-                return (
-                  <Badge
-                    variant={mine ? "default" : "secondary"}
-                    className="shrink-0 hidden sm:inline-flex max-w-[180px] truncate"
-                    title={`Ведёт: ${name}`}
-                  >
-                    {mine ? "Вы" : name}
-                  </Badge>
-                );
-              })()
-            ) : (
-              <Badge variant="outline" className="shrink-0 hidden sm:inline-flex">
-                свободен
-              </Badge>
-            )}
           </div>
           {!isClosed ? (
             <AlertDialog>
