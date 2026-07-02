@@ -11,6 +11,7 @@ export type UserRow = {
   created_at: string;
   last_sign_in_at: string | null;
   is_admin: boolean;
+  is_senior: boolean;
   operator_services: Service[];
   password: string | null;
 };
