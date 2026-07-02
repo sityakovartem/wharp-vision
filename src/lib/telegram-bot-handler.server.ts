@@ -154,7 +154,6 @@ async function closeOpenTickets(admin: Admin, bot: BotKey, chatId: number): Prom
 }
 
 async function startFlow(admin: Admin, bot: BotKey, chatId: number): Promise<void> {
-  await closeOpenTickets(admin, bot, chatId);
   await setSession(admin, bot, chatId, { state: "awaiting_topic" });
   await tgSendMessage(
     bot,
@@ -163,6 +162,16 @@ async function startFlow(admin: Admin, bot: BotKey, chatId: number): Promise<voi
     { reply_markup: topicsKeyboard(TOPICS) },
   );
 }
+
+async function warnAlreadyOpen(bot: BotKey, chatId: number): Promise<void> {
+  await tgSendMessage(
+    bot,
+    chatId,
+    "У вас уже есть открытое обращение. Сначала закройте его — кнопкой «❌ Закрыть обращение» ниже или командой /close.",
+    { reply_markup: chattingKeyboard() },
+  );
+}
+
 
 async function handleMessage(
   admin: Admin,
