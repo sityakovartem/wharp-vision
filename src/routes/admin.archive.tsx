@@ -32,7 +32,7 @@ function ArchivePage() {
     setLoading(true);
     try {
       const r = await fetchRows({
-        data: { service: svc.isAdmin ? svc.service : undefined, q, offset, limit: PAGE },
+        data: { service: svc.service, q, offset, limit: PAGE },
       });
       setRows(r.rows);
       setTotal(r.total);
@@ -42,7 +42,8 @@ function ArchivePage() {
     } finally {
       setLoading(false);
     }
-  }, [fetchRows, svc.ready, svc.isAdmin, svc.service, q, offset]);
+  }, [fetchRows, svc.ready, svc.service, q, offset]);
+
 
   useEffect(() => { load(); }, [load]);
 
@@ -88,7 +89,7 @@ function ArchivePage() {
               <tr>
                 <th className="text-left px-3 py-2 font-medium">ID</th>
                 <th className="text-left px-3 py-2 font-medium">Тема</th>
-                {svc.isAdmin && <th className="text-left px-3 py-2 font-medium">Сервис</th>}
+                {svc.availableServices.length > 1 && <th className="text-left px-3 py-2 font-medium">Сервис</th>}
                 <th className="text-left px-3 py-2 font-medium">Клиент</th>
                 <th className="text-left px-3 py-2 font-medium">Создано</th>
                 <th className="text-left px-3 py-2 font-medium">Закрыто</th>
@@ -108,11 +109,12 @@ function ArchivePage() {
                     </Link>
                   </td>
                   <td className="px-3 py-2 max-w-[260px] truncate">{t.topic || t.subject || "—"}</td>
-                  {svc.isAdmin && (
+                  {svc.availableServices.length > 1 && (
                     <td className="px-3 py-2 text-xs">
                       <Badge variant="secondary">{SERVICE_LABELS[t.service as keyof typeof SERVICE_LABELS] ?? t.service}</Badge>
                     </td>
                   )}
+
                   <td className="px-3 py-2 text-xs">
                     {t.telegram_username ? `@${t.telegram_username}` : t.telegram_chat_id ? `id:${t.telegram_chat_id}` : "—"}
                   </td>
