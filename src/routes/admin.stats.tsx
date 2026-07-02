@@ -519,9 +519,12 @@ function StatsPage() {
           </div>
         )}
       </Card>
+
+      <ActivityByDay nameById={nameById} />
     </div>
   );
 }
+
 
 function StatCard({
   icon,
