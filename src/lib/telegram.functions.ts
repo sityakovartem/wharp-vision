@@ -88,3 +88,68 @@ export const relayTicketClosed = createServerFn({ method: "POST" })
 
     return { ok: true as const };
   });
+
+export const reopenTicket = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: { ticketId: string }) => data)
+  .handler(async ({ data, context }) => {
+    const { data: ticket, error } = await context.supabase
+      .from("support_tickets")
+      .select("id, status, closed_at, created_at, telegram_chat_id, telegram_bot, source")
+      .eq("id", data.ticketId)
+      .maybeSingle();
+    if (error) throw error;
+    if (!ticket) return { ok: false as const, reason: "not_found" as const };
+
+    if (ticket.source === "telegram" && ticket.telegram_chat_id && ticket.telegram_bot) {
+      const sinceIso = ticket.closed_at ?? ticket.created_at;
+      const { data: newer } = await context.supabase
+        .from("support_tickets")
+        .select("id")
+        .eq("telegram_chat_id", ticket.telegram_chat_id)
+        .eq("telegram_bot", ticket.telegram_bot)
+        .neq("id", ticket.id)
+        .gt("created_at", sinceIso)
+        .limit(1)
+        .maybeSingle();
+      if (newer) return { ok: false as const, reason: "newer_exists" as const };
+    }
+
+    const { error: updErr } = await context.supabase
+      .from("support_tickets")
+      .update({ status: "open", closed_at: null, updated_at: new Date().toISOString() })
+      .eq("id", data.ticketId);
+    if (updErr) throw updErr;
+
+    if (ticket.source === "telegram" && ticket.telegram_chat_id) {
+      const bot = ticket.telegram_bot;
+      if (bot === "horda" || bot === "hit") {
+        const { tgSendMessage, chattingKeyboard } = await import("./telegram.server");
+        const chatId = Number(ticket.telegram_chat_id);
+        await tgSendMessage(
+          bot,
+          chatId,
+          "🔄 Ваше обращение вновь открыто оператором. Продолжайте переписку — пишите сюда любые уточнения.",
+          { reply_markup: chattingKeyboard() },
+        );
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        await (supabaseAdmin as unknown as {
+          from: (t: string) => { upsert: (v: unknown, o?: unknown) => Promise<unknown> };
+        })
+          .from("telegram_sessions")
+          .upsert(
+            {
+              chat_id: chatId,
+              bot,
+              state: "chatting",
+              topic: null,
+              rated_ticket_id: null,
+              updated_at: new Date().toISOString(),
+            },
+            { onConflict: "chat_id,bot" },
+          );
+      }
+    }
+    return { ok: true as const };
+  });
+
