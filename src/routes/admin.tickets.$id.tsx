@@ -34,7 +34,15 @@ import {
 import { formatMskSmart, formatMskTime } from "@/lib/time";
 import { useServerFn } from "@tanstack/react-start";
 import { relayOperatorMessage, relayTicketClosed } from "@/lib/telegram.functions";
-import { listStaffBasic, type StaffBasic } from "@/lib/users.functions";
+import { listStaffBasic, reassignTicketOperator, type StaffBasic } from "@/lib/users.functions";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { UserCircle2 } from "lucide-react";
 
 
 export const Route = createFileRoute("/admin/tickets/$id")({
