@@ -5,8 +5,9 @@ export const SERVICES: ServiceKey[] = ["wharp", "horda", "hit"];
 export const SERVICE_LABELS: Record<ServiceKey, string> = {
   wharp: "Wharp",
   horda: "Хорда",
-  hit: "Hit",
+  hit: "✊hitvpn",
 };
+
 
 export function isServiceKey(v: unknown): v is ServiceKey {
   return v === "wharp" || v === "horda" || v === "hit";
