@@ -89,7 +89,7 @@ function ArchivePage() {
               <tr>
                 <th className="text-left px-3 py-2 font-medium">ID</th>
                 <th className="text-left px-3 py-2 font-medium">Тема</th>
-                {svc.isAdmin && <th className="text-left px-3 py-2 font-medium">Сервис</th>}
+                {svc.availableServices.length > 1 && <th className="text-left px-3 py-2 font-medium">Сервис</th>}
                 <th className="text-left px-3 py-2 font-medium">Клиент</th>
                 <th className="text-left px-3 py-2 font-medium">Создано</th>
                 <th className="text-left px-3 py-2 font-medium">Закрыто</th>
