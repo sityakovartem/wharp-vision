@@ -193,6 +193,7 @@ function UserCard({
   onSaveName,
   onResetPassword,
   onDelete,
+  onToggleSenior,
 }: {
   user: UserRow;
   isMe: boolean;
@@ -200,6 +201,7 @@ function UserCard({
   onSaveName: (name: string) => Promise<void>;
   onResetPassword: (pw: string) => Promise<void>;
   onDelete: () => Promise<void>;
+  onToggleSenior: (v: boolean) => Promise<void>;
 }) {
   const [services, setServices] = useState<ServiceKey[]>(user.operator_services);
   const [name, setName] = useState(user.display_name ?? "");
