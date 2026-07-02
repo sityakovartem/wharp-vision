@@ -12,7 +12,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { Plus, Trash2, KeyRound, Save, Shield, Loader2, Eye, EyeOff, Copy, User as UserIcon } from "lucide-react";
+import { Plus, Trash2, KeyRound, Save, Shield, Loader2, Eye, EyeOff, Copy, User as UserIcon, History, ChevronDown } from "lucide-react";
 import { SERVICES, SERVICE_LABELS, type ServiceKey } from "@/lib/services";
 import {
   listUsers,
@@ -23,6 +23,8 @@ import {
   deleteUserAccount,
   type UserRow,
 } from "@/lib/users.functions";
+import { getUserActivity, type UserSession } from "@/lib/activity.functions";
+
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/admin/settings/users")({
