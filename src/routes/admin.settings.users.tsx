@@ -390,7 +390,7 @@ function UserCard({
         </div>
       )}
 
-      <ActivityHistory userId={user.id} />
+      <ActivityHistory userId={user.id} userName={user.display_name || user.email} />
 
 
 
