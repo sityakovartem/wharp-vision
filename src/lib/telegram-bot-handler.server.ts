@@ -144,17 +144,10 @@ async function findOpenTicket(
   return (data as { id: string } | null) ?? null;
 }
 
-async function closeOpenTickets(admin: Admin, bot: BotKey, chatId: number): Promise<void> {
-  await admin
-    .from("support_tickets")
-    .update({ status: "closed", closed_at: new Date().toISOString() })
-    .eq("telegram_chat_id", chatId)
-    .eq("telegram_bot", bot)
-    .eq("status", "open");
-}
+
+
 
 async function startFlow(admin: Admin, bot: BotKey, chatId: number): Promise<void> {
-  await closeOpenTickets(admin, bot, chatId);
   await setSession(admin, bot, chatId, { state: "awaiting_topic" });
   await tgSendMessage(
     bot,
@@ -163,6 +156,16 @@ async function startFlow(admin: Admin, bot: BotKey, chatId: number): Promise<voi
     { reply_markup: topicsKeyboard(TOPICS) },
   );
 }
+
+async function warnAlreadyOpen(bot: BotKey, chatId: number): Promise<void> {
+  await tgSendMessage(
+    bot,
+    chatId,
+    "У вас уже есть открытое обращение. Сначала закройте его — кнопкой «❌ Закрыть обращение» ниже или командой /close.",
+    { reply_markup: chattingKeyboard() },
+  );
+}
+
 
 async function handleMessage(
   admin: Admin,
@@ -178,9 +181,16 @@ async function handleMessage(
   const isClose = text === "/close" || text === CLOSE_BUTTON;
 
   if (isStart) {
+    const open = await findOpenTicket(admin, bot, chatId);
+    if (open) {
+      await warnAlreadyOpen(bot, chatId);
+      await setSession(admin, bot, chatId, { state: "chatting" });
+      return;
+    }
     await startFlow(admin, bot, chatId);
     return;
   }
+
 
   if (isClose) {
     const open = await findOpenTicket(admin, bot, chatId);
@@ -213,8 +223,15 @@ async function handleMessage(
   const state = session?.state ?? "idle";
 
   if (state === "idle") {
+    const open = await findOpenTicket(admin, bot, chatId);
+    if (open) {
+      await warnAlreadyOpen(bot, chatId);
+      await setSession(admin, bot, chatId, { state: "chatting" });
+      return;
+    }
     await startFlow(admin, bot, chatId);
     return;
+
   }
 
   if (state === "awaiting_topic") {
@@ -254,6 +271,13 @@ async function handleMessage(
       await tgSendMessage(bot, chatId, "Опишите проблему текстом.");
       return;
     }
+    const already = await findOpenTicket(admin, bot, chatId);
+    if (already) {
+      await warnAlreadyOpen(bot, chatId);
+      await setSession(admin, bot, chatId, { state: "chatting" });
+      return;
+    }
+
     const topic = session?.topic ?? "Telegram";
     const subject = text.slice(0, 80);
     const { data: created, error: insErr } = await admin
