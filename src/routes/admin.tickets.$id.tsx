@@ -443,7 +443,7 @@ function OperatorChat() {
                     )
                     .map((s) => (
                       <SelectItem key={s.id} value={s.id}>
-                        {s.display_name || s.email}
+                        {s.display_name ? `${s.display_name} · ${s.email}` : s.email}
                         {s.id === meId ? " (вы)" : ""}
                       </SelectItem>
                     ))}
@@ -453,14 +453,16 @@ function OperatorChat() {
               (() => {
                 const s = staff.get(ticket.operator_id);
                 const name = s?.display_name || s?.email || `${ticket.operator_id.slice(0, 8)}…`;
+                const email = s?.email;
                 const mine = ticket.operator_id === meId;
+                const label = email && s?.display_name ? `${name} · ${email}` : name;
                 return (
                   <Badge
                     variant={mine ? "default" : "secondary"}
                     className="max-w-full truncate"
-                    title={name}
+                    title={label}
                   >
-                    {mine ? `Вы · ${name}` : name}
+                    {mine ? `Вы · ${label}` : label}
                   </Badge>
                 );
               })()
