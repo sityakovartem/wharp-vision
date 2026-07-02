@@ -412,6 +412,28 @@ function UserCard({
         </div>
       )}
 
+      {!isAdmin && (
+        <div className="flex items-center justify-between rounded-lg border border-border/60 bg-muted/30 px-3 py-2">
+          <div className="min-w-0">
+            <div className="text-sm font-medium flex items-center gap-1.5">
+              <Crown className={`h-3.5 w-3.5 ${user.is_senior ? "text-amber-500" : "text-muted-foreground"}`} />
+              Старший оператор
+            </div>
+            <div className="text-[11px] text-muted-foreground">
+              Видит и может отвечать в тикетах, закреплённых за другими операторами того же сервиса
+            </div>
+          </div>
+          <Button
+            size="sm"
+            variant={user.is_senior ? "default" : "outline"}
+            onClick={() => onToggleSenior(!user.is_senior)}
+            className="shrink-0"
+          >
+            {user.is_senior ? "Снять" : "Назначить"}
+          </Button>
+        </div>
+      )}
+
       <ActivityHistory userId={user.id} userName={user.display_name || user.email} />
 
 
