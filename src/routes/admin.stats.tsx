@@ -26,6 +26,8 @@ import type { DateRange } from "react-day-picker";
 import { useCurrentService } from "@/hooks/useCurrentService";
 import { useServerFn } from "@tanstack/react-start";
 import { listUsers, type UserRow } from "@/lib/users.functions";
+import { getActivityDaily, type ActivityDailyRow } from "@/lib/activity.functions";
+
 
 export const Route = createFileRoute("/admin/stats")({
   component: StatsPage,
