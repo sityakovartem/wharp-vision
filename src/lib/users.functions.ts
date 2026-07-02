@@ -253,3 +253,22 @@ export const setUserSenior = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true };
   });
+
+export type StaffBasic = { id: string; email: string; display_name: string | null };
+
+export const listStaffBasic = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }): Promise<StaffBasic[]> => {
+    void context.userId;
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data, error } = await supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 200 });
+    if (error) throw new Error(error.message);
+    return (data.users ?? []).map((u) => {
+      const meta = (u.user_metadata ?? {}) as Record<string, unknown>;
+      const display_name =
+        (typeof meta.display_name === "string" && (meta.display_name as string)) ||
+        (typeof meta.name === "string" && (meta.name as string)) ||
+        null;
+      return { id: u.id, email: u.email ?? "", display_name };
+    });
+  });
