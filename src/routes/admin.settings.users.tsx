@@ -427,16 +427,15 @@ function UserCard({
   );
 }
 
-function ActivityHistory({ userId }: { userId: string }) {
+function ActivityHistory({ userId, userName }: { userId: string; userName: string }) {
   const load = useServerFn(getUserActivity);
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [sessions, setSessions] = useState<UserSession[] | null>(null);
 
-  const toggle = async () => {
-    const next = !open;
-    setOpen(next);
-    if (next && sessions === null) {
+  const openDialog = async () => {
+    setOpen(true);
+    if (sessions === null) {
       setLoading(true);
       try {
         const r = await load({ data: { user_id: userId, days: 14 } });
@@ -456,6 +455,12 @@ function ActivityHistory({ userId }: { userId: string }) {
       hour: "2-digit",
       minute: "2-digit",
     });
+  const fmtDay = (iso: string) =>
+    new Date(iso).toLocaleDateString("ru-RU", {
+      day: "2-digit",
+      month: "long",
+      weekday: "short",
+    });
   const dur = (m: number) => {
     const h = Math.floor(m / 60);
     const mm = m % 60;
@@ -463,60 +468,105 @@ function ActivityHistory({ userId }: { userId: string }) {
   };
   const totalMin = sessions?.reduce((s, x) => s + x.minutes, 0) ?? 0;
 
+  // group by day
+  const grouped = (() => {
+    if (!sessions) return [];
+    const map = new Map<string, UserSession[]>();
+    for (const s of sessions) {
+      const key = new Date(s.started_at).toISOString().slice(0, 10);
+      if (!map.has(key)) map.set(key, []);
+      map.get(key)!.push(s);
+    }
+    return Array.from(map.entries()).sort((a, b) => (a[0] < b[0] ? 1 : -1));
+  })();
+
   return (
     <div className="border-t border-border pt-3">
-      <button
-        type="button"
-        onClick={toggle}
-        className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={openDialog}
+        className="h-8 gap-1.5 text-xs"
       >
-        <History className="h-3.5 w-3.5" />
-        История входов и активность (14 дней)
-        <ChevronDown
-          className={`h-3.5 w-3.5 transition-transform ${open ? "rotate-180" : ""}`}
-        />
-      </button>
-      {open && (
-        <div className="mt-2 space-y-2">
+        <History className="h-3.5 w-3.5 text-indigo-500" />
+        История активности
+      </Button>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-w-2xl max-h-[85vh] overflow-hidden flex flex-col">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <History className="h-4 w-4 text-indigo-500" />
+              Активность · {userName}
+            </DialogTitle>
+          </DialogHeader>
+
           {loading ? (
-            <div className="py-3 text-center text-muted-foreground">
-              <Loader2 className="h-4 w-4 animate-spin inline" />
+            <div className="py-10 text-center text-muted-foreground">
+              <Loader2 className="h-5 w-5 animate-spin inline" />
             </div>
           ) : !sessions || sessions.length === 0 ? (
-            <p className="text-xs text-muted-foreground italic">
-              Нет данных об активности
+            <p className="text-sm text-muted-foreground italic py-6 text-center">
+              Нет данных об активности за 14 дней
             </p>
           ) : (
-            <>
-              <div className="text-[11px] text-muted-foreground">
-                Всего сессий: {sessions.length} · суммарно онлайн: {dur(totalMin)}
-              </div>
-              <div className="max-h-64 overflow-y-auto rounded-md border border-border divide-y divide-border">
-                {sessions.map((s, i) => (
-                  <div key={i} className="p-2 text-xs space-y-0.5">
-                    <div className="flex items-center justify-between gap-2 flex-wrap">
-                      <span className="font-mono tabular-nums">
-                        {fmt(s.started_at)} → {fmt(s.ended_at)}
-                      </span>
-                      <span className="px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
-                        {dur(s.minutes)}
-                      </span>
-                    </div>
-                    {s.ips.length > 0 && (
-                      <div className="text-muted-foreground">
-                        IP: <span className="font-mono">{s.ips.join(", ")}</span>
-                      </div>
-                    )}
+            <div className="space-y-4 overflow-y-auto pr-1">
+              <div className="grid grid-cols-2 gap-2">
+                <div className="rounded-lg border border-border bg-muted/30 p-3">
+                  <div className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                    Сессий
                   </div>
-                ))}
+                  <div className="text-xl font-semibold mt-0.5">{sessions.length}</div>
+                </div>
+                <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3">
+                  <div className="text-[11px] uppercase tracking-wide text-emerald-600 dark:text-emerald-400">
+                    Всего онлайн
+                  </div>
+                  <div className="text-xl font-semibold mt-0.5">{dur(totalMin)}</div>
+                </div>
               </div>
-            </>
+
+              {grouped.map(([day, list]) => {
+                const dayMin = list.reduce((s, x) => s + x.minutes, 0);
+                return (
+                  <div key={day} className="space-y-1.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-medium capitalize">{fmtDay(day + "T00:00:00")}</span>
+                      <span className="text-muted-foreground tabular-nums">{dur(dayMin)}</span>
+                    </div>
+                    <div className="rounded-lg border border-border divide-y divide-border">
+                      {list.map((s, i) => (
+                        <div key={i} className="p-2.5 text-xs space-y-1">
+                          <div className="flex items-center justify-between gap-2 flex-wrap">
+                            <span className="font-mono tabular-nums flex items-center gap-1.5">
+                              <Clock className="h-3 w-3 text-sky-500" />
+                              {fmt(s.started_at)} → {fmt(s.ended_at)}
+                            </span>
+                            <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary font-medium">
+                              {dur(s.minutes)}
+                            </span>
+                          </div>
+                          {s.ips.length > 0 && (
+                            <div className="text-muted-foreground flex items-center gap-1.5">
+                              <Globe className="h-3 w-3 text-amber-500" />
+                              <span className="font-mono">{s.ips.join(", ")}</span>
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           )}
-        </div>
-      )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
+
+
 
 function CreateDialog({
 
