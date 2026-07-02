@@ -223,8 +223,15 @@ async function handleMessage(
   const state = session?.state ?? "idle";
 
   if (state === "idle") {
+    const open = await findOpenTicket(admin, bot, chatId);
+    if (open) {
+      await warnAlreadyOpen(bot, chatId);
+      await setSession(admin, bot, chatId, { state: "chatting" });
+      return;
+    }
     await startFlow(admin, bot, chatId);
     return;
+
   }
 
   if (state === "awaiting_topic") {
