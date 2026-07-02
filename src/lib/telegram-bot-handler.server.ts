@@ -271,6 +271,13 @@ async function handleMessage(
       await tgSendMessage(bot, chatId, "Опишите проблему текстом.");
       return;
     }
+    const already = await findOpenTicket(admin, bot, chatId);
+    if (already) {
+      await warnAlreadyOpen(bot, chatId);
+      await setSession(admin, bot, chatId, { state: "chatting" });
+      return;
+    }
+
     const topic = session?.topic ?? "Telegram";
     const subject = text.slice(0, 80);
     const { data: created, error: insErr } = await admin
