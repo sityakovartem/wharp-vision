@@ -32,7 +32,7 @@ function ArchivePage() {
     setLoading(true);
     try {
       const r = await fetchRows({
-        data: { service: svc.isAdmin ? svc.service : undefined, q, offset, limit: PAGE },
+        data: { service: svc.service, q, offset, limit: PAGE },
       });
       setRows(r.rows);
       setTotal(r.total);
@@ -42,7 +42,8 @@ function ArchivePage() {
     } finally {
       setLoading(false);
     }
-  }, [fetchRows, svc.ready, svc.isAdmin, svc.service, q, offset]);
+  }, [fetchRows, svc.ready, svc.service, q, offset]);
+
 
   useEffect(() => { load(); }, [load]);
 
