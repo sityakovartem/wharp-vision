@@ -110,6 +110,8 @@ function OperatorChat() {
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
   const loadStaff = useServerFn(listStaffBasic);
+  const reassignFn = useServerFn(reassignTicketOperator);
+  const [reassigning, setReassigning] = useState(false);
 
   useEffect(() => {
     (async () => {
