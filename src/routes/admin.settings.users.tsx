@@ -390,6 +390,10 @@ function UserCard({
         </div>
       )}
 
+      <ActivityHistory userId={user.id} />
+
+
+
       <Dialog open={pwOpen} onOpenChange={setPwOpen}>
         <DialogContent className="max-w-sm">
           <DialogHeader>
