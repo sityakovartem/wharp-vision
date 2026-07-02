@@ -119,7 +119,15 @@ function OperatorChat() {
       const isAdmin = (roles ?? []).some((r) => r.role === "admin");
       setCanSeeAll(isAdmin || !!flags?.is_senior);
     })();
-  }, []);
+    (async () => {
+      try {
+        const list = await loadStaff();
+        setStaff(new Map(list.map((s) => [s.id, s])));
+      } catch {
+        /* ignore */
+      }
+    })();
+  }, [loadStaff]);
 
   const forbidden =
     ticket !== null &&
