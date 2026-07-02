@@ -378,17 +378,25 @@ function OperatorChat() {
 
   const reopen = async () => {
     setClosing(true);
-    const { error } = await supabase
-      .from("support_tickets")
-      .update({ status: "open", closed_at: null, updated_at: new Date().toISOString() })
-      .eq("id", id);
-    setClosing(false);
-    if (error) {
+    try {
+      const res = await reopenFn({ data: { ticketId: id } });
+      if (!res?.ok) {
+        if (res?.reason === "newer_exists") {
+          toast.error("Нельзя открыть заново: пользователь уже создал новое обращение");
+        } else {
+          toast.error("Не удалось открыть заново");
+        }
+        return;
+      }
+      toast.success("Обращение открыто заново");
+    } catch (err) {
+      console.error("[reopen]", err);
       toast.error("Не удалось открыть заново");
-      return;
+    } finally {
+      setClosing(false);
     }
-    toast.success("Обращение открыто заново");
   };
+
 
 
   if (!ticket) {
