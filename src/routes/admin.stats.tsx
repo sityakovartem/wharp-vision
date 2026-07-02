@@ -14,7 +14,7 @@ import {
   Cell,
   Legend,
 } from "recharts";
-import { Star, Clock, MessageSquare, CheckCircle2, CalendarIcon, Users } from "lucide-react";
+import { Star, Clock, MessageSquare, CheckCircle2, CalendarIcon, Users, Activity } from "lucide-react";
 import { format, subDays, startOfDay, endOfDay, differenceInCalendarDays, eachDayOfInterval } from "date-fns";
 import { ru } from "date-fns/locale";
 import { Button } from "@/components/ui/button";
@@ -602,70 +602,155 @@ function ActivityByDay({ nameById }: { nameById: Map<string, string> }) {
     return h ? `${h}ч ${mm}м` : `${mm}м`;
   };
 
+  const totals = (list: ActivityDailyRow[] | null) => {
+    if (!list) return { people: 0, minutes: 0, tickets: 0 };
+    return {
+      people: list.filter((r) => r.minutes_online > 0).length,
+      minutes: list.reduce((s, r) => s + r.minutes_online, 0),
+      tickets: list.reduce((s, r) => s + r.tickets_closed, 0),
+    };
+  };
+  const tTot = totals(today);
+  const yTot = totals(yesterday);
+  const activeTot = tab === "today" ? tTot : yTot;
+  const maxMin = Math.max(1, ...(rows ?? []).map((r) => r.minutes_online));
+
   return (
-    <Card title="Активность сотрудников">
-      <div className="inline-flex rounded-lg bg-muted p-0.5 mb-3">
-        {(["today", "yesterday"] as const).map((k) => (
-          <button
-            key={k}
-            onClick={() => setTab(k)}
-            className={cn(
-              "px-3 py-1.5 text-xs rounded-md transition-colors",
-              tab === k ? "bg-background shadow-sm font-medium" : "text-muted-foreground",
-            )}
-          >
-            {k === "today" ? "Сегодня" : "Вчера"}
-          </button>
-        ))}
+    <div className="rounded-2xl bg-card border border-border p-4 space-y-4">
+      <div className="flex items-center justify-between gap-3 flex-wrap">
+        <h3 className="font-medium text-sm flex items-center gap-2">
+          <Activity className="h-4 w-4 text-emerald-500" />
+          Активность сотрудников
+        </h3>
+        <div className="inline-flex rounded-lg bg-muted p-0.5">
+          {(["today", "yesterday"] as const).map((k) => {
+            const t = k === "today" ? tTot : yTot;
+            return (
+              <button
+                key={k}
+                onClick={() => setTab(k)}
+                className={cn(
+                  "px-3 py-1.5 text-xs rounded-md transition-colors flex items-center gap-1.5",
+                  tab === k ? "bg-background shadow-sm font-medium" : "text-muted-foreground",
+                )}
+              >
+                {k === "today" ? "Сегодня" : "Вчера"}
+                <span
+                  className={cn(
+                    "px-1.5 py-0.5 rounded text-[10px] tabular-nums",
+                    tab === k ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400" : "bg-muted-foreground/10",
+                  )}
+                >
+                  {t.people}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
+
+      {/* Summary tiles */}
+      <div className="grid grid-cols-3 gap-2">
+        <div className="rounded-xl border border-emerald-500/30 bg-gradient-to-br from-emerald-500/10 to-transparent p-3">
+          <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-wide text-emerald-600 dark:text-emerald-400">
+            <Users className="h-3.5 w-3.5" /> Онлайн
+          </div>
+          <div className="text-2xl font-semibold mt-1 tabular-nums">{activeTot.people}</div>
+        </div>
+        <div className="rounded-xl border border-sky-500/30 bg-gradient-to-br from-sky-500/10 to-transparent p-3">
+          <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-wide text-sky-600 dark:text-sky-400">
+            <Clock className="h-3.5 w-3.5" /> Всего часов
+          </div>
+          <div className="text-2xl font-semibold mt-1 tabular-nums">
+            {(activeTot.minutes / 60).toFixed(1)}
+          </div>
+        </div>
+        <div className="rounded-xl border border-amber-500/30 bg-gradient-to-br from-amber-500/10 to-transparent p-3">
+          <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-wide text-amber-600 dark:text-amber-400">
+            <CheckCircle2 className="h-3.5 w-3.5" /> Тикетов закрыто
+          </div>
+          <div className="text-2xl font-semibold mt-1 tabular-nums">{activeTot.tickets}</div>
+        </div>
+      </div>
+
+      {/* Per-operator cards */}
       {!rows ? (
         <div className="py-6 text-center text-muted-foreground text-sm">Загрузка…</div>
       ) : rows.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Нет активности</p>
+        <p className="text-sm text-muted-foreground py-4 text-center">Никто не был онлайн</p>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="text-xs text-muted-foreground">
-              <tr className="border-b border-border">
-                <th className="text-left py-2 px-2 font-medium">Сотрудник</th>
-                <th className="text-left py-2 px-2 font-medium">Онлайн</th>
-                <th className="text-left py-2 px-2 font-medium">Первый пинг</th>
-                <th className="text-left py-2 px-2 font-medium">Последний пинг</th>
-                <th className="text-right py-2 px-2 font-medium">Закрыто тикетов</th>
-              </tr>
-            </thead>
-            <tbody>
-              {[...rows]
-                .sort((a, b) => b.minutes_online - a.minutes_online)
-                .map((r) => (
-                  <tr key={r.user_id} className="border-b border-border/50">
-                    <td className="py-2 px-2">
-                      {nameById.get(r.user_id) ?? r.user_id.slice(0, 8)}
-                    </td>
-                    <td className="py-2 px-2 tabular-nums">{dur(r.minutes_online)}</td>
-                    <td className="py-2 px-2 text-xs text-muted-foreground tabular-nums">
-                      {r.first_seen
-                        ? new Date(r.first_seen).toLocaleTimeString("ru-RU", {
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })
-                        : "—"}
-                    </td>
-                    <td className="py-2 px-2 text-xs text-muted-foreground tabular-nums">
-                      {r.last_seen
-                        ? new Date(r.last_seen).toLocaleTimeString("ru-RU", {
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })
-                        : "—"}
-                    </td>
-                    <td className="py-2 px-2 text-right tabular-nums">{r.tickets_closed}</td>
-                  </tr>
-                ))}
-            </tbody>
-          </table>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {[...rows]
+            .sort((a, b) => b.minutes_online - a.minutes_online)
+            .map((r) => {
+              const name = nameById.get(r.user_id) ?? r.user_id.slice(0, 8);
+              const barPct = Math.round((r.minutes_online / maxMin) * 100);
+              const initial = name.trim().charAt(0).toUpperCase() || "?";
+              const online = r.minutes_online > 0;
+              return (
+                <div
+                  key={r.user_id}
+                  className="rounded-xl border border-border bg-muted/20 p-3 space-y-2"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <div
+                      className={cn(
+                        "h-9 w-9 rounded-full grid place-items-center text-sm font-semibold text-white shrink-0",
+                        online ? "bg-gradient-to-br from-emerald-500 to-sky-500" : "bg-muted-foreground/30",
+                      )}
+                    >
+                      {initial}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-sm font-medium truncate flex items-center gap-1.5">
+                        {name}
+                        {online && (
+                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                        )}
+                      </div>
+                      <div className="text-[11px] text-muted-foreground flex items-center gap-2 tabular-nums">
+                        {r.first_seen && (
+                          <span className="flex items-center gap-0.5">
+                            <Clock className="h-3 w-3 text-sky-500" />
+                            {new Date(r.first_seen).toLocaleTimeString("ru-RU", {
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })}
+                            {" – "}
+                            {r.last_seen &&
+                              new Date(r.last_seen).toLocaleTimeString("ru-RU", {
+                                hour: "2-digit",
+                                minute: "2-digit",
+                              })}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <div className="text-base font-semibold tabular-nums leading-tight">
+                        {dur(r.minutes_online)}
+                      </div>
+                      <div className="text-[11px] text-amber-600 dark:text-amber-400 flex items-center gap-0.5 justify-end">
+                        <CheckCircle2 className="h-3 w-3" />
+                        {r.tickets_closed}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="h-1.5 rounded-full bg-muted overflow-hidden">
+                    <div
+                      className={cn(
+                        "h-full rounded-full transition-all",
+                        online ? "bg-gradient-to-r from-emerald-500 to-sky-500" : "bg-muted-foreground/20",
+                      )}
+                      style={{ width: `${Math.max(4, barPct)}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
         </div>
       )}
-    </Card>
+    </div>
   );
+
 }
