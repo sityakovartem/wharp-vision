@@ -12,7 +12,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { Plus, Trash2, KeyRound, Save, Shield, Loader2, Eye, EyeOff, Copy, User as UserIcon, History, Clock, Globe, Smartphone, Monitor, Tablet } from "lucide-react";
+import { Plus, Trash2, KeyRound, Save, Shield, Loader2, Eye, EyeOff, Copy, User as UserIcon, History, Clock, Globe, Smartphone, Monitor, Tablet, Crown } from "lucide-react";
 import { SERVICES, SERVICE_LABELS, type ServiceKey } from "@/lib/services";
 import {
   listUsers,
@@ -21,6 +21,7 @@ import {
   setUserName,
   resetUserPassword,
   deleteUserAccount,
+  setUserSenior,
   type UserRow,
 } from "@/lib/users.functions";
 import { getUserActivity, type UserSession } from "@/lib/activity.functions";
@@ -38,6 +39,7 @@ function UsersPage() {
   const setName = useServerFn(setUserName);
   const resetPwd = useServerFn(resetUserPassword);
   const del = useServerFn(deleteUserAccount);
+  const setSenior = useServerFn(setUserSenior);
 
   const [users, setUsers] = useState<UserRow[] | null>(null);
   const [loading, setLoading] = useState(true);
@@ -156,6 +158,15 @@ function UsersPage() {
                   toast.error(e instanceof Error ? e.message : "Ошибка");
                 }
               }}
+              onToggleSenior={async (v) => {
+                try {
+                  await setSenior({ data: { user_id: u.id, is_senior: v } });
+                  toast.success(v ? "Назначен старшим оператором" : "Статус старшего снят");
+                  load();
+                } catch (e) {
+                  toast.error(e instanceof Error ? e.message : "Ошибка");
+                }
+              }}
             />
           ))}
         </ul>
@@ -182,6 +193,7 @@ function UserCard({
   onSaveName,
   onResetPassword,
   onDelete,
+  onToggleSenior,
 }: {
   user: UserRow;
   isMe: boolean;
@@ -189,6 +201,7 @@ function UserCard({
   onSaveName: (name: string) => Promise<void>;
   onResetPassword: (pw: string) => Promise<void>;
   onDelete: () => Promise<void>;
+  onToggleSenior: (v: boolean) => Promise<void>;
 }) {
   const [services, setServices] = useState<ServiceKey[]>(user.operator_services);
   const [name, setName] = useState(user.display_name ?? "");
@@ -244,6 +257,15 @@ function UserCard({
               {isAdmin ? <Shield className="h-3 w-3" /> : <UserIcon className="h-3 w-3" />}
               {isAdmin ? "администратор" : "оператор"}
             </Badge>
+            {!isAdmin && user.is_senior && (
+              <Badge
+                variant="outline"
+                className="text-[10px] shrink-0 gap-1 border-amber-500/40 text-amber-700 bg-amber-500/10"
+              >
+                <Crown className="h-3 w-3" />
+                старший
+              </Badge>
+            )}
           </div>
           <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-0.5 text-xs items-center">
             <span className="text-muted-foreground">Логин:</span>
@@ -387,6 +409,28 @@ function UserCard({
               </Button>
             </div>
           )}
+        </div>
+      )}
+
+      {!isAdmin && (
+        <div className="flex items-center justify-between rounded-lg border border-border/60 bg-muted/30 px-3 py-2">
+          <div className="min-w-0">
+            <div className="text-sm font-medium flex items-center gap-1.5">
+              <Crown className={`h-3.5 w-3.5 ${user.is_senior ? "text-amber-500" : "text-muted-foreground"}`} />
+              Старший оператор
+            </div>
+            <div className="text-[11px] text-muted-foreground">
+              Видит и может отвечать в тикетах, закреплённых за другими операторами того же сервиса
+            </div>
+          </div>
+          <Button
+            size="sm"
+            variant={user.is_senior ? "default" : "outline"}
+            onClick={() => onToggleSenior(!user.is_senior)}
+            className="shrink-0"
+          >
+            {user.is_senior ? "Снять" : "Назначить"}
+          </Button>
         </div>
       )}
 

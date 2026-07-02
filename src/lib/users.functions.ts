@@ -11,6 +11,7 @@ export type UserRow = {
   created_at: string;
   last_sign_in_at: string | null;
   is_admin: boolean;
+  is_senior: boolean;
   operator_services: Service[];
   password: string | null;
 };
@@ -45,6 +46,13 @@ export const listUsers = createServerFn({ method: "GET" })
       (credsData ?? []).map((c: any) => [c.user_id, c.password]),
     );
 
+    const { data: flagsData } = await supabaseAdmin
+      .from("user_flags")
+      .select("user_id, is_senior");
+    const seniorByUser = new Map<string, boolean>(
+      (flagsData ?? []).map((f: any) => [f.user_id, !!f.is_senior]),
+    );
+
     const rolesByUser = new Map<
       string,
       { is_admin: boolean; operator_services: Service[] }
@@ -74,6 +82,7 @@ export const listUsers = createServerFn({ method: "GET" })
         created_at: u.created_at ?? "",
         last_sign_in_at: u.last_sign_in_at ?? null,
         is_admin: e.is_admin,
+        is_senior: seniorByUser.get(u.id) ?? false,
         operator_services: e.operator_services.sort(),
         password: passwordByUser.get(u.id) ?? null,
       };
@@ -225,6 +234,22 @@ export const setUserName = createServerFn({ method: "POST" })
     const { error } = await supabaseAdmin.auth.admin.updateUserById(data.user_id, {
       user_metadata: { ...prevMeta, display_name: name || null },
     });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const setUserSenior = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { user_id: string; is_senior: boolean }) => d)
+  .handler(async ({ context, data }) => {
+    await ensureAdmin(context.supabase, context.userId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin
+      .from("user_flags")
+      .upsert(
+        { user_id: data.user_id, is_senior: data.is_senior, updated_at: new Date().toISOString() },
+        { onConflict: "user_id" },
+      );
     if (error) throw new Error(error.message);
     return { ok: true };
   });

@@ -286,6 +286,24 @@ export type Database = {
         }
         Relationships: []
       }
+      user_flags: {
+        Row: {
+          is_senior: boolean
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          is_senior?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          is_senior?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -336,6 +354,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_senior: { Args: { _user_id: string }; Returns: boolean }
       operator_service: { Args: { _user_id: string }; Returns: string }
       operator_services: { Args: { _user_id: string }; Returns: string[] }
       record_user_activity: {

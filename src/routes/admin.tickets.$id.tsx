@@ -61,6 +61,7 @@ type Ticket = {
   created_at: string;
   closed_at: string | null;
   first_response_at: string | null;
+  operator_id: string | null;
   rating: number | null;
   rating_comment: string | null;
   client_id: string | null;
@@ -93,9 +94,37 @@ function OperatorChat() {
   const [replies, setReplies] = useState<QuickReply[]>([]);
   const [showReplies, setShowReplies] = useState(false);
   const [pending, setPending] = useState<File[]>([]);
+  const [meId, setMeId] = useState<string | null>(null);
+  const [canSeeAll, setCanSeeAll] = useState<boolean | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    (async () => {
+      const { data: u } = await supabase.auth.getUser();
+      const uid = u.user?.id ?? null;
+      setMeId(uid);
+      if (!uid) {
+        setCanSeeAll(false);
+        return;
+      }
+      const [{ data: roles }, { data: flags }] = await Promise.all([
+        supabase.from("user_roles").select("role").eq("user_id", uid),
+        supabase.from("user_flags").select("is_senior").eq("user_id", uid).maybeSingle(),
+      ]);
+      const isAdmin = (roles ?? []).some((r) => r.role === "admin");
+      setCanSeeAll(isAdmin || !!flags?.is_senior);
+    })();
+  }, []);
+
+  const forbidden =
+    ticket !== null &&
+    canSeeAll === false &&
+    meId !== null &&
+    ticket.status !== "closed" &&
+    ticket.operator_id !== null &&
+    ticket.operator_id !== meId;
 
   const MAX_FILE_SIZE = 10 * 1024 * 1024;
   const MAX_FILES = 5;
@@ -342,6 +371,17 @@ function OperatorChat() {
 
   if (!ticket) {
     return <p className="text-muted-foreground">Загрузка…</p>;
+  }
+
+  if (forbidden) {
+    return (
+      <div className="max-w-md mx-auto mt-10 rounded-2xl border border-border bg-card p-6 text-center space-y-2">
+        <div className="text-lg font-semibold">Тикет закреплён за другим оператором</div>
+        <p className="text-sm text-muted-foreground">
+          Обратитесь к старшему оператору или администратору, если нужен доступ.
+        </p>
+      </div>
+    );
   }
 
   return (

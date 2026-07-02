@@ -103,6 +103,27 @@ function TicketsBoard() {
   const [topic, setTopic] = useState<string>("all");
   const [sort, setSort] = useState<SortKey>("activity");
   const [refreshing, setRefreshing] = useState(false);
+  const [meId, setMeId] = useState<string | null>(null);
+  const [canSeeAll, setCanSeeAll] = useState(false);
+
+  useEffect(() => {
+    (async () => {
+      const { data: u } = await supabase.auth.getUser();
+      const uid = u.user?.id ?? null;
+      setMeId(uid);
+      if (!uid) {
+        setCanSeeAll(false);
+        return;
+      }
+      const [{ data: roles }, { data: flags }] = await Promise.all([
+        supabase.from("user_roles").select("role").eq("user_id", uid),
+        supabase.from("user_flags").select("is_senior").eq("user_id", uid).maybeSingle(),
+      ]);
+      const isAdmin = (roles ?? []).some((r) => r.role === "admin");
+      const isSenior = !!flags?.is_senior;
+      setCanSeeAll(isAdmin || isSenior);
+    })();
+  }, []);
 
   const load = useCallback(async () => {
     if (!svc.ready) return;
@@ -178,6 +199,10 @@ function TicketsBoard() {
     if (!tickets) return null;
     const lowered = q.trim().toLowerCase();
     const result = tickets.filter((t) => {
+      // регулярный оператор видит только свободные и свои тикеты (закрытые видны всем со стороны сервиса)
+      if (!canSeeAll && t.status !== "closed" && t.operator_id && t.operator_id !== meId) {
+        return false;
+      }
       if (topic !== "all" && (t.topic ?? "") !== topic) return false;
       if (!lowered) return true;
       return (
@@ -200,7 +225,7 @@ function TicketsBoard() {
       sorted.sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1));
     }
     return sorted;
-  }, [tickets, q, topic, metas, sort]);
+  }, [tickets, q, topic, metas, sort, meId, canSeeAll]);
 
   const grouped = useMemo(() => {
     const g: Record<ColumnKey, Ticket[]> = {
