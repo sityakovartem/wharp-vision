@@ -373,6 +373,17 @@ function OperatorChat() {
     return <p className="text-muted-foreground">Загрузка…</p>;
   }
 
+  if (forbidden) {
+    return (
+      <div className="max-w-md mx-auto mt-10 rounded-2xl border border-border bg-card p-6 text-center space-y-2">
+        <div className="text-lg font-semibold">Тикет закреплён за другим оператором</div>
+        <p className="text-sm text-muted-foreground">
+          Обратитесь к старшему оператору или администратору, если нужен доступ.
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-3 sm:gap-4">
       <div className="lg:order-2 contents lg:block">
