@@ -144,14 +144,8 @@ async function findOpenTicket(
   return (data as { id: string } | null) ?? null;
 }
 
-async function closeOpenTickets(admin: Admin, bot: BotKey, chatId: number): Promise<void> {
-  await admin
-    .from("support_tickets")
-    .update({ status: "closed", closed_at: new Date().toISOString() })
-    .eq("telegram_chat_id", chatId)
-    .eq("telegram_bot", bot)
-    .eq("status", "open");
-}
+
+
 
 async function startFlow(admin: Admin, bot: BotKey, chatId: number): Promise<void> {
   await setSession(admin, bot, chatId, { state: "awaiting_topic" });
