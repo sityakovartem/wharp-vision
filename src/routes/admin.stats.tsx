@@ -14,7 +14,7 @@ import {
   Cell,
   Legend,
 } from "recharts";
-import { Star, Clock, MessageSquare, CheckCircle2, CalendarIcon, Users } from "lucide-react";
+import { Star, Clock, MessageSquare, CheckCircle2, CalendarIcon, Users, Activity } from "lucide-react";
 import { format, subDays, startOfDay, endOfDay, differenceInCalendarDays, eachDayOfInterval } from "date-fns";
 import { ru } from "date-fns/locale";
 import { Button } from "@/components/ui/button";
