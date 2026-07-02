@@ -411,7 +411,7 @@ function OperatorChat() {
         <aside className="rounded-2xl bg-card border border-border p-3 sm:p-4 grid grid-cols-2 lg:grid-cols-1 gap-x-3 gap-y-3 sm:gap-y-4 h-fit">
           <div className="col-span-2 lg:col-span-1">
             <div className="text-xs uppercase tracking-wider text-muted-foreground mb-1.5 flex items-center gap-1">
-              <UserCircle2 className="h-3 w-3" /> Исполнитель
+              <UserCircle2 className="h-3 w-3" /> Оператор
             </div>
             {canSeeAll && !isClosed ? (
               <Select
@@ -424,7 +424,7 @@ function OperatorChat() {
                   try {
                     await reassignFn({ data: { ticket_id: ticket.id, new_operator: next } });
                     setTicket((prev) => (prev ? { ...prev, operator_id: next } : prev));
-                    toast.success("Исполнитель обновлён");
+                    toast.success("Оператор обновлён");
                   } catch (e: any) {
                     toast.error(e?.message || "Не удалось назначить");
                   } finally {
