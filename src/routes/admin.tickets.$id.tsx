@@ -34,6 +34,7 @@ import {
 import { formatMskSmart, formatMskTime } from "@/lib/time";
 import { useServerFn } from "@tanstack/react-start";
 import { relayOperatorMessage, relayTicketClosed } from "@/lib/telegram.functions";
+import { listStaffBasic, type StaffBasic } from "@/lib/users.functions";
 
 
 export const Route = createFileRoute("/admin/tickets/$id")({
@@ -96,9 +97,11 @@ function OperatorChat() {
   const [pending, setPending] = useState<File[]>([]);
   const [meId, setMeId] = useState<string | null>(null);
   const [canSeeAll, setCanSeeAll] = useState<boolean | null>(null);
+  const [staff, setStaff] = useState<Map<string, StaffBasic>>(new Map());
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
+  const loadStaff = useServerFn(listStaffBasic);
 
   useEffect(() => {
     (async () => {
@@ -116,7 +119,15 @@ function OperatorChat() {
       const isAdmin = (roles ?? []).some((r) => r.role === "admin");
       setCanSeeAll(isAdmin || !!flags?.is_senior);
     })();
-  }, []);
+    (async () => {
+      try {
+        const list = await loadStaff();
+        setStaff(new Map(list.map((s) => [s.id, s])));
+      } catch {
+        /* ignore */
+      }
+    })();
+  }, [loadStaff]);
 
   const forbidden =
     ticket !== null &&
@@ -532,6 +543,26 @@ function OperatorChat() {
                 #{ticket.id.slice(0, 8)} • {formatMskSmart(ticket.created_at)}
               </div>
             </div>
+            {ticket.operator_id ? (
+              (() => {
+                const s = staff.get(ticket.operator_id);
+                const name = s?.display_name || s?.email || `${ticket.operator_id.slice(0, 8)}…`;
+                const mine = ticket.operator_id === meId;
+                return (
+                  <Badge
+                    variant={mine ? "default" : "secondary"}
+                    className="shrink-0 hidden sm:inline-flex max-w-[180px] truncate"
+                    title={`Ведёт: ${name}`}
+                  >
+                    {mine ? "Вы" : name}
+                  </Badge>
+                );
+              })()
+            ) : (
+              <Badge variant="outline" className="shrink-0 hidden sm:inline-flex">
+                свободен
+              </Badge>
+            )}
           </div>
           {!isClosed ? (
             <AlertDialog>
