@@ -39,6 +39,7 @@ function UsersPage() {
   const setName = useServerFn(setUserName);
   const resetPwd = useServerFn(resetUserPassword);
   const del = useServerFn(deleteUserAccount);
+  const setSenior = useServerFn(setUserSenior);
 
   const [users, setUsers] = useState<UserRow[] | null>(null);
   const [loading, setLoading] = useState(true);
