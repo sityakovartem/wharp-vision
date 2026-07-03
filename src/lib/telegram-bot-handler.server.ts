@@ -179,6 +179,104 @@ async function warnAlreadyOpen(bot: BotKey, chatId: number): Promise<void> {
   );
 }
 
+type Attachment = { url: string; name: string; type: string; size: number };
+
+type ExtractedMedia = {
+  file_id: string;
+  suggested_name: string;
+  mime_hint?: string;
+};
+
+function extractMedia(msg: TgMessage): ExtractedMedia | null {
+  if (msg.photo && msg.photo.length > 0) {
+    const largest = msg.photo.reduce((a, b) =>
+      (a.file_size ?? 0) > (b.file_size ?? 0) ? a : b,
+    );
+    return { file_id: largest.file_id, suggested_name: "photo.jpg", mime_hint: "image/jpeg" };
+  }
+  if (msg.document)
+    return {
+      file_id: msg.document.file_id,
+      suggested_name: msg.document.file_name || "document",
+      mime_hint: msg.document.mime_type,
+    };
+  if (msg.video)
+    return {
+      file_id: msg.video.file_id,
+      suggested_name: msg.video.file_name || "video.mp4",
+      mime_hint: msg.video.mime_type || "video/mp4",
+    };
+  if (msg.animation)
+    return {
+      file_id: msg.animation.file_id,
+      suggested_name: msg.animation.file_name || "animation.mp4",
+      mime_hint: msg.animation.mime_type || "video/mp4",
+    };
+  if (msg.voice)
+    return {
+      file_id: msg.voice.file_id,
+      suggested_name: "voice.ogg",
+      mime_hint: msg.voice.mime_type || "audio/ogg",
+    };
+  if (msg.audio)
+    return {
+      file_id: msg.audio.file_id,
+      suggested_name: msg.audio.file_name || "audio",
+      mime_hint: msg.audio.mime_type || "audio/mpeg",
+    };
+  if (msg.video_note)
+    return { file_id: msg.video_note.file_id, suggested_name: "video_note.mp4", mime_hint: "video/mp4" };
+  if (msg.sticker)
+    return { file_id: msg.sticker.file_id, suggested_name: "sticker.webp", mime_hint: "image/webp" };
+  return null;
+}
+
+async function uploadTgMedia(
+  admin: Admin,
+  bot: BotKey,
+  ticketId: string,
+  media: ExtractedMedia,
+): Promise<Attachment | null> {
+  const filePath = await tgGetFilePath(bot, media.file_id);
+  if (!filePath) return null;
+  const downloaded = await tgDownloadFile(bot, filePath);
+  if (!downloaded) return null;
+  const contentType = media.mime_hint || downloaded.contentType || "application/octet-stream";
+  const extFromPath = filePath.includes(".") ? filePath.split(".").pop() : null;
+  const extFromName = media.suggested_name.includes(".")
+    ? media.suggested_name.split(".").pop()
+    : null;
+  const ext = (extFromName || extFromPath || "bin").toLowerCase();
+  const objectPath = `${ticketId}/${crypto.randomUUID()}.${ext}`;
+  const bucket = (admin as unknown as {
+    storage: {
+      from: (b: string) => {
+        upload: (
+          p: string,
+          data: ArrayBuffer | Uint8Array | Blob,
+          o?: { contentType?: string; upsert?: boolean },
+        ) => Promise<{ error: unknown }>;
+        getPublicUrl: (p: string) => { data: { publicUrl: string } };
+      };
+    };
+  }).storage.from("support-attachments");
+  const { error: upErr } = await bucket.upload(objectPath, new Uint8Array(downloaded.bytes), {
+    contentType,
+    upsert: false,
+  });
+  if (upErr) {
+    console.error(`[tg/${bot}] media upload error`, upErr);
+    return null;
+  }
+  const { data: pub } = bucket.getPublicUrl(objectPath);
+  return {
+    url: pub.publicUrl,
+    name: media.suggested_name,
+    type: contentType,
+    size: downloaded.bytes.byteLength,
+  };
+}
+
 
 async function handleMessage(
   admin: Admin,
