@@ -6,6 +6,8 @@ import {
   tgSendMessage,
   tgAnswerCallback,
   tgEditReplyMarkup,
+  tgGetFilePath,
+  tgDownloadFile,
   topicsKeyboard,
   chattingKeyboard,
   removeKeyboard,
@@ -30,12 +32,23 @@ type TgUser = {
   last_name?: string;
 };
 
+type TgPhotoSize = { file_id: string; file_size?: number; width?: number; height?: number };
+type TgDocLike = { file_id: string; file_name?: string; mime_type?: string; file_size?: number };
+
 type TgMessage = {
   message_id: number;
   chat: { id: number };
   from?: TgUser;
   text?: string;
   caption?: string;
+  photo?: TgPhotoSize[];
+  document?: TgDocLike;
+  video?: TgDocLike & { duration?: number };
+  animation?: TgDocLike;
+  voice?: TgDocLike & { duration?: number };
+  audio?: TgDocLike & { duration?: number; title?: string };
+  video_note?: TgDocLike;
+  sticker?: TgDocLike;
 };
 
 type TgCallback = {
@@ -166,6 +179,104 @@ async function warnAlreadyOpen(bot: BotKey, chatId: number): Promise<void> {
   );
 }
 
+type Attachment = { url: string; name: string; type: string; size: number };
+
+type ExtractedMedia = {
+  file_id: string;
+  suggested_name: string;
+  mime_hint?: string;
+};
+
+function extractMedia(msg: TgMessage): ExtractedMedia | null {
+  if (msg.photo && msg.photo.length > 0) {
+    const largest = msg.photo.reduce((a, b) =>
+      (a.file_size ?? 0) > (b.file_size ?? 0) ? a : b,
+    );
+    return { file_id: largest.file_id, suggested_name: "photo.jpg", mime_hint: "image/jpeg" };
+  }
+  if (msg.document)
+    return {
+      file_id: msg.document.file_id,
+      suggested_name: msg.document.file_name || "document",
+      mime_hint: msg.document.mime_type,
+    };
+  if (msg.video)
+    return {
+      file_id: msg.video.file_id,
+      suggested_name: msg.video.file_name || "video.mp4",
+      mime_hint: msg.video.mime_type || "video/mp4",
+    };
+  if (msg.animation)
+    return {
+      file_id: msg.animation.file_id,
+      suggested_name: msg.animation.file_name || "animation.mp4",
+      mime_hint: msg.animation.mime_type || "video/mp4",
+    };
+  if (msg.voice)
+    return {
+      file_id: msg.voice.file_id,
+      suggested_name: "voice.ogg",
+      mime_hint: msg.voice.mime_type || "audio/ogg",
+    };
+  if (msg.audio)
+    return {
+      file_id: msg.audio.file_id,
+      suggested_name: msg.audio.file_name || "audio",
+      mime_hint: msg.audio.mime_type || "audio/mpeg",
+    };
+  if (msg.video_note)
+    return { file_id: msg.video_note.file_id, suggested_name: "video_note.mp4", mime_hint: "video/mp4" };
+  if (msg.sticker)
+    return { file_id: msg.sticker.file_id, suggested_name: "sticker.webp", mime_hint: "image/webp" };
+  return null;
+}
+
+async function uploadTgMedia(
+  admin: Admin,
+  bot: BotKey,
+  ticketId: string,
+  media: ExtractedMedia,
+): Promise<Attachment | null> {
+  const filePath = await tgGetFilePath(bot, media.file_id);
+  if (!filePath) return null;
+  const downloaded = await tgDownloadFile(bot, filePath);
+  if (!downloaded) return null;
+  const contentType = media.mime_hint || downloaded.contentType || "application/octet-stream";
+  const extFromPath = filePath.includes(".") ? filePath.split(".").pop() : null;
+  const extFromName = media.suggested_name.includes(".")
+    ? media.suggested_name.split(".").pop()
+    : null;
+  const ext = (extFromName || extFromPath || "bin").toLowerCase();
+  const objectPath = `${ticketId}/${crypto.randomUUID()}.${ext}`;
+  const bucket = (admin as unknown as {
+    storage: {
+      from: (b: string) => {
+        upload: (
+          p: string,
+          data: ArrayBuffer | Uint8Array | Blob,
+          o?: { contentType?: string; upsert?: boolean },
+        ) => Promise<{ error: unknown }>;
+        getPublicUrl: (p: string) => { data: { publicUrl: string } };
+      };
+    };
+  }).storage.from("support-attachments");
+  const { error: upErr } = await bucket.upload(objectPath, new Uint8Array(downloaded.bytes), {
+    contentType,
+    upsert: false,
+  });
+  if (upErr) {
+    console.error(`[tg/${bot}] media upload error`, upErr);
+    return null;
+  }
+  const { data: pub } = bucket.getPublicUrl(objectPath);
+  return {
+    url: pub.publicUrl,
+    name: media.suggested_name,
+    type: contentType,
+    size: downloaded.bytes.byteLength,
+  };
+}
+
 
 async function handleMessage(
   admin: Admin,
@@ -267,8 +378,9 @@ async function handleMessage(
   }
 
   if (state === "awaiting_message") {
-    if (!text) {
-      await tgSendMessage(bot, chatId, "Опишите проблему текстом.");
+    const media = extractMedia(msg);
+    if (!text && !media) {
+      await tgSendMessage(bot, chatId, "Опишите проблему текстом или пришлите файл/фото.");
       return;
     }
     const already = await findOpenTicket(admin, bot, chatId);
@@ -279,7 +391,7 @@ async function handleMessage(
     }
 
     const topic = session?.topic ?? "Telegram";
-    const subject = text.slice(0, 80);
+    const subject = (text || (media ? `[${media.suggested_name}]` : "")).slice(0, 80) || "Вложение";
     const { data: created, error: insErr } = await admin
       .from("support_tickets")
       .insert({
@@ -301,10 +413,16 @@ async function handleMessage(
       await tgSendMessage(bot, chatId, "Не удалось создать обращение. Попробуйте позже.");
       return;
     }
+    let attachments: Attachment[] = [];
+    if (media) {
+      const att = await uploadTgMedia(admin, bot, created.id, media);
+      if (att) attachments = [att];
+    }
     await admin.from("support_messages").insert({
       ticket_id: created.id,
       sender: "user",
       body: text,
+      attachments,
     });
     await setSession(admin, bot, chatId, { state: "chatting", topic });
     await tgSendMessage(
@@ -317,12 +435,9 @@ async function handleMessage(
   }
 
   if (state === "chatting") {
-    if (!text) {
-      await tgSendMessage(
-        bot,
-        chatId,
-        "Отправьте текстовое сообщение. Файлы пока не поддерживаются.",
-      );
+    const media = extractMedia(msg);
+    if (!text && !media) {
+      await tgSendMessage(bot, chatId, "Отправьте текст, фото или файл.");
       return;
     }
     const open = await findOpenTicket(admin, bot, chatId);
@@ -330,10 +445,16 @@ async function handleMessage(
       await startFlow(admin, bot, chatId);
       return;
     }
+    let attachments: Attachment[] = [];
+    if (media) {
+      const att = await uploadTgMedia(admin, bot, open.id, media);
+      if (att) attachments = [att];
+    }
     await admin.from("support_messages").insert({
       ticket_id: open.id,
       sender: "user",
       body: text,
+      attachments,
     });
     return;
   }
