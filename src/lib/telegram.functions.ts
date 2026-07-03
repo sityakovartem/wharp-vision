@@ -22,12 +22,25 @@ export const relayOperatorMessage = createServerFn({ method: "POST" })
     if (bot !== "horda" && bot !== "hit") return { ok: false, skipped: true as const };
 
     const { tgSendMessage, tgSendDocument } = await import("./telegram.server");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     if (data.body && data.body.trim()) {
       await tgSendMessage(bot, Number(ticket.telegram_chat_id), data.body);
     }
     for (const a of data.attachments ?? []) {
-      await tgSendDocument(bot, Number(ticket.telegram_chat_id), a.url, a.name);
+      // Resolve a fetchable URL. The bucket is private, so mint a signed URL
+      // from the object path derived from the stored public URL.
+      let fileUrl = a.url;
+      const marker = "/support-attachments/";
+      const idx = a.url.indexOf(marker);
+      if (idx !== -1) {
+        const objectPath = decodeURIComponent(a.url.slice(idx + marker.length).split("?")[0]);
+        const { data: signed } = await supabaseAdmin.storage
+          .from("support-attachments")
+          .createSignedUrl(objectPath, 60 * 60 * 24 * 7);
+        if (signed?.signedUrl) fileUrl = signed.signedUrl;
+      }
+      await tgSendDocument(bot, Number(ticket.telegram_chat_id), fileUrl, a.name);
     }
     return { ok: true as const };
   });
