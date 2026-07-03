@@ -30,12 +30,23 @@ type TgUser = {
   last_name?: string;
 };
 
+type TgPhotoSize = { file_id: string; file_size?: number; width?: number; height?: number };
+type TgDocLike = { file_id: string; file_name?: string; mime_type?: string; file_size?: number };
+
 type TgMessage = {
   message_id: number;
   chat: { id: number };
   from?: TgUser;
   text?: string;
   caption?: string;
+  photo?: TgPhotoSize[];
+  document?: TgDocLike;
+  video?: TgDocLike & { duration?: number };
+  animation?: TgDocLike;
+  voice?: TgDocLike & { duration?: number };
+  audio?: TgDocLike & { duration?: number; title?: string };
+  video_note?: TgDocLike;
+  sticker?: TgDocLike;
 };
 
 type TgCallback = {
