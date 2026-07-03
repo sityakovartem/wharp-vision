@@ -179,7 +179,7 @@ async function warnAlreadyOpen(bot: BotKey, chatId: number): Promise<void> {
   );
 }
 
-type Attachment = { url: string; name: string; type: string; size: number };
+type Attachment = { url: string; path?: string; name: string; type: string; size: number };
 
 type ExtractedMedia = {
   file_id: string;
@@ -271,6 +271,7 @@ async function uploadTgMedia(
   const { data: pub } = bucket.getPublicUrl(objectPath);
   return {
     url: pub.publicUrl,
+    path: objectPath,
     name: media.suggested_name,
     type: contentType,
     size: downloaded.bytes.byteLength,
@@ -417,6 +418,7 @@ async function handleMessage(
     if (media) {
       const att = await uploadTgMedia(admin, bot, created.id, media);
       if (att) attachments = [att];
+      else await tgSendMessage(bot, chatId, "Не удалось загрузить фото/файл. Попробуйте отправить его ещё раз.");
     }
     await admin.from("support_messages").insert({
       ticket_id: created.id,
@@ -449,6 +451,7 @@ async function handleMessage(
     if (media) {
       const att = await uploadTgMedia(admin, bot, open.id, media);
       if (att) attachments = [att];
+      else await tgSendMessage(bot, chatId, "Не удалось загрузить фото/файл. Попробуйте отправить его ещё раз.");
     }
     await admin.from("support_messages").insert({
       ticket_id: open.id,

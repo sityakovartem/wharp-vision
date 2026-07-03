@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
+import { resolveTicketAttachmentUrls } from "@/lib/attachments.functions";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
@@ -30,7 +32,7 @@ import {
 import { Star } from "lucide-react";
 
 
-type Attachment = { url: string; name: string; type: string; size: number };
+type Attachment = { url: string; path?: string; name: string; type: string; size: number };
 
 type Message = {
   id: string;
@@ -83,6 +85,8 @@ function SupportChatPage() {
   const fileRef = useRef<HTMLInputElement | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
+  const resolveAttachmentUrls = useServerFn(resolveTicketAttachmentUrls);
+  const [attachmentUrls, setAttachmentUrls] = useState<Record<string, string>>({});
 
   const isClosed = ticket?.status === "closed";
   const hasRating = !!ticket?.rating;
@@ -168,6 +172,21 @@ function SupportChatPage() {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages?.length]);
 
+  useEffect(() => {
+    const hasPrivateAttachments = (messages ?? []).some((m) =>
+      (Array.isArray(m.attachments) ? m.attachments : []).some(
+        (a) => a.path || a.url.includes("/support-attachments/"),
+      ),
+    );
+    if (!hasPrivateAttachments) {
+      setAttachmentUrls({});
+      return;
+    }
+    resolveAttachmentUrls({ data: { ticketId: id } })
+      .then(setAttachmentUrls)
+      .catch((err) => console.error("[attachments] signed url resolve failed", err));
+  }, [id, messages, resolveAttachmentUrls]);
+
   const onPickFiles = (files: FileList | null) => {
     if (!files) return;
     const incoming = Array.from(files);
@@ -210,6 +229,7 @@ function SupportChatPage() {
         .getPublicUrl(path);
       out.push({
         url: data.publicUrl,
+        path,
         name: f.name,
         type: f.type || "application/octet-stream",
         size: f.size,
@@ -436,17 +456,18 @@ function SupportChatPage() {
                               m.body ? "" : "mb-0",
                             )}
                           >
-                            {atts.map((a, i) =>
-                              a.type.startsWith("image/") ? (
+                            {atts.map((a, i) => {
+                              const url = attachmentUrls[a.path ?? a.url] ?? attachmentUrls[a.url] ?? a.url;
+                              return a.type.startsWith("image/") ? (
                                 <a
                                   key={i}
-                                  href={a.url}
+                                  href={url}
                                   target="_blank"
                                   rel="noreferrer"
                                   className="block overflow-hidden rounded-xl"
                                 >
                                   <img
-                                    src={a.url}
+                                    src={url}
                                     alt={a.name}
                                     className="max-h-72 w-full object-cover"
                                     loading="lazy"
@@ -455,7 +476,7 @@ function SupportChatPage() {
                               ) : (
                                 <a
                                   key={i}
-                                  href={a.url}
+                                  href={url}
                                   target="_blank"
                                   rel="noreferrer"
                                   className={cn(
@@ -468,8 +489,8 @@ function SupportChatPage() {
                                   <FileText className="h-4 w-4 shrink-0" />
                                   <span className="truncate">{a.name}</span>
                                 </a>
-                              ),
-                            )}
+                              );
+                            })}
                           </div>
                         )}
                         {m.body && (
