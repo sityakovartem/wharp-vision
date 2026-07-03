@@ -97,12 +97,40 @@ export async function tgSendDocument(
   chatId: number,
   fileUrl: string,
   caption?: string,
-): Promise<void> {
-  await tgCall(bot, "sendDocument", {
+  filename?: string,
+): Promise<{ ok: boolean; error?: string }> {
+  const token = await getBotToken(bot);
+  // Prefer multipart upload: signed/private URLs and unusual
+  // content-dispositions often make Telegram's URL fetcher fail
+  // (especially for PDFs). Fetch bytes ourselves and stream them.
+  try {
+    const fileRes = await fetch(fileUrl);
+    if (!fileRes.ok) throw new Error(`fetch ${fileRes.status}`);
+    const contentType =
+      fileRes.headers.get("content-type") ?? "application/octet-stream";
+    const bytes = await fileRes.arrayBuffer();
+    const form = new FormData();
+    form.append("chat_id", String(chatId));
+    if (caption) form.append("caption", caption.slice(0, 1000));
+    const name = filename || fileUrl.split("/").pop()?.split("?")[0] || "file";
+    form.append("document", new Blob([bytes], { type: contentType }), name);
+    const res = await fetch(
+      `https://api.telegram.org/bot${token}/sendDocument`,
+      { method: "POST", body: form },
+    );
+    if (res.ok) return { ok: true };
+    const body = await res.text().catch(() => "");
+    console.error(`[telegram] sendDocument multipart failed [${res.status}]: ${body}`);
+  } catch (err) {
+    console.error("[telegram] sendDocument multipart error", err);
+  }
+  // Fallback: let Telegram fetch the URL itself.
+  const r = (await tgCall(bot, "sendDocument", {
     chat_id: chatId,
     document: fileUrl,
     caption: caption?.slice(0, 1000),
-  });
+  })) as { ok?: boolean; description?: string } | null;
+  return { ok: !!r?.ok, error: r?.description };
 }
 
 // Fetch file metadata (file_path) by file_id.
