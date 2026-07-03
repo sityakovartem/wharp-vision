@@ -105,6 +105,30 @@ export async function tgSendDocument(
   });
 }
 
+// Fetch file metadata (file_path) by file_id.
+export async function tgGetFilePath(bot: BotKey, fileId: string): Promise<string | null> {
+  const r = (await tgCall(bot, "getFile", { file_id: fileId })) as
+    | { ok?: boolean; result?: { file_path?: string } }
+    | null;
+  return r?.result?.file_path ?? null;
+}
+
+// Download file bytes from Telegram CDN using bot token.
+export async function tgDownloadFile(
+  bot: BotKey,
+  filePath: string,
+): Promise<{ bytes: ArrayBuffer; contentType: string } | null> {
+  const token = await getBotToken(bot);
+  const res = await fetch(`https://api.telegram.org/file/bot${token}/${filePath}`);
+  if (!res.ok) {
+    console.error(`[telegram] file download failed [${res.status}]`);
+    return null;
+  }
+  const contentType = res.headers.get("content-type") ?? "application/octet-stream";
+  const bytes = await res.arrayBuffer();
+  return { bytes, contentType };
+}
+
 export async function tgAnswerCallback(
   bot: BotKey,
   callbackId: string,
