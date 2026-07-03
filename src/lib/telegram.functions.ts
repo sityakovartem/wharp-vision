@@ -46,7 +46,7 @@ export const relayOperatorMessage = createServerFn({ method: "POST" })
           .createSignedUrl(objectPath, 60 * 60 * 24 * 7);
         if (signed?.signedUrl) fileUrl = signed.signedUrl;
       }
-      await tgSendDocument(bot, Number(ticket.telegram_chat_id), fileUrl, a.name);
+      await tgSendDocument(bot, Number(ticket.telegram_chat_id), fileUrl, a.name, a.name);
     }
     return { ok: true as const };
   });
