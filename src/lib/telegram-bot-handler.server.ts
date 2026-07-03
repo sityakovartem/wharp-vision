@@ -378,8 +378,9 @@ async function handleMessage(
   }
 
   if (state === "awaiting_message") {
-    if (!text) {
-      await tgSendMessage(bot, chatId, "Опишите проблему текстом.");
+    const media = extractMedia(msg);
+    if (!text && !media) {
+      await tgSendMessage(bot, chatId, "Опишите проблему текстом или пришлите файл/фото.");
       return;
     }
     const already = await findOpenTicket(admin, bot, chatId);
@@ -390,7 +391,7 @@ async function handleMessage(
     }
 
     const topic = session?.topic ?? "Telegram";
-    const subject = text.slice(0, 80);
+    const subject = (text || (media ? `[${media.suggested_name}]` : "")).slice(0, 80) || "Вложение";
     const { data: created, error: insErr } = await admin
       .from("support_tickets")
       .insert({
@@ -412,10 +413,16 @@ async function handleMessage(
       await tgSendMessage(bot, chatId, "Не удалось создать обращение. Попробуйте позже.");
       return;
     }
+    let attachments: Attachment[] = [];
+    if (media) {
+      const att = await uploadTgMedia(admin, bot, created.id, media);
+      if (att) attachments = [att];
+    }
     await admin.from("support_messages").insert({
       ticket_id: created.id,
       sender: "user",
       body: text,
+      attachments,
     });
     await setSession(admin, bot, chatId, { state: "chatting", topic });
     await tgSendMessage(
@@ -428,12 +435,9 @@ async function handleMessage(
   }
 
   if (state === "chatting") {
-    if (!text) {
-      await tgSendMessage(
-        bot,
-        chatId,
-        "Отправьте текстовое сообщение. Файлы пока не поддерживаются.",
-      );
+    const media = extractMedia(msg);
+    if (!text && !media) {
+      await tgSendMessage(bot, chatId, "Отправьте текст, фото или файл.");
       return;
     }
     const open = await findOpenTicket(admin, bot, chatId);
@@ -441,10 +445,16 @@ async function handleMessage(
       await startFlow(admin, bot, chatId);
       return;
     }
+    let attachments: Attachment[] = [];
+    if (media) {
+      const att = await uploadTgMedia(admin, bot, open.id, media);
+      if (att) attachments = [att];
+    }
     await admin.from("support_messages").insert({
       ticket_id: open.id,
       sender: "user",
       body: text,
+      attachments,
     });
     return;
   }
