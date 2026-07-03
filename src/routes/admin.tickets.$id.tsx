@@ -34,6 +34,7 @@ import {
 import { formatMskSmart, formatMskTime } from "@/lib/time";
 import { useServerFn } from "@tanstack/react-start";
 import { relayOperatorMessage, relayTicketClosed, reopenTicket } from "@/lib/telegram.functions";
+import { resolveTicketAttachmentUrls } from "@/lib/attachments.functions";
 import { listStaffBasic, reassignTicketOperator, type StaffBasic } from "@/lib/users.functions";
 import {
   Select,
@@ -49,7 +50,7 @@ export const Route = createFileRoute("/admin/tickets/$id")({
   component: OperatorChat,
 });
 
-type Attachment = { url: string; name: string; type: string; size: number };
+type Attachment = { url: string; path?: string; name: string; type: string; size: number };
 
 type Message = {
   id: string;
@@ -156,6 +157,8 @@ function OperatorChat() {
   const relayToTg = useServerFn(relayOperatorMessage);
   const relayClosedToTg = useServerFn(relayTicketClosed);
   const reopenFn = useServerFn(reopenTicket);
+  const resolveAttachmentUrls = useServerFn(resolveTicketAttachmentUrls);
+  const [attachmentUrls, setAttachmentUrls] = useState<Record<string, string>>({});
 
 
 
@@ -244,6 +247,21 @@ function OperatorChat() {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages?.length]);
 
+  useEffect(() => {
+    const hasPrivateAttachments = (messages ?? []).some((m) =>
+      (Array.isArray(m.attachments) ? m.attachments : []).some(
+        (a) => a.path || a.url.includes("/support-attachments/"),
+      ),
+    );
+    if (!hasPrivateAttachments) {
+      setAttachmentUrls({});
+      return;
+    }
+    resolveAttachmentUrls({ data: { ticketId: id } })
+      .then(setAttachmentUrls)
+      .catch((err) => console.error("[attachments] signed url resolve failed", err));
+  }, [id, messages, resolveAttachmentUrls]);
+
   const onPickFiles = (files: FileList | null) => {
     if (!files) return;
     const next: File[] = [...pending];
@@ -284,6 +302,7 @@ function OperatorChat() {
         .getPublicUrl(path);
       out.push({
         url: data.publicUrl,
+        path,
         name: f.name,
         type: f.type || "application/octet-stream",
         size: f.size,
@@ -701,17 +720,18 @@ function OperatorChat() {
                     >
                       {atts.length > 0 && (
                         <div className={cn("space-y-1.5", m.body ? "mb-1.5" : "")}>
-                          {atts.map((a, i) =>
-                            a.type.startsWith("image/") ? (
+                          {atts.map((a, i) => {
+                            const url = attachmentUrls[a.path ?? a.url] ?? attachmentUrls[a.url] ?? a.url;
+                            return a.type.startsWith("image/") ? (
                               <a
                                 key={i}
-                                href={a.url}
+                                href={url}
                                 target="_blank"
                                 rel="noreferrer"
                                 className="block overflow-hidden rounded-xl"
                               >
                                 <img
-                                  src={a.url}
+                                  src={url}
                                   alt={a.name}
                                   className="max-h-72 w-full object-cover"
                                   loading="lazy"
@@ -720,7 +740,7 @@ function OperatorChat() {
                             ) : (
                               <a
                                 key={i}
-                                href={a.url}
+                                href={url}
                                 target="_blank"
                                 rel="noreferrer"
                                 className={cn(
@@ -733,8 +753,8 @@ function OperatorChat() {
                                 <FileText className="h-4 w-4 shrink-0" />
                                 <span className="truncate">{a.name}</span>
                               </a>
-                            ),
-                          )}
+                            );
+                          })}
                         </div>
                       )}
                       {m.body && (

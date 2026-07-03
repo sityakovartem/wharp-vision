@@ -179,7 +179,7 @@ async function warnAlreadyOpen(bot: BotKey, chatId: number): Promise<void> {
   );
 }
 
-type Attachment = { url: string; name: string; type: string; size: number };
+type Attachment = { url: string; path?: string; name: string; type: string; size: number };
 
 type ExtractedMedia = {
   file_id: string;
@@ -190,7 +190,10 @@ type ExtractedMedia = {
 function extractMedia(msg: TgMessage): ExtractedMedia | null {
   if (msg.photo && msg.photo.length > 0) {
     const largest = msg.photo.reduce((a, b) =>
-      (a.file_size ?? 0) > (b.file_size ?? 0) ? a : b,
+      (a.file_size ?? (a.width ?? 0) * (a.height ?? 0)) >
+      (b.file_size ?? (b.width ?? 0) * (b.height ?? 0))
+        ? a
+        : b,
     );
     return { file_id: largest.file_id, suggested_name: "photo.jpg", mime_hint: "image/jpeg" };
   }
@@ -237,44 +240,50 @@ async function uploadTgMedia(
   ticketId: string,
   media: ExtractedMedia,
 ): Promise<Attachment | null> {
-  const filePath = await tgGetFilePath(bot, media.file_id);
-  if (!filePath) return null;
-  const downloaded = await tgDownloadFile(bot, filePath);
-  if (!downloaded) return null;
-  const contentType = media.mime_hint || downloaded.contentType || "application/octet-stream";
-  const extFromPath = filePath.includes(".") ? filePath.split(".").pop() : null;
-  const extFromName = media.suggested_name.includes(".")
-    ? media.suggested_name.split(".").pop()
-    : null;
-  const ext = (extFromName || extFromPath || "bin").toLowerCase();
-  const objectPath = `${ticketId}/${crypto.randomUUID()}.${ext}`;
-  const bucket = (admin as unknown as {
-    storage: {
-      from: (b: string) => {
-        upload: (
-          p: string,
-          data: ArrayBuffer | Uint8Array | Blob,
-          o?: { contentType?: string; upsert?: boolean },
-        ) => Promise<{ error: unknown }>;
-        getPublicUrl: (p: string) => { data: { publicUrl: string } };
+  try {
+    const filePath = await tgGetFilePath(bot, media.file_id);
+    if (!filePath) return null;
+    const downloaded = await tgDownloadFile(bot, filePath);
+    if (!downloaded) return null;
+    const contentType = media.mime_hint || downloaded.contentType || "application/octet-stream";
+    const extFromPath = filePath.includes(".") ? filePath.split(".").pop() : null;
+    const extFromName = media.suggested_name.includes(".")
+      ? media.suggested_name.split(".").pop()
+      : null;
+    const ext = (extFromName || extFromPath || "bin").toLowerCase();
+    const objectPath = `${ticketId}/${crypto.randomUUID()}.${ext}`;
+    const bucket = (admin as unknown as {
+      storage: {
+        from: (b: string) => {
+          upload: (
+            p: string,
+            data: ArrayBuffer | Uint8Array | Blob,
+            o?: { contentType?: string; upsert?: boolean },
+          ) => Promise<{ error: unknown }>;
+          getPublicUrl: (p: string) => { data: { publicUrl: string } };
+        };
       };
+    }).storage.from("support-attachments");
+    const { error: upErr } = await bucket.upload(objectPath, new Uint8Array(downloaded.bytes), {
+      contentType,
+      upsert: false,
+    });
+    if (upErr) {
+      console.error(`[tg/${bot}] media upload error`, upErr);
+      return null;
+    }
+    const { data: pub } = bucket.getPublicUrl(objectPath);
+    return {
+      url: pub.publicUrl,
+      path: objectPath,
+      name: media.suggested_name,
+      type: contentType,
+      size: downloaded.bytes.byteLength,
     };
-  }).storage.from("support-attachments");
-  const { error: upErr } = await bucket.upload(objectPath, new Uint8Array(downloaded.bytes), {
-    contentType,
-    upsert: false,
-  });
-  if (upErr) {
-    console.error(`[tg/${bot}] media upload error`, upErr);
+  } catch (err) {
+    console.error(`[tg/${bot}] media processing error`, err);
     return null;
   }
-  const { data: pub } = bucket.getPublicUrl(objectPath);
-  return {
-    url: pub.publicUrl,
-    name: media.suggested_name,
-    type: contentType,
-    size: downloaded.bytes.byteLength,
-  };
 }
 
 
@@ -417,6 +426,10 @@ async function handleMessage(
     if (media) {
       const att = await uploadTgMedia(admin, bot, created.id, media);
       if (att) attachments = [att];
+      else {
+        await tgSendMessage(bot, chatId, "Не удалось загрузить фото/файл. Попробуйте отправить его ещё раз.");
+        if (!text) return;
+      }
     }
     await admin.from("support_messages").insert({
       ticket_id: created.id,
@@ -449,6 +462,10 @@ async function handleMessage(
     if (media) {
       const att = await uploadTgMedia(admin, bot, open.id, media);
       if (att) attachments = [att];
+      else {
+        await tgSendMessage(bot, chatId, "Не удалось загрузить фото/файл. Попробуйте отправить его ещё раз.");
+        if (!text) return;
+      }
     }
     await admin.from("support_messages").insert({
       ticket_id: open.id,

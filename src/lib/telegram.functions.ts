@@ -1,7 +1,15 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-type Attachment = { url: string; name: string; type: string; size: number };
+type Attachment = { url: string; path?: string; name: string; type: string; size: number };
+
+function attachmentObjectPath(a: Attachment): string | null {
+  if (a.path) return a.path.replace(/^\/+/, "");
+  const marker = "/support-attachments/";
+  const idx = a.url.indexOf(marker);
+  if (idx === -1) return null;
+  return decodeURIComponent(a.url.slice(idx + marker.length).split("?")[0]).replace(/^\/+/, "");
+}
 
 export const relayOperatorMessage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -31,10 +39,8 @@ export const relayOperatorMessage = createServerFn({ method: "POST" })
       // Resolve a fetchable URL. The bucket is private, so mint a signed URL
       // from the object path derived from the stored public URL.
       let fileUrl = a.url;
-      const marker = "/support-attachments/";
-      const idx = a.url.indexOf(marker);
-      if (idx !== -1) {
-        const objectPath = decodeURIComponent(a.url.slice(idx + marker.length).split("?")[0]);
+      const objectPath = attachmentObjectPath(a);
+      if (objectPath) {
         const { data: signed } = await supabaseAdmin.storage
           .from("support-attachments")
           .createSignedUrl(objectPath, 60 * 60 * 24 * 7);

@@ -24,7 +24,7 @@ export const Route = createFileRoute("/admin/settings/quick-replies")({
   component: SettingsPage,
 });
 
-type Attachment = { url: string; name: string; type: string; size: number };
+type Attachment = { url: string; path?: string; name: string; type: string; size: number };
 
 type QuickReply = {
   id: string;
@@ -59,6 +59,7 @@ async function uploadFiles(files: File[]): Promise<Attachment[]> {
       .getPublicUrl(path);
     out.push({
       url: data.publicUrl,
+      path,
       name: f.name,
       type: f.type || "application/octet-stream",
       size: f.size,
