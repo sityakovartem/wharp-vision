@@ -190,7 +190,10 @@ type ExtractedMedia = {
 function extractMedia(msg: TgMessage): ExtractedMedia | null {
   if (msg.photo && msg.photo.length > 0) {
     const largest = msg.photo.reduce((a, b) =>
-      (a.file_size ?? a.width * a.height) > (b.file_size ?? b.width * b.height) ? a : b,
+      (a.file_size ?? (a.width ?? 0) * (a.height ?? 0)) >
+      (b.file_size ?? (b.width ?? 0) * (b.height ?? 0))
+        ? a
+        : b,
     );
     return { file_id: largest.file_id, suggested_name: "photo.jpg", mime_hint: "image/jpeg" };
   }
