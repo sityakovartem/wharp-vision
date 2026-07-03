@@ -6,6 +6,8 @@ import {
   tgSendMessage,
   tgAnswerCallback,
   tgEditReplyMarkup,
+  tgGetFilePath,
+  tgDownloadFile,
   topicsKeyboard,
   chattingKeyboard,
   removeKeyboard,
