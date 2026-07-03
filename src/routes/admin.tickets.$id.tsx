@@ -218,7 +218,7 @@ function OperatorChat() {
   const loadReplies = useCallback(async () => {
     const { data } = await supabase
       .from("quick_replies")
-      .select("id,title,body,is_global,created_by,sort_order")
+      .select("id,title,body,is_global,created_by,sort_order,attachments")
       .order("is_global", { ascending: false })
       .order("sort_order", { ascending: true })
       .order("created_at", { ascending: true });
