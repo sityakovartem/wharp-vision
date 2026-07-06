@@ -105,6 +105,7 @@ function TicketsBoard() {
   const [refreshing, setRefreshing] = useState(false);
   const [meId, setMeId] = useState<string | null>(null);
   const [canSeeAll, setCanSeeAll] = useState(false);
+  const [mobileColumn, setMobileColumn] = useState<ColumnKey>("new");
 
   useEffect(() => {
     (async () => {
