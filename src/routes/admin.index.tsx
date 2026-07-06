@@ -295,44 +295,45 @@ function TicketsBoard() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
-        {COLUMNS.map((col) => {
-          const Icon = col.icon;
-          const items = grouped[col.key];
-          const styles = COLUMN_STYLES[col.key];
-          return (
-            <div key={col.key} className="rounded-2xl bg-card border border-border flex flex-col min-h-[200px] md:min-h-[60vh] overflow-hidden">
-              <div className={cn("flex items-center justify-between px-3 sm:px-4 py-2.5 sm:py-3 border-b border-border", styles.header)}>
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className={cn("h-2 w-2 rounded-full shrink-0", styles.dot)} aria-hidden />
-                  <Icon className="h-4 w-4 shrink-0" />
-                  <h2 className="font-medium text-sm truncate">{col.title}</h2>
-                </div>
-                <span className="text-xs font-semibold bg-background/70 rounded-full px-2 py-0.5 shrink-0">
-                  {items.length}
-                </span>
-              </div>
-              <div
-                className={cn("flex-1 overflow-y-auto p-2 space-y-2", styles.body)}
-                style={{ backgroundImage: styles.pattern, backgroundSize: "14px 14px" }}
-              >
-                {items.length === 0 ? (
-                  <p className="text-xs text-muted-foreground text-center py-8">пусто</p>
-                ) : (
-                  items.map((t) => (
-                    <TicketCard
-                      key={t.id}
-                      ticket={t}
-                      meta={metas[t.id]}
-                      cardClass={styles.card}
-                    />
-                  ))
+      {/* mobile: column tabs */}
+      <div className="md:hidden">
+        <div className="flex gap-2 overflow-x-auto pb-3 -mx-4 px-4 sm:-mx-6 sm:px-6">
+          {COLUMNS.map((col) => {
+            const Icon = col.icon;
+            const active = mobileColumn === col.key;
+            const count = grouped[col.key].length;
+            return (
+              <button
+                key={col.key}
+                onClick={() => setMobileColumn(col.key)}
+                className={cn(
+                  "flex items-center gap-2 shrink-0 rounded-xl border px-3 py-2 text-sm font-medium transition-colors",
+                  active
+                    ? "bg-primary text-primary-foreground border-primary"
+                    : "bg-card border-border text-muted-foreground hover:border-primary/50"
                 )}
-              </div>
-            </div>
+              >
+                <Icon className="h-4 w-4 shrink-0" />
+                <span className="truncate">{col.title}</span>
+                <span className="ml-1 rounded-full bg-background/70 px-1.5 py-0.5 text-xs shrink-0">
+                  {count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <ColumnPanel
+          col={COLUMNS.find((c) => c.key === mobileColumn) ?? COLUMNS[0]}
+          items={grouped[mobileColumn]}
+          metas={metas}
+        />
+      </div>
 
-          );
-        })}
+      {/* desktop: kanban grid */}
+      <div className="hidden md:grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
+        {COLUMNS.map((col) => (
+          <ColumnPanel key={col.key} col={col} items={grouped[col.key]} metas={metas} />
+        ))}
       </div>
     </div>
   );
