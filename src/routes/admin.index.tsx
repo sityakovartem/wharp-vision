@@ -339,6 +339,50 @@ function TicketsBoard() {
   );
 }
 
+function ColumnPanel({
+  col,
+  items,
+  metas,
+}: {
+  col: typeof COLUMNS[number];
+  items: Ticket[];
+  metas: Record<string, MsgMeta>;
+}) {
+  const Icon = col.icon;
+  const styles = COLUMN_STYLES[col.key];
+  return (
+    <div className="rounded-2xl bg-card border border-border flex flex-col min-h-[200px] md:min-h-[60vh] overflow-hidden">
+      <div className={cn("flex items-center justify-between px-3 sm:px-4 py-2.5 sm:py-3 border-b border-border", styles.header)}>
+        <div className="flex items-center gap-2 min-w-0">
+          <span className={cn("h-2 w-2 rounded-full shrink-0", styles.dot)} aria-hidden />
+          <Icon className="h-4 w-4 shrink-0" />
+          <h2 className="font-medium text-sm truncate">{col.title}</h2>
+        </div>
+        <span className="text-xs font-semibold bg-background/70 rounded-full px-2 py-0.5 shrink-0">
+          {items.length}
+        </span>
+      </div>
+      <div
+        className={cn("flex-1 overflow-y-auto p-2 space-y-2", styles.body)}
+        style={{ backgroundImage: styles.pattern, backgroundSize: "14px 14px" }}
+      >
+        {items.length === 0 ? (
+          <p className="text-xs text-muted-foreground text-center py-8">пусто</p>
+        ) : (
+          items.map((t) => (
+            <TicketCard
+              key={t.id}
+              ticket={t}
+              meta={metas[t.id]}
+              cardClass={styles.card}
+            />
+          ))
+        )}
+      </div>
+    </div>
+  );
+}
+
 function TicketCard({
   ticket,
   meta,
