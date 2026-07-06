@@ -303,6 +303,10 @@ async function handleMessage(
   const isClose = text === "/close" || text === CLOSE_BUTTON;
 
   if (isStart) {
+    const startPayload = text.startsWith("/start ") ? text.slice(7).trim() : "";
+    if (startPayload) {
+      await setSession(admin, bot, chatId, { state: "idle", start_param: startPayload });
+    }
     const open = await findOpenTicket(admin, bot, chatId);
     if (open) {
       await warnAlreadyOpen(bot, chatId);
@@ -312,6 +316,7 @@ async function handleMessage(
     await startFlow(admin, bot, chatId);
     return;
   }
+
 
 
   if (isClose) {
