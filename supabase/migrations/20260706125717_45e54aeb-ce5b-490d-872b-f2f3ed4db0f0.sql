@@ -1,0 +1,2 @@
+ALTER TABLE public.support_tickets DROP CONSTRAINT IF EXISTS support_tickets_service_check;
+ALTER TABLE public.support_tickets ADD CONSTRAINT support_tickets_service_check CHECK (service = ANY (ARRAY['wharp'::text, 'horda'::text, 'hit'::text]));
