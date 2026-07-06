@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 type Role = "admin" | "operator";
-type Service = "wharp" | "horda" | "hit";
+type Service = "wharp" | "horda" | "hit" | "polus";
 
 export type UserRow = {
   id: string;
@@ -130,7 +130,7 @@ export const createUserAccount = createServerFn({ method: "POST" })
       rows.push({ user_id: userId, role: "admin", service: null });
     } else {
       const services = Array.from(new Set(data.operator_services)).filter(
-        (s): s is Service => s === "wharp" || s === "horda" || s === "hit",
+        (s): s is Service => s === "wharp" || s === "horda" || s === "hit" || s === "polus",
       );
       for (const s of services)
         rows.push({ user_id: userId, role: "operator", service: s });
@@ -177,7 +177,7 @@ export const setUserRoles = createServerFn({ method: "POST" })
       rows.push({ user_id: data.user_id, role: "admin", service: null });
     } else {
       const services = Array.from(new Set(data.operator_services)).filter(
-        (s): s is Service => s === "wharp" || s === "horda" || s === "hit",
+        (s): s is Service => s === "wharp" || s === "horda" || s === "hit" || s === "polus",
       );
       for (const s of services)
         rows.push({ user_id: data.user_id, role: "operator", service: s });

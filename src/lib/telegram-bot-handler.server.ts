@@ -64,7 +64,9 @@ type Session = {
   state: string;
   topic: string | null;
   rated_ticket_id: string | null;
+  start_param: string | null;
 };
+
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Admin = { from: (t: string) => any };
@@ -127,18 +129,18 @@ async function setSession(
   chatId: number,
   patch: Partial<Omit<Session, "chat_id" | "bot">>,
 ): Promise<void> {
-  await admin.from("telegram_sessions").upsert(
-    {
-      chat_id: chatId,
-      bot,
-      state: patch.state ?? "idle",
-      topic: patch.topic ?? null,
-      rated_ticket_id: patch.rated_ticket_id ?? null,
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: "chat_id,bot" },
-  );
+  const row: Record<string, unknown> = {
+    chat_id: chatId,
+    bot,
+    state: patch.state ?? "idle",
+    topic: patch.topic ?? null,
+    rated_ticket_id: patch.rated_ticket_id ?? null,
+    updated_at: new Date().toISOString(),
+  };
+  if (patch.start_param !== undefined) row.start_param = patch.start_param;
+  await admin.from("telegram_sessions").upsert(row, { onConflict: "chat_id,bot" });
 }
+
 
 async function findOpenTicket(
   admin: Admin,
@@ -301,6 +303,10 @@ async function handleMessage(
   const isClose = text === "/close" || text === CLOSE_BUTTON;
 
   if (isStart) {
+    const startPayload = text.startsWith("/start ") ? text.slice(7).trim() : "";
+    if (startPayload) {
+      await setSession(admin, bot, chatId, { state: "idle", start_param: startPayload });
+    }
     const open = await findOpenTicket(admin, bot, chatId);
     if (open) {
       await warnAlreadyOpen(bot, chatId);
@@ -310,6 +316,7 @@ async function handleMessage(
     await startFlow(admin, bot, chatId);
     return;
   }
+
 
 
   if (isClose) {
@@ -401,10 +408,18 @@ async function handleMessage(
 
     const topic = session?.topic ?? "Telegram";
     const subject = (text || (media ? `[${media.suggested_name}]` : "")).slice(0, 80) || "Вложение";
+    // Для бота HitVPN: обращения с UTM-меткой /start hit → сервис hit,
+    // без метки → отдельный сервис Полюс (доступ только у админов).
+    const effectiveService =
+      bot === "hit"
+        ? session?.start_param === "hit"
+          ? "hit"
+          : "polus"
+        : service;
     const { data: created, error: insErr } = await admin
       .from("support_tickets")
       .insert({
-        service,
+        service: effectiveService,
         source: "telegram",
         telegram_chat_id: chatId,
         telegram_user_id: user?.id ?? null,
@@ -417,6 +432,7 @@ async function handleMessage(
       })
       .select("id")
       .single();
+
     if (insErr || !created) {
       console.error(`[tg/${bot}] ticket insert error`, insErr);
       await tgSendMessage(bot, chatId, "Не удалось создать обращение. Попробуйте позже.");

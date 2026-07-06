@@ -187,6 +187,7 @@ export type Database = {
           chat_id: number
           created_at: string
           rated_ticket_id: string | null
+          start_param: string | null
           state: string
           topic: string | null
           updated_at: string
@@ -196,6 +197,7 @@ export type Database = {
           chat_id: number
           created_at?: string
           rated_ticket_id?: string | null
+          start_param?: string | null
           state?: string
           topic?: string | null
           updated_at?: string
@@ -205,6 +207,7 @@ export type Database = {
           chat_id?: number
           created_at?: string
           rated_ticket_id?: string | null
+          start_param?: string | null
           state?: string
           topic?: string | null
           updated_at?: string
