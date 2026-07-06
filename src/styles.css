@@ -133,8 +133,8 @@
   }
 
   ::selection {
-    background: var(--color-primary);
-    color: var(--color-primary-foreground);
+    background: var(--color-info);
+    color: var(--color-info-foreground);
   }
 }
 
