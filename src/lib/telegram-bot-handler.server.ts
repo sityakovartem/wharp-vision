@@ -129,18 +129,18 @@ async function setSession(
   chatId: number,
   patch: Partial<Omit<Session, "chat_id" | "bot">>,
 ): Promise<void> {
-  await admin.from("telegram_sessions").upsert(
-    {
-      chat_id: chatId,
-      bot,
-      state: patch.state ?? "idle",
-      topic: patch.topic ?? null,
-      rated_ticket_id: patch.rated_ticket_id ?? null,
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: "chat_id,bot" },
-  );
+  const row: Record<string, unknown> = {
+    chat_id: chatId,
+    bot,
+    state: patch.state ?? "idle",
+    topic: patch.topic ?? null,
+    rated_ticket_id: patch.rated_ticket_id ?? null,
+    updated_at: new Date().toISOString(),
+  };
+  if (patch.start_param !== undefined) row.start_param = patch.start_param;
+  await admin.from("telegram_sessions").upsert(row, { onConflict: "chat_id,bot" });
 }
+
 
 async function findOpenTicket(
   admin: Admin,
