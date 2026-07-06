@@ -408,10 +408,18 @@ async function handleMessage(
 
     const topic = session?.topic ?? "Telegram";
     const subject = (text || (media ? `[${media.suggested_name}]` : "")).slice(0, 80) || "Вложение";
+    // Для бота HitVPN: обращения с UTM-меткой /start hit → сервис hit,
+    // без метки → отдельный сервис Полюс (доступ только у админов).
+    const effectiveService =
+      bot === "hit"
+        ? session?.start_param === "hit"
+          ? "hit"
+          : "polus"
+        : service;
     const { data: created, error: insErr } = await admin
       .from("support_tickets")
       .insert({
-        service,
+        service: effectiveService,
         source: "telegram",
         telegram_chat_id: chatId,
         telegram_user_id: user?.id ?? null,
@@ -424,6 +432,7 @@ async function handleMessage(
       })
       .select("id")
       .single();
+
     if (insErr || !created) {
       console.error(`[tg/${bot}] ticket insert error`, insErr);
       await tgSendMessage(bot, chatId, "Не удалось создать обращение. Попробуйте позже.");
