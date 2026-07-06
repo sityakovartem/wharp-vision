@@ -64,7 +64,9 @@ type Session = {
   state: string;
   topic: string | null;
   rated_ticket_id: string | null;
+  start_param: string | null;
 };
+
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Admin = { from: (t: string) => any };
