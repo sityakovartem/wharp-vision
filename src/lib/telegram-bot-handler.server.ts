@@ -19,6 +19,21 @@ import { TOPICS } from "./topics";
 
 const CLOSE_BUTTON = "❌ Закрыть обращение";
 
+async function getSortedTopics(admin: Admin): Promise<string[]> {
+  try {
+    const { data } = await admin.from("support_tickets").select("topic");
+    const counts: Record<string, number> = {};
+    for (const row of (data ?? []) as Array<{ topic: string | null }>) {
+      if (row.topic) counts[row.topic] = (counts[row.topic] ?? 0) + 1;
+    }
+    const rest = TOPICS.filter((t) => t !== "Другая");
+    rest.sort((a, b) => (counts[b] ?? 0) - (counts[a] ?? 0));
+    return [...rest, "Другая"];
+  } catch {
+    return [...TOPICS];
+  }
+}
+
 function safeEqual(a: string, b: string): boolean {
   const left = Buffer.from(a);
   const right = Buffer.from(b);
