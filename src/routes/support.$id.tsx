@@ -372,15 +372,15 @@ function SupportChatPage() {
                   <AlertDialogTrigger asChild>
                     <Button
                       type="button"
-                      variant="outline"
+                      variant="destructive"
                       size="sm"
-                      className="gap-1.5 rounded-xl border-slate-200 bg-white text-slate-700 hover:bg-blue-50 hover:text-blue-800"
+                      className="gap-1.5 rounded-xl"
                     >
                       <LockKeyhole className="h-4 w-4" />
                       Закрыть обращение
                     </Button>
                   </AlertDialogTrigger>
-                  <AlertDialogContent className="rounded-2xl border-slate-200 bg-white shadow-2xl shadow-slate-200/70">
+                  <AlertDialogContent className="rounded-2xl border-slate-200 bg-white">
                     <AlertDialogHeader>
                       <AlertDialogTitle className="text-slate-900">Закрыть обращение?</AlertDialogTitle>
                       <AlertDialogDescription className="text-slate-500">
@@ -389,13 +389,13 @@ function SupportChatPage() {
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                      <AlertDialogCancel className="rounded-xl border-slate-200 bg-white text-slate-700 hover:bg-blue-50 hover:text-blue-800">
+                      <AlertDialogCancel className="rounded-xl border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:text-slate-900">
                         Отмена
                       </AlertDialogCancel>
                       <AlertDialogAction
                         onClick={onClose}
                         disabled={closing}
-                        className="rounded-xl bg-blue-700 text-white hover:bg-blue-800"
+                        className="rounded-xl bg-destructive text-destructive-foreground hover:bg-destructive/90"
                       >
                         {closing ? "Закрываем…" : "Закрыть"}
                       </AlertDialogAction>
