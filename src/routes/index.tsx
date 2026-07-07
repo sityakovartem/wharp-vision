@@ -70,7 +70,7 @@ type Welcome = { title: string; body: string };
 
 function SupportPage() {
   const navigate = useNavigate();
-  const { client, service } = Route.useSearch();
+  const { client, service } = Route.useSearch() as { client?: string; service: ServiceKey };
   const clientRef = (client ?? "").trim().slice(0, 100) || null;
   const [topic, setTopic] = useState("");
   const [customSubject, setCustomSubject] = useState("");
