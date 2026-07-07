@@ -608,6 +608,23 @@ function OperatorChat() {
             <div className="text-sm tabular-nums">
               {ticket.closed_at ? formatMskSmart(ticket.closed_at) : "—"}
             </div>
+            {isClosed && (
+              <div className="text-xs text-muted-foreground mt-1">
+                {ticket.closed_by_kind === "auto"
+                  ? "автоматически (36 ч без ответа)"
+                  : ticket.closed_by_kind === "client"
+                  ? "клиентом"
+                  : ticket.closed_by_kind === "operator"
+                  ? (() => {
+                      const uid = ticket.closed_by_user_id;
+                      if (!uid) return "оператором";
+                      const s = staff.get(uid);
+                      const name = s?.display_name || s?.email || `${uid.slice(0, 8)}…`;
+                      return `оператором: ${uid === meId ? "Вы · " : ""}${name}`;
+                    })()
+                  : "—"}
+              </div>
+            )}
           </div>
           {ticket.rating ? (
             <div className="col-span-2 lg:col-span-1">
