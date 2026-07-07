@@ -19,6 +19,21 @@ import { TOPICS } from "./topics";
 
 const CLOSE_BUTTON = "❌ Закрыть обращение";
 
+async function getSortedTopics(admin: Admin): Promise<string[]> {
+  try {
+    const { data } = await admin.from("support_tickets").select("topic");
+    const counts: Record<string, number> = {};
+    for (const row of (data ?? []) as Array<{ topic: string | null }>) {
+      if (row.topic) counts[row.topic] = (counts[row.topic] ?? 0) + 1;
+    }
+    const rest = TOPICS.filter((t) => t !== "Другая");
+    rest.sort((a, b) => (counts[b] ?? 0) - (counts[a] ?? 0));
+    return [...rest, "Другая"];
+  } catch {
+    return [...TOPICS];
+  }
+}
+
 function safeEqual(a: string, b: string): boolean {
   const left = Buffer.from(a);
   const right = Buffer.from(b);
@@ -164,11 +179,12 @@ async function findOpenTicket(
 
 async function startFlow(admin: Admin, bot: BotKey, chatId: number): Promise<void> {
   await setSession(admin, bot, chatId, { state: "awaiting_topic" });
+  const topics = await getSortedTopics(admin);
   await tgSendMessage(
     bot,
     chatId,
     `Здравствуйте! Вы обратились в тех. поддержку ${BOT_LABEL[bot]}\n\nВыберите тему обращения:`,
-    { reply_markup: topicsKeyboard(TOPICS) },
+    { reply_markup: topicsKeyboard(topics) },
   );
 }
 
@@ -373,7 +389,7 @@ async function handleMessage(
       return;
     }
     await tgSendMessage(bot, chatId, "Пожалуйста, выберите тему кнопкой ниже.", {
-      reply_markup: topicsKeyboard(TOPICS),
+      reply_markup: topicsKeyboard(await getSortedTopics(admin)),
     });
     return;
   }
@@ -554,14 +570,15 @@ async function handleCallback(
       await tgAnswerCallback(bot, cb.id);
       return;
     }
-    await tgEditReplyMarkup(bot, chatId, messageId, topicsKeyboard(TOPICS, page));
+    await tgEditReplyMarkup(bot, chatId, messageId, topicsKeyboard(await getSortedTopics(admin), page));
     await tgAnswerCallback(bot, cb.id);
     return;
   }
 
   if (data.startsWith("topic:")) {
     const idx = Number(data.slice("topic:".length));
-    const topic = TOPICS[idx];
+    const sortedTopics = await getSortedTopics(admin);
+    const topic = sortedTopics[idx];
     if (!topic) {
       await tgAnswerCallback(bot, cb.id, "Неизвестная тема");
       return;
