@@ -160,7 +160,7 @@ function SupportPage() {
   };
 
   const heading = `Техническая поддержка сервиса ${SERVICE_LABELS[service]}`;
-  const intro = welcome?.body || `Выберите тему, опишите проблему — оператор техподдержки ответит в течение 30 минут.`;
+  const intro = welcome?.body || `Выберите тему, опишите проблему — оператор тех поддержки ответит в течении 30 минут.`;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 text-slate-900">
@@ -229,7 +229,7 @@ function SupportPage() {
                 <div className="space-y-2">
                   <label className="flex items-center gap-1.5 text-sm font-semibold text-slate-800">
                     <MessageSquareText className="h-4 w-4 text-blue-700" />
-                    Сообщение <span className="text-red-500">*</span>
+                    Текст обращения <span className="text-red-500">*</span>
                   </label>
                   <Textarea
                     value={message}
@@ -237,7 +237,7 @@ function SupportPage() {
                     maxLength={4000}
                     rows={5}
                     placeholder="Расскажите, что произошло. Чем подробнее — тем быстрее поможем."
-                    className="text-base rounded-xl py-3 px-4 bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400 focus:border-blue-700 focus:ring-blue-700/20 resize-none"
+                    className="text-base rounded-xl py-3 px-4 bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400 hover:border-blue-700/50 focus:border-blue-700 focus:ring-blue-700/20 transition-colors resize-none"
                   />
                 </div>
 
