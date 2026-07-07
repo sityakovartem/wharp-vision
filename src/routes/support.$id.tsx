@@ -643,7 +643,7 @@ function SupportChatPage() {
                         })}
                       </div>
                     )}
-                    <div className="flex items-end gap-2 rounded-3xl border border-slate-200 bg-slate-50 px-2 py-1.5">
+                    <div className="flex items-center gap-2 rounded-3xl border border-slate-200 bg-slate-50 px-2 py-1.5">
                       <input
                         ref={fileRef}
                         type="file"
