@@ -408,13 +408,13 @@ async function handleMessage(
 
     const topic = session?.topic ?? "Telegram";
     const subject = (text || (media ? `[${media.suggested_name}]` : "")).slice(0, 80) || "Вложение";
-    // Для бота HitVPN: обращения с UTM-меткой /start hit → сервис hit,
-    // без метки → отдельный сервис Полюс (доступ только у админов).
+    // Для бота HitVPN: обращения с UTM-меткой /start polus → сервис Полюс
+    // (доступ только у админов), все остальные (включая без метки) → hit.
     const effectiveService =
       bot === "hit"
-        ? session?.start_param === "hit"
-          ? "hit"
-          : "polus"
+        ? session?.start_param === "polus"
+          ? "polus"
+          : "hit"
         : service;
     const { data: created, error: insErr } = await admin
       .from("support_tickets")
