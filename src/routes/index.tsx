@@ -168,7 +168,7 @@ function SupportPage() {
         <section className="mx-auto max-w-2xl px-4 sm:px-6">
           <div className="relative rounded-3xl bg-white shadow-2xl shadow-slate-200/70 ring-1 ring-slate-200/80 overflow-hidden">
             {/* top accent bar */}
-            <div className="h-1.5 w-full bg-primary" />
+            <div className="h-1.5 w-full bg-blue-800" />
 
             <div className="p-6 sm:p-10 space-y-6">
               {/* header */}
