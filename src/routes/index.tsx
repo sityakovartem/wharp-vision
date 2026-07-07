@@ -168,12 +168,12 @@ function SupportPage() {
         <section className="mx-auto max-w-2xl px-4 sm:px-6">
           <div className="relative rounded-3xl bg-white shadow-2xl shadow-slate-200/70 ring-1 ring-slate-200/80 overflow-hidden">
             {/* top accent bar */}
-            <div className="h-1.5 w-full bg-primary" />
+            <div className="h-1.5 w-full bg-blue-800" />
 
             <div className="p-6 sm:p-10 space-y-6">
               {/* header */}
               <div className="flex flex-col gap-1">
-                <div className="inline-flex items-center gap-2 self-start rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
+                <div className="inline-flex items-center gap-2 self-start rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-blue-800">
                   <Headset className="h-3.5 w-3.5" />
                   Чат поддержки
                 </div>
@@ -183,9 +183,9 @@ function SupportPage() {
                 <p className="text-sm sm:text-base text-slate-500 leading-relaxed">
                   {intro}
                 </p>
-                <div className="inline-flex items-center gap-1.5 self-start mt-1 rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+                <div className="inline-flex items-center gap-1.5 self-start mt-1 rounded-full bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-700">
                   <Clock className="h-3.5 w-3.5" />
-                  Среднее время ответа — ~35 минут
+                  Среднее время ответа — 35 минут
                 </div>
               </div>
 
@@ -193,11 +193,11 @@ function SupportPage() {
               <form onSubmit={onSubmit} className="space-y-5">
                 <div className="space-y-2">
                   <label className="flex items-center gap-1.5 text-sm font-semibold text-slate-800">
-                    <ListChecks className="h-4 w-4 text-primary" />
+                    <ListChecks className="h-4 w-4 text-blue-700" />
                     Тема обращения <span className="text-red-500">*</span>
                   </label>
                   <Select value={topic} onValueChange={setTopic}>
-                    <SelectTrigger className="w-full h-12 text-base rounded-xl bg-slate-50 border-slate-200 text-slate-900 hover:border-primary/50 focus:border-primary focus:ring-primary/20 transition-colors">
+                    <SelectTrigger className="w-full h-12 text-base rounded-xl bg-slate-50 border-slate-200 text-slate-900 hover:border-blue-700/50 focus:border-blue-700 focus:ring-blue-700/20 transition-colors">
                       <SelectValue placeholder="Выберите тему" />
                     </SelectTrigger>
                     <SelectContent>
@@ -213,7 +213,7 @@ function SupportPage() {
                 {isOther && (
                   <div className="space-y-2">
                     <label className="flex items-center gap-1.5 text-sm font-semibold text-slate-800">
-                      <MessageSquareText className="h-4 w-4 text-primary" />
+                      <MessageSquareText className="h-4 w-4 text-blue-700" />
                       Своя тема
                     </label>
                     <Input
@@ -221,14 +221,14 @@ function SupportPage() {
                       onChange={(e) => setCustomSubject(e.target.value)}
                       maxLength={200}
                       placeholder="Опишите кратко проблему"
-                      className="h-12 text-base rounded-xl bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400 focus:border-primary focus:ring-primary/20"
+                      className="h-12 text-base rounded-xl bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400 focus:border-blue-700 focus:ring-blue-700/20"
                     />
                   </div>
                 )}
 
                 <div className="space-y-2">
                   <label className="flex items-center gap-1.5 text-sm font-semibold text-slate-800">
-                    <MessageSquareText className="h-4 w-4 text-primary" />
+                    <MessageSquareText className="h-4 w-4 text-blue-700" />
                     Сообщение <span className="text-red-500">*</span>
                   </label>
                   <Textarea
@@ -237,14 +237,14 @@ function SupportPage() {
                     maxLength={4000}
                     rows={5}
                     placeholder="Расскажите, что произошло. Чем подробнее — тем быстрее поможем."
-                    className="text-base rounded-xl py-3 px-4 bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400 focus:border-primary focus:ring-primary/20 resize-none"
+                    className="text-base rounded-xl py-3 px-4 bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400 focus:border-blue-700 focus:ring-blue-700/20 resize-none"
                   />
                 </div>
 
                 <Button
                   type="submit"
                   disabled={submitting}
-                  className="w-full h-12 text-base font-bold rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/25 transition-all"
+                  className="w-full h-12 text-base font-bold rounded-xl bg-blue-700 hover:bg-blue-800 text-white shadow-lg shadow-blue-700/25 transition-all"
                 >
                   {submitting ? "Создаём…" : "Отправить обращение"}
                 </Button>
