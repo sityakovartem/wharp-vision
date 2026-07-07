@@ -372,25 +372,31 @@ function SupportChatPage() {
                   <AlertDialogTrigger asChild>
                     <Button
                       type="button"
-                      variant="destructive"
+                      variant="outline"
                       size="sm"
-                      className="gap-1.5 rounded-xl"
+                      className="gap-1.5 rounded-xl border-slate-200 bg-white text-slate-700 hover:bg-blue-50 hover:text-blue-800"
                     >
                       <LockKeyhole className="h-4 w-4" />
                       Закрыть обращение
                     </Button>
                   </AlertDialogTrigger>
-                  <AlertDialogContent>
+                  <AlertDialogContent className="rounded-2xl border-slate-200 bg-white shadow-2xl shadow-slate-200/70">
                     <AlertDialogHeader>
-                      <AlertDialogTitle>Закрыть обращение?</AlertDialogTitle>
-                      <AlertDialogDescription>
+                      <AlertDialogTitle className="text-slate-900">Закрыть обращение?</AlertDialogTitle>
+                      <AlertDialogDescription className="text-slate-500">
                         После закрытия отправка сообщений будет невозможна.
                         Если проблема вернётся — создайте новое обращение.
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                      <AlertDialogCancel>Отмена</AlertDialogCancel>
-                      <AlertDialogAction onClick={onClose} disabled={closing}>
+                      <AlertDialogCancel className="rounded-xl border-slate-200 bg-white text-slate-700 hover:bg-blue-50 hover:text-blue-800">
+                        Отмена
+                      </AlertDialogCancel>
+                      <AlertDialogAction
+                        onClick={onClose}
+                        disabled={closing}
+                        className="rounded-xl bg-blue-700 text-white hover:bg-blue-800"
+                      >
                         {closing ? "Закрываем…" : "Закрыть"}
                       </AlertDialogAction>
                     </AlertDialogFooter>
