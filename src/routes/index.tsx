@@ -84,6 +84,7 @@ function SupportPage() {
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [welcome, setWelcome] = useState<Welcome | null>(null);
+  const messageRef = useAutoResize<HTMLTextAreaElement>(message);
 
   useEffect(() => {
     (async () => {
