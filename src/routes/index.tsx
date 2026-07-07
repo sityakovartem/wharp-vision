@@ -228,7 +228,7 @@ function SupportPage() {
 
                 <div className="space-y-2">
                   <label className="flex items-center gap-1.5 text-sm font-semibold text-slate-800">
-                    <MessageSquareText className="h-4 w-4 text-primary" />
+                    <MessageSquareText className="h-4 w-4 text-blue-700" />
                     Сообщение <span className="text-red-500">*</span>
                   </label>
                   <Textarea
@@ -237,14 +237,14 @@ function SupportPage() {
                     maxLength={4000}
                     rows={5}
                     placeholder="Расскажите, что произошло. Чем подробнее — тем быстрее поможем."
-                    className="text-base rounded-xl py-3 px-4 bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400 focus:border-primary focus:ring-primary/20 resize-none"
+                    className="text-base rounded-xl py-3 px-4 bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400 focus:border-blue-700 focus:ring-blue-700/20 resize-none"
                   />
                 </div>
 
                 <Button
                   type="submit"
                   disabled={submitting}
-                  className="w-full h-12 text-base font-bold rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/25 transition-all"
+                  className="w-full h-12 text-base font-bold rounded-xl bg-blue-700 hover:bg-blue-800 text-white shadow-lg shadow-blue-700/25 transition-all"
                 >
                   {submitting ? "Создаём…" : "Отправить обращение"}
                 </Button>
