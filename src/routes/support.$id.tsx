@@ -271,7 +271,7 @@ function SupportChatPage() {
     setClosing(true);
     const { error } = await supabase
       .from("support_tickets")
-      .update({ status: "closed", updated_at: new Date().toISOString() })
+      .update({ status: "closed", updated_at: new Date().toISOString(), closed_by_kind: "client", closed_by_user_id: null } as never)
       .eq("id", id);
     setClosing(false);
     if (error) {

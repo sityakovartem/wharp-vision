@@ -324,7 +324,7 @@ async function handleMessage(
     if (open) {
       await admin
         .from("support_tickets")
-        .update({ status: "closed", closed_at: new Date().toISOString() })
+        .update({ status: "closed", closed_at: new Date().toISOString(), closed_by_kind: "client", closed_by_user_id: null })
         .eq("id", open.id);
       await tgSendMessage(bot, chatId, "Обращение закрыто. Спасибо!", {
         reply_markup: removeKeyboard(),
@@ -615,7 +615,7 @@ async function handleCallback(
 
     const { error: updErr } = await admin
       .from("support_tickets")
-      .update({ status: "open", closed_at: null, updated_at: new Date().toISOString() })
+      .update({ status: "open", closed_at: null, closed_by_kind: null, closed_by_user_id: null, updated_at: new Date().toISOString() })
       .eq("id", ticketId);
     if (updErr) {
       console.error(`[tg/${bot}] resume update error`, updErr);

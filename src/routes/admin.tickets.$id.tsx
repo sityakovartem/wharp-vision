@@ -81,6 +81,8 @@ type Ticket = {
   telegram_user_id: number | null;
   telegram_username: string | null;
   telegram_bot: string | null;
+  closed_by_kind: string | null;
+  closed_by_user_id: string | null;
 };
 
 
@@ -385,9 +387,16 @@ function OperatorChat() {
 
   const close = async () => {
     setClosing(true);
+    const { data: sess } = await supabase.auth.getUser();
+    const uid = sess.user?.id ?? null;
     const { error } = await supabase
       .from("support_tickets")
-      .update({ status: "closed", updated_at: new Date().toISOString() })
+      .update({
+        status: "closed",
+        updated_at: new Date().toISOString(),
+        closed_by_kind: "operator",
+        closed_by_user_id: uid,
+      } as never)
       .eq("id", id);
     setClosing(false);
     if (error) {
@@ -599,6 +608,23 @@ function OperatorChat() {
             <div className="text-sm tabular-nums">
               {ticket.closed_at ? formatMskSmart(ticket.closed_at) : "—"}
             </div>
+            {isClosed && (
+              <div className="text-xs text-muted-foreground mt-1">
+                {ticket.closed_by_kind === "auto"
+                  ? "автоматически (36 ч без ответа)"
+                  : ticket.closed_by_kind === "client"
+                  ? "клиентом"
+                  : ticket.closed_by_kind === "operator"
+                  ? (() => {
+                      const uid = ticket.closed_by_user_id;
+                      if (!uid) return "оператором";
+                      const s = staff.get(uid);
+                      const name = s?.display_name || s?.email || `${uid.slice(0, 8)}…`;
+                      return `оператором: ${uid === meId ? "Вы · " : ""}${name}`;
+                    })()
+                  : "—"}
+              </div>
+            )}
           </div>
           {ticket.rating ? (
             <div className="col-span-2 lg:col-span-1">
