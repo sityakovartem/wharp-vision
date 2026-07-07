@@ -171,7 +171,7 @@ function SupportPage() {
         <section className="mx-auto max-w-2xl px-4 sm:px-6">
           <div className="rounded-3xl bg-white shadow-xl shadow-slate-200/60 ring-1 ring-slate-200 p-6 sm:p-10">
             <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-widest text-slate-500">
-              <MessageCircle className="h-4 w-4" />
+              <Headset className="h-4 w-4 text-primary" />
               Чат поддержки
             </div>
             <h1 className="mt-4 text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900">
