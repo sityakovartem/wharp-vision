@@ -334,9 +334,8 @@ function SupportChatPage() {
                   <Button
                     type="button"
                     size="default"
-                    variant="outline"
                     onClick={copyLink}
-                    className="h-9 shrink-0 gap-1.5 rounded-xl text-sm border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-slate-900"
+                    className="h-9 shrink-0 gap-1.5 rounded-xl text-sm border border-slate-200 bg-white text-slate-800 hover:bg-blue-50 hover:text-blue-900 shadow-sm"
                   >
                     <Copy className="h-4 w-4" />
                     Копировать
