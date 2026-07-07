@@ -662,7 +662,7 @@ function SupportChatPage() {
                       >
                         <Paperclip className="h-5 w-5" />
                       </Button>
-                      <Textarea
+                      <textarea
                         ref={textareaRef}
                         value={body}
                         onChange={(e) => setBody(e.target.value)}
@@ -681,7 +681,8 @@ function SupportChatPage() {
                         }}
                         maxLength={4000}
                         placeholder="Сообщение"
-                        className="max-h-40 min-h-[28px] flex-1 resize-none border-0 bg-transparent px-1 py-1 text-base text-slate-900 placeholder:text-slate-400 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
+                        rows={1}
+                        className="max-h-40 min-h-[24px] flex-1 resize-none border-0 bg-transparent px-1 py-0 text-base leading-5 text-slate-900 placeholder:text-slate-400 shadow-none focus-visible:outline-none focus-visible:ring-0"
                       />
                       <Button
                         type="submit"
