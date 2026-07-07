@@ -115,6 +115,13 @@ function OperatorChat() {
   const [reassigning, setReassigning] = useState(false);
 
   useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = Math.min(el.scrollHeight, 320) + "px";
+  }, [body]);
+
+  useEffect(() => {
     (async () => {
       const { data: u } = await supabase.auth.getUser();
       const uid = u.user?.id ?? null;
