@@ -87,6 +87,7 @@ function SupportChatPage() {
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const resolveAttachmentUrls = useServerFn(resolveTicketAttachmentUrls);
   const [attachmentUrls, setAttachmentUrls] = useState<Record<string, string>>({});
+  const textareaRef = useAutoResize<HTMLTextAreaElement>(body);
 
   const isClosed = ticket?.status === "closed";
   const hasRating = !!ticket?.rating;
