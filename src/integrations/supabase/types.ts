@@ -80,6 +80,30 @@ export type Database = {
         }
         Relationships: []
       }
+      service_welcome: {
+        Row: {
+          body: string
+          service: string
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          body?: string
+          service: string
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          body?: string
+          service?: string
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       support_messages: {
         Row: {
           attachments: Json
