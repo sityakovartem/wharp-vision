@@ -81,6 +81,8 @@ type Ticket = {
   telegram_user_id: number | null;
   telegram_username: string | null;
   telegram_bot: string | null;
+  closed_by_kind: string | null;
+  closed_by_user_id: string | null;
 };
 
 
