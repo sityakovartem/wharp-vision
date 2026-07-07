@@ -213,7 +213,7 @@ function SupportPage() {
                 {isOther && (
                   <div className="space-y-2">
                     <label className="flex items-center gap-1.5 text-sm font-semibold text-slate-800">
-                      <MessageSquareText className="h-4 w-4 text-primary" />
+                      <MessageSquareText className="h-4 w-4 text-blue-700" />
                       Своя тема
                     </label>
                     <Input
@@ -221,7 +221,7 @@ function SupportPage() {
                       onChange={(e) => setCustomSubject(e.target.value)}
                       maxLength={200}
                       placeholder="Опишите кратко проблему"
-                      className="h-12 text-base rounded-xl bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400 focus:border-primary focus:ring-primary/20"
+                      className="h-12 text-base rounded-xl bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400 focus:border-blue-700 focus:ring-blue-700/20"
                     />
                   </div>
                 )}
