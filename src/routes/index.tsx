@@ -235,9 +235,9 @@ function SupportPage() {
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     maxLength={4000}
-                    rows={5}
+                    rows={4}
                     placeholder="Расскажите, что произошло. Чем подробнее — тем быстрее поможем."
-                    className="text-base rounded-xl py-3 px-4 bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400 hover:border-blue-700/50 focus:border-blue-700 focus:ring-blue-700/20 transition-colors resize-none"
+                    className="text-base rounded-xl bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400 hover:border-blue-700/50 focus:border-blue-700 focus:ring-blue-700/20 transition-colors resize-none"
                   />
                 </div>
 
