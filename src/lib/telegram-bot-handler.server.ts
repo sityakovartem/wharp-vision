@@ -324,7 +324,7 @@ async function handleMessage(
     if (open) {
       await admin
         .from("support_tickets")
-        .update({ status: "closed", closed_at: new Date().toISOString() })
+        .update({ status: "closed", closed_at: new Date().toISOString(), closed_by_kind: "client", closed_by_user_id: null })
         .eq("id", open.id);
       await tgSendMessage(bot, chatId, "Обращение закрыто. Спасибо!", {
         reply_markup: removeKeyboard(),
