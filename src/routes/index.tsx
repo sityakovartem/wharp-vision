@@ -200,9 +200,9 @@ function SupportPage() {
                     <SelectTrigger className="w-full h-12 text-base rounded-xl bg-slate-50 border-slate-200 text-slate-900 hover:border-blue-700/50 focus:border-blue-700 focus:ring-blue-700/20 transition-colors">
                       <SelectValue placeholder="Выберите тему" />
                     </SelectTrigger>
-                    <SelectContent className="rounded-xl border-slate-200 bg-white shadow-lg">
+                    <SelectContent className="rounded-xl border-slate-200 bg-white shadow-lg text-slate-900 max-h-60 p-1.5">
                       {sortedTopics.map((t) => (
-                        <SelectItem key={t} value={t} className="text-base rounded-lg focus:bg-blue-50 focus:text-blue-900">
+                        <SelectItem key={t} value={t} className="text-base rounded-lg focus:bg-blue-50 focus:text-blue-900 text-slate-900">
                           {t}
                         </SelectItem>
                       ))}
