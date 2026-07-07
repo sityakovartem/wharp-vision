@@ -385,9 +385,16 @@ function OperatorChat() {
 
   const close = async () => {
     setClosing(true);
+    const { data: sess } = await supabase.auth.getUser();
+    const uid = sess.user?.id ?? null;
     const { error } = await supabase
       .from("support_tickets")
-      .update({ status: "closed", updated_at: new Date().toISOString() })
+      .update({
+        status: "closed",
+        updated_at: new Date().toISOString(),
+        closed_by_kind: "operator",
+        closed_by_user_id: uid,
+      } as never)
       .eq("id", id);
     setClosing(false);
     if (error) {
