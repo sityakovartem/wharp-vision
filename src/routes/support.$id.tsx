@@ -657,7 +657,7 @@ function SupportChatPage() {
                         size="icon"
                         variant="ghost"
                         onClick={() => fileRef.current?.click()}
-                        className="h-10 w-10 shrink-0 rounded-full text-slate-500 hover:text-slate-900"
+                        className="h-10 w-10 shrink-0 rounded-full text-slate-500 hover:bg-blue-50 hover:text-blue-700"
                         aria-label="Прикрепить файл"
                       >
                         <Paperclip className="h-5 w-5" />
@@ -681,7 +681,7 @@ function SupportChatPage() {
                         }}
                         maxLength={4000}
                         placeholder="Сообщение"
-                        className="max-h-40 min-h-[40px] flex-1 resize-none border-0 bg-transparent px-1 py-2 text-base text-slate-900 placeholder:text-slate-400 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
+                        className="max-h-40 min-h-[28px] flex-1 resize-none border-0 bg-transparent px-1 py-1 text-base text-slate-900 placeholder:text-slate-400 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
                       />
                       <Button
                         type="submit"
