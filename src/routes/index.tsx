@@ -178,15 +178,15 @@ function SupportPage() {
                   <Headset className="h-3.5 w-3.5" />
                   Чат поддержки
                 </div>
-                <h1 className="mt-2 text-3xl sm:text-[2.5rem] font-bold tracking-tight text-slate-900 leading-tight">
+                <h1 className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 leading-tight">
                   {heading}
                 </h1>
-                <p className="text-base sm:text-lg text-slate-500 leading-relaxed">
+                <p className="text-sm sm:text-base text-slate-500 leading-relaxed">
                   {intro}
                 </p>
-                <div className="inline-flex items-center gap-1.5 self-start mt-1 rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
+                <div className="inline-flex items-center gap-1.5 self-start mt-1 rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
                   <Clock className="h-3.5 w-3.5" />
-                  Среднее время ответа — до 30 минут
+                  Среднее время ответа — ~35 минут
                 </div>
               </div>
 
