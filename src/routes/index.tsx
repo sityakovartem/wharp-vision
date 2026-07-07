@@ -1,4 +1,5 @@
 import { useEffect, useState, useMemo } from "react";
+import { useAutoResize } from "@/hooks/use-auto-resize";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -83,6 +84,7 @@ function SupportPage() {
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [welcome, setWelcome] = useState<Welcome | null>(null);
+  const messageRef = useAutoResize<HTMLTextAreaElement>(message);
 
   useEffect(() => {
     (async () => {
@@ -232,12 +234,12 @@ function SupportPage() {
                     Текст обращения <span className="text-red-500">*</span>
                   </label>
                   <Textarea
+                    ref={messageRef}
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     maxLength={4000}
-                    rows={4}
                     placeholder="Расскажите, что произошло. Чем подробнее — тем быстрее поможем."
-                    className="text-base rounded-xl bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400 hover:border-blue-700/50 focus:border-blue-700 focus:ring-0 focus-visible:ring-1 focus-visible:ring-blue-700/20 transition-colors resize-none"
+                    className="text-base rounded-xl bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400 hover:border-blue-700/50 focus:border-blue-700 focus:ring-0 focus-visible:ring-1 focus-visible:ring-blue-700/20 transition-colors min-h-[96px] max-h-60"
                   />
                 </div>
 

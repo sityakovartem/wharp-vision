@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useAutoResize } from "@/hooks/use-auto-resize";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
@@ -86,6 +87,7 @@ function SupportChatPage() {
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const resolveAttachmentUrls = useServerFn(resolveTicketAttachmentUrls);
   const [attachmentUrls, setAttachmentUrls] = useState<Record<string, string>>({});
+  const textareaRef = useAutoResize<HTMLTextAreaElement>(body);
 
   const isClosed = ticket?.status === "closed";
   const hasRating = !!ticket?.rating;
@@ -333,9 +335,8 @@ function SupportChatPage() {
                   <Button
                     type="button"
                     size="default"
-                    variant="outline"
                     onClick={copyLink}
-                    className="h-9 shrink-0 gap-1.5 rounded-xl text-sm border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-slate-900"
+                    className="h-9 shrink-0 gap-1.5 rounded-xl text-sm border border-slate-200 bg-white text-slate-800 hover:bg-blue-50 hover:text-blue-900 shadow-sm"
                   >
                     <Copy className="h-4 w-4" />
                     Копировать
@@ -662,6 +663,7 @@ function SupportChatPage() {
                         <Paperclip className="h-5 w-5" />
                       </Button>
                       <Textarea
+                        ref={textareaRef}
                         value={body}
                         onChange={(e) => setBody(e.target.value)}
                         onKeyDown={(e) => {
@@ -678,7 +680,6 @@ function SupportChatPage() {
                           }
                         }}
                         maxLength={4000}
-                        rows={1}
                         placeholder="Сообщение"
                         className="max-h-40 min-h-[40px] flex-1 resize-none border-0 bg-transparent px-1 py-2 text-base text-slate-900 placeholder:text-slate-400 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
                       />
