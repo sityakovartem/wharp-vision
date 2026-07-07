@@ -577,7 +577,8 @@ async function handleCallback(
 
   if (data.startsWith("topic:")) {
     const idx = Number(data.slice("topic:".length));
-    const topic = TOPICS[idx];
+    const sortedTopics = await getSortedTopics(admin);
+    const topic = sortedTopics[idx];
     if (!topic) {
       await tgAnswerCallback(bot, cb.id, "Неизвестная тема");
       return;
