@@ -19,7 +19,6 @@ import {
   ListChecks,
   MessageSquareText,
   Clock,
-  Send,
 } from "lucide-react";
 
 import { parseService, SERVICE_LABELS, type ServiceKey } from "@/lib/services";
@@ -178,15 +177,15 @@ function SupportPage() {
                   <Headset className="h-3.5 w-3.5" />
                   Чат поддержки
                 </div>
-                <h1 className="mt-2 text-3xl sm:text-[2.5rem] font-bold tracking-tight text-slate-900 leading-tight">
+                <h1 className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 leading-tight">
                   {heading}
                 </h1>
-                <p className="text-base sm:text-lg text-slate-500 leading-relaxed">
+                <p className="text-sm sm:text-base text-slate-500 leading-relaxed">
                   {intro}
                 </p>
-                <div className="inline-flex items-center gap-1.5 self-start mt-1 rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
+                <div className="inline-flex items-center gap-1.5 self-start mt-1 rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
                   <Clock className="h-3.5 w-3.5" />
-                  Среднее время ответа — до 30 минут
+                  Среднее время ответа — ~35 минут
                 </div>
               </div>
 
@@ -247,7 +246,6 @@ function SupportPage() {
                   disabled={submitting}
                   className="w-full h-12 text-base font-bold rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/25 transition-all"
                 >
-                  <Send className="h-4 w-4 mr-2" />
                   {submitting ? "Создаём…" : "Отправить обращение"}
                 </Button>
               </form>
