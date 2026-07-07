@@ -14,11 +14,18 @@ import {
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
-import { MessageCircle } from "lucide-react";
+import {
+  Headset,
+  ListChecks,
+  MessageSquareText,
+  Clock,
+  Send,
+} from "lucide-react";
 
 import { parseService, SERVICE_LABELS, type ServiceKey } from "@/lib/services";
 import { getTopicCounts } from "@/lib/topics.functions";
 import { TOPICS } from "@/lib/topics";
+
 
 export const Route = createFileRoute("/")({
   component: SupportPage,
@@ -153,83 +160,101 @@ function SupportPage() {
     }
   };
 
-  const heading = welcome?.title || `Поддержка ${SERVICE_LABELS[service]}`;
-  const intro =
-    welcome?.body ||
-    `Вы попали в чат поддержки ${SERVICE_LABELS[service]}. Опишите свой вопрос — оператор ответит в чате.`;
+  const heading = `Техническая поддержка сервиса ${SERVICE_LABELS[service]}`;
+  const intro = welcome?.body || `Выберите тему, опишите проблему — оператор техподдержки ответит в течение 30 минут.`;
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      <main className="pt-16 pb-16 sm:pt-24 sm:pb-24">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 text-slate-900">
+      <main className="pt-12 pb-12 sm:pt-20 sm:pb-20">
         <section className="mx-auto max-w-2xl px-4 sm:px-6">
-          <div className="rounded-3xl bg-white shadow-xl shadow-slate-200/60 ring-1 ring-slate-200 p-6 sm:p-10">
-            <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-widest text-slate-500">
-              <MessageCircle className="h-4 w-4" />
-              Чат поддержки
-            </div>
-            <h1 className="mt-4 text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900">
-              {heading}
-            </h1>
-            <p className="mt-4 text-base sm:text-lg text-slate-600 whitespace-pre-line">
-              {intro}
-            </p>
+          <div className="relative rounded-3xl bg-white shadow-2xl shadow-slate-200/70 ring-1 ring-slate-200/80 overflow-hidden">
+            {/* top accent bar */}
+            <div className="h-1.5 w-full bg-primary" />
 
-            <form onSubmit={onSubmit} className="mt-8 space-y-5">
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-slate-700">
-                  Тема обращения <span className="text-red-500">*</span>
-                </label>
-                <Select value={topic} onValueChange={setTopic}>
-                  <SelectTrigger className="w-full h-12 text-base rounded-xl bg-white border-slate-300 text-slate-900 hover:border-slate-400">
-                    <SelectValue placeholder="Выберите тему" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {sortedTopics.map((t) => (
-                      <SelectItem key={t} value={t} className="text-base">
-                        {t}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+            <div className="p-6 sm:p-10 space-y-6">
+              {/* header */}
+              <div className="flex flex-col gap-1">
+                <div className="inline-flex items-center gap-2 self-start rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
+                  <Headset className="h-3.5 w-3.5" />
+                  Чат поддержки
+                </div>
+                <h1 className="mt-2 text-3xl sm:text-[2.5rem] font-bold tracking-tight text-slate-900 leading-tight">
+                  {heading}
+                </h1>
+                <p className="text-base sm:text-lg text-slate-500 leading-relaxed">
+                  {intro}
+                </p>
+                <div className="inline-flex items-center gap-1.5 self-start mt-1 rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
+                  <Clock className="h-3.5 w-3.5" />
+                  Среднее время ответа — до 30 минут
+                </div>
               </div>
-              {isOther && (
+
+              {/* form */}
+              <form onSubmit={onSubmit} className="space-y-5">
                 <div className="space-y-2">
-                  <label className="text-sm font-medium text-slate-700">
-                    Своя тема
+                  <label className="flex items-center gap-1.5 text-sm font-semibold text-slate-800">
+                    <ListChecks className="h-4 w-4 text-primary" />
+                    Тема обращения <span className="text-red-500">*</span>
                   </label>
-                  <Input
-                    value={customSubject}
-                    onChange={(e) => setCustomSubject(e.target.value)}
-                    maxLength={200}
-                    placeholder="Опишите кратко проблему"
-                    className="h-12 text-base rounded-xl bg-white border-slate-300 text-slate-900 placeholder:text-slate-400"
+                  <Select value={topic} onValueChange={setTopic}>
+                    <SelectTrigger className="w-full h-12 text-base rounded-xl bg-slate-50 border-slate-200 text-slate-900 hover:border-primary/50 focus:border-primary focus:ring-primary/20 transition-colors">
+                      <SelectValue placeholder="Выберите тему" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {sortedTopics.map((t) => (
+                        <SelectItem key={t} value={t} className="text-base">
+                          {t}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {isOther && (
+                  <div className="space-y-2">
+                    <label className="flex items-center gap-1.5 text-sm font-semibold text-slate-800">
+                      <MessageSquareText className="h-4 w-4 text-primary" />
+                      Своя тема
+                    </label>
+                    <Input
+                      value={customSubject}
+                      onChange={(e) => setCustomSubject(e.target.value)}
+                      maxLength={200}
+                      placeholder="Опишите кратко проблему"
+                      className="h-12 text-base rounded-xl bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400 focus:border-primary focus:ring-primary/20"
+                    />
+                  </div>
+                )}
+
+                <div className="space-y-2">
+                  <label className="flex items-center gap-1.5 text-sm font-semibold text-slate-800">
+                    <MessageSquareText className="h-4 w-4 text-primary" />
+                    Сообщение <span className="text-red-500">*</span>
+                  </label>
+                  <Textarea
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    maxLength={4000}
+                    rows={5}
+                    placeholder="Расскажите, что произошло. Чем подробнее — тем быстрее поможем."
+                    className="text-base rounded-xl py-3 px-4 bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400 focus:border-primary focus:ring-primary/20 resize-none"
                   />
                 </div>
-              )}
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-slate-700">
-                  Сообщение <span className="text-red-500">*</span>
-                </label>
-                <Textarea
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  maxLength={4000}
-                  rows={6}
-                  placeholder="Расскажите, что произошло. Чем подробнее — тем быстрее поможем."
-                  className="text-base rounded-xl py-3 px-4 bg-white border-slate-300 text-slate-900 placeholder:text-slate-400"
-                />
-              </div>
 
-              <Button
-                type="submit"
-                disabled={submitting}
-                className="w-full h-12 text-base font-semibold rounded-xl bg-slate-900 hover:bg-slate-800 text-white"
-              >
-                {submitting ? "Создаём…" : "Отправить обращение"}
-              </Button>
-            </form>
+                <Button
+                  type="submit"
+                  disabled={submitting}
+                  className="w-full h-12 text-base font-bold rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/25 transition-all"
+                >
+                  <Send className="h-4 w-4 mr-2" />
+                  {submitting ? "Создаём…" : "Отправить обращение"}
+                </Button>
+              </form>
+            </div>
           </div>
-          <p className="mt-4 text-center text-xs text-slate-400">
+
+          <p className="mt-5 text-center text-xs text-slate-400">
             Ссылку на чат можно сохранить и вернуться к нему в любой момент.
           </p>
         </section>
