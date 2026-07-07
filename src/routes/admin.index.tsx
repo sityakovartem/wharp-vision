@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { Input } from "@/components/ui/input";
@@ -326,13 +326,22 @@ function TicketsBoard() {
           col={COLUMNS.find((c) => c.key === mobileColumn) ?? COLUMNS[0]}
           items={grouped[mobileColumn]}
           metas={metas}
+          service={svc.service}
+          variant="mobile"
         />
       </div>
 
-      {/* desktop: kanban grid */}
-      <div className="hidden md:grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
+      {/* desktop: kanban grid — каждая колонка скроллится независимо */}
+      <div className="hidden md:grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 h-[calc(100vh-200px)]">
         {COLUMNS.map((col) => (
-          <ColumnPanel key={col.key} col={col} items={grouped[col.key]} metas={metas} />
+          <ColumnPanel
+            key={col.key}
+            col={col}
+            items={grouped[col.key]}
+            metas={metas}
+            service={svc.service}
+            variant="desktop"
+          />
         ))}
       </div>
     </div>
@@ -343,16 +352,49 @@ function ColumnPanel({
   col,
   items,
   metas,
+  service,
+  variant,
 }: {
   col: typeof COLUMNS[number];
   items: Ticket[];
   metas: Record<string, MsgMeta>;
+  service: ServiceKey;
+  variant: "desktop" | "mobile";
 }) {
   const Icon = col.icon;
   const styles = COLUMN_STYLES[col.key];
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const storageKey = `kanban-scroll:${service}:${col.key}`;
+
+  // Restore scroll position on mount / column change.
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el || typeof window === "undefined") return;
+    const saved = window.sessionStorage.getItem(storageKey);
+    if (saved) {
+      const y = parseInt(saved, 10);
+      if (!Number.isNaN(y)) {
+        requestAnimationFrame(() => {
+          if (scrollRef.current) scrollRef.current.scrollTop = y;
+        });
+      }
+    }
+  }, [storageKey, items.length]);
+
+  const onScroll = () => {
+    const el = scrollRef.current;
+    if (!el || typeof window === "undefined") return;
+    window.sessionStorage.setItem(storageKey, String(el.scrollTop));
+  };
+
   return (
-    <div className="rounded-2xl bg-card border border-border flex flex-col min-h-[200px] md:min-h-[60vh] overflow-hidden">
-      <div className={cn("flex items-center justify-between px-3 sm:px-4 py-2.5 sm:py-3 border-b border-border", styles.header)}>
+    <div
+      className={cn(
+        "rounded-2xl bg-card border border-border flex flex-col overflow-hidden",
+        variant === "desktop" ? "h-full min-h-0" : "min-h-[200px] h-[calc(100vh-260px)]",
+      )}
+    >
+      <div className={cn("flex items-center justify-between px-3 sm:px-4 py-2.5 sm:py-3 border-b border-border shrink-0", styles.header)}>
         <div className="flex items-center gap-2 min-w-0">
           <span className={cn("h-2 w-2 rounded-full shrink-0", styles.dot)} aria-hidden />
           <Icon className="h-4 w-4 shrink-0" />
@@ -363,7 +405,9 @@ function ColumnPanel({
         </span>
       </div>
       <div
-        className={cn("flex-1 overflow-y-auto p-2 space-y-2", styles.body)}
+        ref={scrollRef}
+        onScroll={onScroll}
+        className={cn("flex-1 min-h-0 overflow-y-auto p-2 space-y-2", styles.body)}
         style={{ backgroundImage: styles.pattern, backgroundSize: "14px 14px" }}
       >
         {items.length === 0 ? (
