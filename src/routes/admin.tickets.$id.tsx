@@ -115,6 +115,13 @@ function OperatorChat() {
   const [reassigning, setReassigning] = useState(false);
 
   useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = Math.min(el.scrollHeight, 320) + "px";
+  }, [body]);
+
+  useEffect(() => {
     (async () => {
       const { data: u } = await supabase.auth.getUser();
       const uid = u.user?.id ?? null;
@@ -853,7 +860,12 @@ function OperatorChat() {
                 <Textarea
                   ref={textareaRef}
                   value={body}
-                  onChange={(e) => setBody(e.target.value)}
+                  onChange={(e) => {
+                    setBody(e.target.value);
+                    const el = e.currentTarget;
+                    el.style.height = "auto";
+                    el.style.height = Math.min(el.scrollHeight, 320) + "px";
+                  }}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" && !e.shiftKey) {
                       e.preventDefault();
@@ -870,7 +882,7 @@ function OperatorChat() {
                   placeholder="Ответ клиенту…"
                   rows={1}
                   maxLength={4000}
-                  className="resize-none min-h-[40px] max-h-40 text-base flex-1"
+                  className="resize-none min-h-[40px] max-h-80 text-base flex-1 overflow-y-auto"
                 />
                 <Button
                   type="submit"
