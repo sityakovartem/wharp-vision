@@ -9,7 +9,6 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import {
   Paperclip,
-  Send,
   X,
   FileText,
   Image as ImageIcon,
@@ -316,11 +315,11 @@ function SupportChatPage() {
 
 
   return (
-    <div className="flex h-[100dvh] flex-col bg-background px-3 py-3 sm:px-6 sm:py-6">
+    <div className="flex h-[100dvh] flex-col bg-gradient-to-br from-slate-50 to-slate-100 text-slate-900 px-3 py-3 sm:px-6 sm:py-6">
       <div className="mx-auto flex w-full max-w-2xl flex-1 min-h-0 flex-col gap-3">
         {/* Pinned link bar above the chat plate */}
         {ticketExists === true && (
-          <div className="shrink-0 rounded-2xl border border-primary/20 bg-primary/5 px-4 py-3 text-primary">
+          <div className="shrink-0 rounded-2xl border border-blue-200 bg-blue-50 px-4 py-3 text-blue-800">
             <div className="flex items-start gap-2.5">
               <Link2 className="mt-0.5 h-4 w-4 shrink-0" />
               <div className="min-w-0 flex-1 space-y-2">
@@ -328,7 +327,7 @@ function SupportChatPage() {
                   Сохраните ссылку на этот чат — по ней вы вернётесь сюда и увидите ответ поддержки.
                 </div>
                 <div className="flex items-center gap-2">
-                  <code className="min-w-0 flex-1 truncate rounded-md bg-background/80 px-3 py-2 text-sm text-foreground">
+                  <code className="min-w-0 flex-1 truncate rounded-md bg-white/80 px-3 py-2 text-sm text-slate-900">
                     {chatUrl}
                   </code>
                   <Button
@@ -336,7 +335,7 @@ function SupportChatPage() {
                     size="default"
                     variant="outline"
                     onClick={copyLink}
-                    className="h-9 shrink-0 gap-1.5 rounded-md text-sm"
+                    className="h-9 shrink-0 gap-1.5 rounded-xl text-sm border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-slate-900"
                   >
                     <Copy className="h-4 w-4" />
                     Копировать
@@ -348,20 +347,23 @@ function SupportChatPage() {
         )}
 
         {/* Chat card */}
-        <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-xl">
+        <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl bg-white shadow-2xl shadow-slate-200/70 ring-1 ring-slate-200/80">
+          {/* top accent bar */}
+          <div className="h-1.5 w-full bg-blue-800" />
+
           {/* Header */}
-          <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
+          <header className="flex items-center justify-between gap-3 border-b border-slate-200 px-4 py-3 sm:px-5">
             <div className="min-w-0">
-              <div className="truncate text-lg font-semibold">
+              <div className="truncate text-lg font-bold text-slate-900">
                 Поддержка wharp
               </div>
-              <div className="text-mono text-[11px] uppercase tracking-widest text-muted-foreground">
+              <div className="text-mono text-[11px] uppercase tracking-widest text-slate-500">
                 обращение #{id.slice(0, 8)}
               </div>
             </div>
             <div className="flex items-center gap-2">
               {isClosed ? (
-                <span className="rounded-full bg-muted px-3 py-1 text-xs uppercase tracking-wider text-muted-foreground">
+                <span className="rounded-full bg-slate-100 px-3 py-1 text-xs uppercase tracking-wider text-slate-600">
                   завершено
                 </span>
               ) : ticketExists ? (
@@ -371,7 +373,7 @@ function SupportChatPage() {
                       type="button"
                       variant="destructive"
                       size="sm"
-                      className="gap-1.5 rounded-md"
+                      className="gap-1.5 rounded-xl"
                     >
                       <LockKeyhole className="h-4 w-4" />
                       Закрыть обращение
@@ -400,28 +402,28 @@ function SupportChatPage() {
           {/* Messages */}
           <div
             ref={scrollRef}
-            className="flex-1 min-h-0 overflow-y-auto bg-muted/20 px-3 py-4 sm:px-5"
+            className="flex-1 min-h-0 overflow-y-auto bg-slate-50/60 px-3 py-4 sm:px-5"
           >
             <div className="space-y-2">
 
               {ticketExists === false ? (
-                <div className="mx-auto mt-12 max-w-md rounded-2xl border border-border bg-background p-6 text-center">
-                  <p className="text-muted-foreground">
+                <div className="mx-auto mt-12 max-w-md rounded-2xl border border-slate-200 bg-white p-6 text-center">
+                  <p className="text-slate-500">
                     Обращение не найдено. Возможно, ссылка повреждена.
                   </p>
                   <Button
-                    className="mt-4"
+                    className="mt-4 rounded-xl bg-blue-700 hover:bg-blue-800 text-white shadow-lg shadow-blue-700/25"
                     onClick={() => navigate({ to: "/support" })}
                   >
                     Создать новое
                   </Button>
                 </div>
               ) : messages === null ? (
-                <p className="py-10 text-center text-sm text-muted-foreground">
+                <p className="py-10 text-center text-sm text-slate-500">
                   Загрузка…
                 </p>
               ) : messages.length === 0 ? (
-                <p className="py-10 text-center text-sm text-muted-foreground">
+                <p className="py-10 text-center text-sm text-slate-500">
                   Напиши первое сообщение — оператор скоро ответит.
                 </p>
               ) : (
@@ -445,8 +447,8 @@ function SupportChatPage() {
                         className={cn(
                           "max-w-[78%] rounded-2xl px-3.5 py-2 shadow-sm",
                           isUser
-                            ? "rounded-br-md bg-primary text-primary-foreground"
-                            : "rounded-bl-md bg-background text-foreground",
+                            ? "rounded-br-md bg-blue-700 text-white"
+                            : "rounded-bl-md bg-white text-slate-900 border border-slate-200",
                         )}
                       >
                         {atts.length > 0 && (
@@ -482,8 +484,8 @@ function SupportChatPage() {
                                   className={cn(
                                     "flex items-center gap-2 rounded-xl px-2.5 py-2 text-xs",
                                     isUser
-                                      ? "bg-primary-foreground/15 hover:bg-primary-foreground/25"
-                                      : "bg-muted hover:bg-muted/70",
+                                      ? "bg-white/15 hover:bg-white/25"
+                                      : "bg-slate-50 hover:bg-slate-100",
                                   )}
                                 >
                                   <FileText className="h-4 w-4 shrink-0" />
@@ -502,8 +504,8 @@ function SupportChatPage() {
                           className={cn(
                             "mt-1 flex items-center justify-end gap-1 text-[11px]",
                             isUser
-                              ? "text-primary-foreground/70"
-                              : "text-muted-foreground",
+                              ? "text-white/70"
+                              : "text-slate-500",
                           )}
                         >
                           {formatTime(m.created_at)}
@@ -520,11 +522,11 @@ function SupportChatPage() {
 
           {/* Composer */}
           {ticketExists && (
-            <div className="border-t border-border bg-card px-3 py-3 sm:px-5">
+            <div className="border-t border-slate-200 bg-white px-3 py-3 sm:px-5">
               <form onSubmit={onSend}>
                 {isClosed ? (
                   hasRating ? (
-                    <div className="rounded-2xl bg-muted px-4 py-3 text-center text-sm text-muted-foreground">
+                    <div className="rounded-2xl bg-slate-50 px-4 py-3 text-center text-sm text-slate-500">
                       <div className="mb-1 flex items-center justify-center gap-1">
                         {[1, 2, 3, 4, 5].map((n) => (
                           <Star
@@ -533,7 +535,7 @@ function SupportChatPage() {
                               "h-5 w-5",
                               n <= (ticket?.rating ?? 0)
                                 ? "fill-yellow-400 text-yellow-400"
-                                : "text-muted-foreground/40",
+                                : "text-slate-400",
                             )}
                           />
                         ))}
@@ -541,14 +543,14 @@ function SupportChatPage() {
                       Спасибо за оценку!{" "}
                       <Link
                         to="/support"
-                        className="font-medium text-foreground underline underline-offset-4"
+                        className="font-medium text-slate-900 underline underline-offset-4"
                       >
                         Создать новое
                       </Link>
                     </div>
                   ) : (
-                    <div className="rounded-2xl border border-border bg-muted/40 px-4 py-4">
-                      <div className="text-center text-sm font-medium text-foreground">
+                    <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4">
+                      <div className="text-center text-sm font-medium text-slate-900">
                         Оцените работу поддержки
                       </div>
                       <div className="mt-3 flex items-center justify-center gap-1.5">
@@ -567,7 +569,7 @@ function SupportChatPage() {
                                 "h-8 w-8 transition-colors",
                                 n <= (ratingHover || ratingValue)
                                   ? "fill-yellow-400 text-yellow-400"
-                                  : "text-muted-foreground/40",
+                                  : "text-slate-400",
                               )}
                             />
                           </button>
@@ -579,23 +581,23 @@ function SupportChatPage() {
                         maxLength={1000}
                         rows={2}
                         placeholder="Комментарий (необязательно)"
-                        className="mt-3 resize-none"
+                        className="mt-3 resize-none rounded-xl bg-white border-slate-200 text-slate-900 placeholder:text-slate-400 focus:border-blue-700 focus:ring-0 focus-visible:ring-1 focus-visible:ring-blue-700/20"
                       />
                       <div className="mt-3 flex justify-center">
                         <Button
                           type="button"
                           onClick={submitRating}
                           disabled={!ratingValue || submittingRating}
-                          className="rounded-md"
+                          className="rounded-xl bg-blue-700 hover:bg-blue-800 text-white shadow-lg shadow-blue-700/25 transition-all"
                         >
                           {submittingRating ? "Отправляем…" : "Отправить оценку"}
                         </Button>
                       </div>
-                      <div className="mt-3 text-center text-xs text-muted-foreground">
+                      <div className="mt-3 text-center text-xs text-slate-500">
                         или{" "}
                         <Link
                           to="/support"
-                          className="font-medium text-foreground underline underline-offset-4"
+                          className="font-medium text-slate-900 underline underline-offset-4"
                         >
                           создать новое обращение
                         </Link>
@@ -613,7 +615,7 @@ function SupportChatPage() {
                           return (
                             <div
                               key={i}
-                              className="group relative flex items-center gap-2 rounded-xl border border-border bg-muted/50 py-1.5 pl-2 pr-7 text-xs"
+                              className="group relative flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 py-1.5 pl-2 pr-7 text-xs"
                             >
                               {isImg && url ? (
                                 <img
@@ -622,7 +624,7 @@ function SupportChatPage() {
                                   className="h-8 w-8 rounded-md object-cover"
                                 />
                               ) : (
-                                <FileText className="h-4 w-4 text-muted-foreground" />
+                                <FileText className="h-4 w-4 text-slate-500" />
                               )}
                               <span className="max-w-[140px] truncate">
                                 {f.name}
@@ -630,7 +632,7 @@ function SupportChatPage() {
                               <button
                                 type="button"
                                 onClick={() => removePending(i)}
-                                className="absolute right-1 top-1 rounded-full p-0.5 text-muted-foreground hover:bg-background hover:text-foreground"
+                                className="absolute right-1 top-1 rounded-full p-0.5 text-slate-500 hover:bg-white hover:text-slate-900"
                                 aria-label="Убрать"
                               >
                                 <X className="h-3 w-3" />
@@ -640,7 +642,7 @@ function SupportChatPage() {
                         })}
                       </div>
                     )}
-                    <div className="flex items-end gap-2 rounded-3xl border border-border bg-muted/40 px-2 py-1.5">
+                    <div className="flex items-end gap-2 rounded-3xl border border-slate-200 bg-slate-50 px-2 py-1.5">
                       <input
                         ref={fileRef}
                         type="file"
@@ -654,7 +656,7 @@ function SupportChatPage() {
                         size="icon"
                         variant="ghost"
                         onClick={() => fileRef.current?.click()}
-                        className="h-10 w-10 shrink-0 rounded-full text-muted-foreground hover:text-foreground"
+                        className="h-10 w-10 shrink-0 rounded-full text-slate-500 hover:text-slate-900"
                         aria-label="Прикрепить файл"
                       >
                         <Paperclip className="h-5 w-5" />
@@ -678,22 +680,21 @@ function SupportChatPage() {
                         maxLength={4000}
                         rows={1}
                         placeholder="Сообщение"
-                        className="max-h-40 min-h-[40px] flex-1 resize-none border-0 bg-transparent px-1 py-2 text-base shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
+                        className="max-h-40 min-h-[40px] flex-1 resize-none border-0 bg-transparent px-1 py-2 text-base text-slate-900 placeholder:text-slate-400 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
                       />
                       <Button
                         type="submit"
                         disabled={
                           sending || (!body.trim() && pending.length === 0)
                         }
-                        className="h-10 shrink-0 gap-1.5 rounded-2xl px-4 text-sm"
+                        className="h-10 shrink-0 rounded-xl px-5 text-sm bg-blue-700 hover:bg-blue-800 text-white shadow-lg shadow-blue-700/25 transition-all font-bold"
                         aria-label="Отправить"
                       >
                         {sending ? (
                           <ImageIcon className="h-4 w-4 animate-pulse" />
                         ) : (
-                          <Send className="h-4 w-4" />
+                          "Отправить"
                         )}
-                        Отправить
                       </Button>
                     </div>
 
