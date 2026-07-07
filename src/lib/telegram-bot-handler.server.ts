@@ -570,7 +570,7 @@ async function handleCallback(
       await tgAnswerCallback(bot, cb.id);
       return;
     }
-    await tgEditReplyMarkup(bot, chatId, messageId, topicsKeyboard(TOPICS, page));
+    await tgEditReplyMarkup(bot, chatId, messageId, topicsKeyboard(await getSortedTopics(admin), page));
     await tgAnswerCallback(bot, cb.id);
     return;
   }
