@@ -193,11 +193,11 @@ function SupportPage() {
               <form onSubmit={onSubmit} className="space-y-5">
                 <div className="space-y-2">
                   <label className="flex items-center gap-1.5 text-sm font-semibold text-slate-800">
-                    <ListChecks className="h-4 w-4 text-primary" />
+                    <ListChecks className="h-4 w-4 text-blue-700" />
                     Тема обращения <span className="text-red-500">*</span>
                   </label>
                   <Select value={topic} onValueChange={setTopic}>
-                    <SelectTrigger className="w-full h-12 text-base rounded-xl bg-slate-50 border-slate-200 text-slate-900 hover:border-primary/50 focus:border-primary focus:ring-primary/20 transition-colors">
+                    <SelectTrigger className="w-full h-12 text-base rounded-xl bg-slate-50 border-slate-200 text-slate-900 hover:border-blue-700/50 focus:border-blue-700 focus:ring-blue-700/20 transition-colors">
                       <SelectValue placeholder="Выберите тему" />
                     </SelectTrigger>
                     <SelectContent>
