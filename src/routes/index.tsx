@@ -173,7 +173,7 @@ function SupportPage() {
             <div className="p-6 sm:p-10 space-y-6">
               {/* header */}
               <div className="flex flex-col gap-1">
-                <div className="inline-flex items-center gap-2 self-start rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
+                <div className="inline-flex items-center gap-2 self-start rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-blue-800">
                   <Headset className="h-3.5 w-3.5" />
                   Чат поддержки
                 </div>
