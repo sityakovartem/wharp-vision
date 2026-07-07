@@ -14,11 +14,18 @@ import {
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
-import { MessageCircle } from "lucide-react";
+import {
+  Headset,
+  ListChecks,
+  MessageSquareText,
+  Clock,
+  Send,
+} from "lucide-react";
 
 import { parseService, SERVICE_LABELS, type ServiceKey } from "@/lib/services";
 import { getTopicCounts } from "@/lib/topics.functions";
 import { TOPICS } from "@/lib/topics";
+
 
 export const Route = createFileRoute("/")({
   component: SupportPage,
