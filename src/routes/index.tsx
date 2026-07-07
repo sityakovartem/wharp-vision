@@ -19,7 +19,6 @@ import {
   ListChecks,
   MessageSquareText,
   Clock,
-  Send,
 } from "lucide-react";
 
 import { parseService, SERVICE_LABELS, type ServiceKey } from "@/lib/services";
