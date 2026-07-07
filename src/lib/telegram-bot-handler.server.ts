@@ -389,7 +389,7 @@ async function handleMessage(
       return;
     }
     await tgSendMessage(bot, chatId, "Пожалуйста, выберите тему кнопкой ниже.", {
-      reply_markup: topicsKeyboard(TOPICS),
+      reply_markup: topicsKeyboard(await getSortedTopics(admin)),
     });
     return;
   }
