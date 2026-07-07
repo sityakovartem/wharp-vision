@@ -119,6 +119,8 @@ export type Database = {
         Row: {
           client_id: string | null
           closed_at: string | null
+          closed_by_kind: string | null
+          closed_by_user_id: string | null
           created_at: string
           first_response_at: string | null
           id: string
@@ -140,6 +142,8 @@ export type Database = {
         Insert: {
           client_id?: string | null
           closed_at?: string | null
+          closed_by_kind?: string | null
+          closed_by_user_id?: string | null
           created_at?: string
           first_response_at?: string | null
           id?: string
@@ -161,6 +165,8 @@ export type Database = {
         Update: {
           client_id?: string | null
           closed_at?: string | null
+          closed_by_kind?: string | null
+          closed_by_user_id?: string | null
           created_at?: string
           first_response_at?: string | null
           id?: string
