@@ -55,7 +55,7 @@ async function run(): Promise<{ closed: number; checked: number }> {
 
     await admin
       .from("support_tickets")
-      .update({ status: "closed", closed_at: new Date().toISOString() })
+      .update({ status: "closed", closed_at: new Date().toISOString(), closed_by_kind: "auto", closed_by_user_id: null })
       .eq("id", t.id);
 
     const chatId = Number(t.telegram_chat_id);
