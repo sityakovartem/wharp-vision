@@ -179,11 +179,12 @@ async function findOpenTicket(
 
 async function startFlow(admin: Admin, bot: BotKey, chatId: number): Promise<void> {
   await setSession(admin, bot, chatId, { state: "awaiting_topic" });
+  const topics = await getSortedTopics(admin);
   await tgSendMessage(
     bot,
     chatId,
     `Здравствуйте! Вы обратились в тех. поддержку ${BOT_LABEL[bot]}\n\nВыберите тему обращения:`,
-    { reply_markup: topicsKeyboard(TOPICS) },
+    { reply_markup: topicsKeyboard(topics) },
   );
 }
 
