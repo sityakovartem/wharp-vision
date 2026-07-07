@@ -1,0 +1,2 @@
+ALTER TABLE public.quick_replies DROP CONSTRAINT quick_replies_service_check;
+ALTER TABLE public.quick_replies ADD CONSTRAINT quick_replies_service_check CHECK (service = ANY (ARRAY['wharp'::text, 'horda'::text, 'hit'::text, 'polus'::text]));
