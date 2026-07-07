@@ -185,7 +185,7 @@ function SupportPage() {
                 </p>
                 <div className="inline-flex items-center gap-1.5 self-start mt-1 rounded-full bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-700">
                   <Clock className="h-3.5 w-3.5" />
-                  Среднее время ответа — 35 минут
+                  Среднее время ответа ~ 35 минут
                 </div>
               </div>
 
