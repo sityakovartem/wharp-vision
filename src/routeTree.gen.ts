@@ -23,6 +23,7 @@ import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
 import { Route as AdminBroadcastRouteImport } from './routes/admin.broadcast'
 import { Route as AdminArchiveRouteImport } from './routes/admin.archive'
 import { Route as AdminTicketsIdRouteImport } from './routes/admin.tickets.$id'
+import { Route as AdminSettingsWelcomeRouteImport } from './routes/admin.settings.welcome'
 import { Route as AdminSettingsUsersRouteImport } from './routes/admin.settings.users'
 import { Route as AdminSettingsQuickRepliesRouteImport } from './routes/admin.settings.quick-replies'
 import { Route as AdminSettingsBotsRouteImport } from './routes/admin.settings.bots'
@@ -100,6 +101,11 @@ const AdminTicketsIdRoute = AdminTicketsIdRouteImport.update({
   path: '/tickets/$id',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminSettingsWelcomeRoute = AdminSettingsWelcomeRouteImport.update({
+  id: '/welcome',
+  path: '/welcome',
+  getParentRoute: () => AdminSettingsRoute,
+} as any)
 const AdminSettingsUsersRoute = AdminSettingsUsersRouteImport.update({
   id: '/users',
   path: '/users',
@@ -150,6 +156,7 @@ export interface FileRoutesByFullPath {
   '/admin/settings/bots': typeof AdminSettingsBotsRoute
   '/admin/settings/quick-replies': typeof AdminSettingsQuickRepliesRoute
   '/admin/settings/users': typeof AdminSettingsUsersRoute
+  '/admin/settings/welcome': typeof AdminSettingsWelcomeRoute
   '/admin/tickets/$id': typeof AdminTicketsIdRoute
   '/api/public/hooks/auto-close-stale-tickets': typeof ApiPublicHooksAutoCloseStaleTicketsRoute
   '/api/public/telegram/hit': typeof ApiPublicTelegramHitRoute
@@ -171,6 +178,7 @@ export interface FileRoutesByTo {
   '/admin/settings/bots': typeof AdminSettingsBotsRoute
   '/admin/settings/quick-replies': typeof AdminSettingsQuickRepliesRoute
   '/admin/settings/users': typeof AdminSettingsUsersRoute
+  '/admin/settings/welcome': typeof AdminSettingsWelcomeRoute
   '/admin/tickets/$id': typeof AdminTicketsIdRoute
   '/api/public/hooks/auto-close-stale-tickets': typeof ApiPublicHooksAutoCloseStaleTicketsRoute
   '/api/public/telegram/hit': typeof ApiPublicTelegramHitRoute
@@ -194,6 +202,7 @@ export interface FileRoutesById {
   '/admin/settings/bots': typeof AdminSettingsBotsRoute
   '/admin/settings/quick-replies': typeof AdminSettingsQuickRepliesRoute
   '/admin/settings/users': typeof AdminSettingsUsersRoute
+  '/admin/settings/welcome': typeof AdminSettingsWelcomeRoute
   '/admin/tickets/$id': typeof AdminTicketsIdRoute
   '/api/public/hooks/auto-close-stale-tickets': typeof ApiPublicHooksAutoCloseStaleTicketsRoute
   '/api/public/telegram/hit': typeof ApiPublicTelegramHitRoute
@@ -218,6 +227,7 @@ export interface FileRouteTypes {
     | '/admin/settings/bots'
     | '/admin/settings/quick-replies'
     | '/admin/settings/users'
+    | '/admin/settings/welcome'
     | '/admin/tickets/$id'
     | '/api/public/hooks/auto-close-stale-tickets'
     | '/api/public/telegram/hit'
@@ -239,6 +249,7 @@ export interface FileRouteTypes {
     | '/admin/settings/bots'
     | '/admin/settings/quick-replies'
     | '/admin/settings/users'
+    | '/admin/settings/welcome'
     | '/admin/tickets/$id'
     | '/api/public/hooks/auto-close-stale-tickets'
     | '/api/public/telegram/hit'
@@ -261,6 +272,7 @@ export interface FileRouteTypes {
     | '/admin/settings/bots'
     | '/admin/settings/quick-replies'
     | '/admin/settings/users'
+    | '/admin/settings/welcome'
     | '/admin/tickets/$id'
     | '/api/public/hooks/auto-close-stale-tickets'
     | '/api/public/telegram/hit'
@@ -380,6 +392,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminTicketsIdRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/settings/welcome': {
+      id: '/admin/settings/welcome'
+      path: '/welcome'
+      fullPath: '/admin/settings/welcome'
+      preLoaderRoute: typeof AdminSettingsWelcomeRouteImport
+      parentRoute: typeof AdminSettingsRoute
+    }
     '/admin/settings/users': {
       id: '/admin/settings/users'
       path: '/users'
@@ -429,12 +448,14 @@ interface AdminSettingsRouteChildren {
   AdminSettingsBotsRoute: typeof AdminSettingsBotsRoute
   AdminSettingsQuickRepliesRoute: typeof AdminSettingsQuickRepliesRoute
   AdminSettingsUsersRoute: typeof AdminSettingsUsersRoute
+  AdminSettingsWelcomeRoute: typeof AdminSettingsWelcomeRoute
 }
 
 const AdminSettingsRouteChildren: AdminSettingsRouteChildren = {
   AdminSettingsBotsRoute: AdminSettingsBotsRoute,
   AdminSettingsQuickRepliesRoute: AdminSettingsQuickRepliesRoute,
   AdminSettingsUsersRoute: AdminSettingsUsersRoute,
+  AdminSettingsWelcomeRoute: AdminSettingsWelcomeRoute,
 }
 
 const AdminSettingsRouteWithChildren = AdminSettingsRoute._addFileChildren(
