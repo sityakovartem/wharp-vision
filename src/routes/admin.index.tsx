@@ -326,13 +326,22 @@ function TicketsBoard() {
           col={COLUMNS.find((c) => c.key === mobileColumn) ?? COLUMNS[0]}
           items={grouped[mobileColumn]}
           metas={metas}
+          service={svc.service}
+          variant="mobile"
         />
       </div>
 
-      {/* desktop: kanban grid */}
-      <div className="hidden md:grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
+      {/* desktop: kanban grid — каждая колонка скроллится независимо */}
+      <div className="hidden md:grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 h-[calc(100vh-200px)]">
         {COLUMNS.map((col) => (
-          <ColumnPanel key={col.key} col={col} items={grouped[col.key]} metas={metas} />
+          <ColumnPanel
+            key={col.key}
+            col={col}
+            items={grouped[col.key]}
+            metas={metas}
+            service={svc.service}
+            variant="desktop"
+          />
         ))}
       </div>
     </div>
