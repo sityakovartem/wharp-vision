@@ -663,6 +663,7 @@ function SupportChatPage() {
                         <Paperclip className="h-5 w-5" />
                       </Button>
                       <Textarea
+                        ref={textareaRef}
                         value={body}
                         onChange={(e) => setBody(e.target.value)}
                         onKeyDown={(e) => {
@@ -679,7 +680,6 @@ function SupportChatPage() {
                           }
                         }}
                         maxLength={4000}
-                        rows={1}
                         placeholder="Сообщение"
                         className="max-h-40 min-h-[40px] flex-1 resize-none border-0 bg-transparent px-1 py-2 text-base text-slate-900 placeholder:text-slate-400 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
                       />
