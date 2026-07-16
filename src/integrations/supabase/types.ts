@@ -80,6 +80,33 @@ export type Database = {
         }
         Relationships: []
       }
+      service_db_configs: {
+        Row: {
+          dsn: string
+          enabled: boolean
+          note: string | null
+          service: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          dsn: string
+          enabled?: boolean
+          note?: string | null
+          service: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          dsn?: string
+          enabled?: boolean
+          note?: string | null
+          service?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       service_welcome: {
         Row: {
           body: string

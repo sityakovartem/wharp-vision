@@ -44,6 +44,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { UserCircle2 } from "lucide-react";
+import { ExternalDbPanel } from "@/components/external-db-panel";
 
 
 export const Route = createFileRoute("/admin/tickets/$id")({
@@ -576,6 +577,9 @@ function OperatorChat() {
                 </div>
               </div>
             </div>
+          )}
+          {isTelegram && ticket.telegram_user_id != null && (
+            <ExternalDbPanel ticketId={ticket.id} telegramUserId={ticket.telegram_user_id} />
           )}
           <div>
             <div className="text-xs uppercase tracking-wider text-muted-foreground mb-1">Тема</div>

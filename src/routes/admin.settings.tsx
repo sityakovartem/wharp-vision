@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Outlet, Link, useRouterState, useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
-import { MessagesSquare, Bot, UserCog, Loader2, Megaphone } from "lucide-react";
+import { MessagesSquare, Bot, UserCog, Loader2, Megaphone, Database } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/admin/settings")({
@@ -43,6 +43,7 @@ function SettingsLayout() {
     { to: "/admin/settings/quick-replies", label: "Быстрые ответы", icon: MessagesSquare, adminOnly: false },
     { to: "/admin/settings/welcome", label: "Приветствие", icon: Megaphone, adminOnly: true },
     { to: "/admin/settings/bots", label: "Боты", icon: Bot, adminOnly: true },
+    { to: "/admin/settings/databases", label: "Базы данных", icon: Database, adminOnly: true },
     { to: "/admin/settings/users", label: "Сотрудники", icon: UserCog, adminOnly: true },
   ].filter((t) => !t.adminOnly || isAdmin);
 
