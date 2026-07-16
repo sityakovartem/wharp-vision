@@ -65,10 +65,15 @@ async function runOne(
     >[];
     const limited = q.limit ? rows.slice(0, q.limit) : rows;
     const columns = limited.length > 0 ? Object.keys(limited[0]) : [];
+    const safeRows: Array<Record<string, JsonCell>> = limited.map((row) => {
+      const out: Record<string, JsonCell> = {};
+      for (const k of columns) out[k] = toCell((row as any)[k]);
+      return out;
+    });
     return {
       name: q.name,
       columns,
-      rows: limited,
+      rows: safeRows,
       rowCount: rows.length,
     };
   } catch (err: any) {
