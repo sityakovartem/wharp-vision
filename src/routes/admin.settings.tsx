@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Outlet, Link, useRouterState, useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
-import { MessagesSquare, Bot, UserCog, Loader2, Megaphone } from "lucide-react";
+import { MessagesSquare, Bot, UserCog, Loader2, Megaphone, Database } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/admin/settings")({

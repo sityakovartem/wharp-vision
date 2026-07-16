@@ -26,6 +26,7 @@ import { Route as AdminTicketsIdRouteImport } from './routes/admin.tickets.$id'
 import { Route as AdminSettingsWelcomeRouteImport } from './routes/admin.settings.welcome'
 import { Route as AdminSettingsUsersRouteImport } from './routes/admin.settings.users'
 import { Route as AdminSettingsQuickRepliesRouteImport } from './routes/admin.settings.quick-replies'
+import { Route as AdminSettingsDatabasesRouteImport } from './routes/admin.settings.databases'
 import { Route as AdminSettingsBotsRouteImport } from './routes/admin.settings.bots'
 import { Route as ApiPublicTelegramHordaRouteImport } from './routes/api/public/telegram/horda'
 import { Route as ApiPublicTelegramHitRouteImport } from './routes/api/public/telegram/hit'
@@ -117,6 +118,11 @@ const AdminSettingsQuickRepliesRoute =
     path: '/quick-replies',
     getParentRoute: () => AdminSettingsRoute,
   } as any)
+const AdminSettingsDatabasesRoute = AdminSettingsDatabasesRouteImport.update({
+  id: '/databases',
+  path: '/databases',
+  getParentRoute: () => AdminSettingsRoute,
+} as any)
 const AdminSettingsBotsRoute = AdminSettingsBotsRouteImport.update({
   id: '/bots',
   path: '/bots',
@@ -154,6 +160,7 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AdminIndexRoute
   '/support/': typeof SupportIndexRoute
   '/admin/settings/bots': typeof AdminSettingsBotsRoute
+  '/admin/settings/databases': typeof AdminSettingsDatabasesRoute
   '/admin/settings/quick-replies': typeof AdminSettingsQuickRepliesRoute
   '/admin/settings/users': typeof AdminSettingsUsersRoute
   '/admin/settings/welcome': typeof AdminSettingsWelcomeRoute
@@ -176,6 +183,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminIndexRoute
   '/support': typeof SupportIndexRoute
   '/admin/settings/bots': typeof AdminSettingsBotsRoute
+  '/admin/settings/databases': typeof AdminSettingsDatabasesRoute
   '/admin/settings/quick-replies': typeof AdminSettingsQuickRepliesRoute
   '/admin/settings/users': typeof AdminSettingsUsersRoute
   '/admin/settings/welcome': typeof AdminSettingsWelcomeRoute
@@ -200,6 +208,7 @@ export interface FileRoutesById {
   '/admin/': typeof AdminIndexRoute
   '/support/': typeof SupportIndexRoute
   '/admin/settings/bots': typeof AdminSettingsBotsRoute
+  '/admin/settings/databases': typeof AdminSettingsDatabasesRoute
   '/admin/settings/quick-replies': typeof AdminSettingsQuickRepliesRoute
   '/admin/settings/users': typeof AdminSettingsUsersRoute
   '/admin/settings/welcome': typeof AdminSettingsWelcomeRoute
@@ -225,6 +234,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/support/'
     | '/admin/settings/bots'
+    | '/admin/settings/databases'
     | '/admin/settings/quick-replies'
     | '/admin/settings/users'
     | '/admin/settings/welcome'
@@ -247,6 +257,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/support'
     | '/admin/settings/bots'
+    | '/admin/settings/databases'
     | '/admin/settings/quick-replies'
     | '/admin/settings/users'
     | '/admin/settings/welcome'
@@ -270,6 +281,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/support/'
     | '/admin/settings/bots'
+    | '/admin/settings/databases'
     | '/admin/settings/quick-replies'
     | '/admin/settings/users'
     | '/admin/settings/welcome'
@@ -413,6 +425,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSettingsQuickRepliesRouteImport
       parentRoute: typeof AdminSettingsRoute
     }
+    '/admin/settings/databases': {
+      id: '/admin/settings/databases'
+      path: '/databases'
+      fullPath: '/admin/settings/databases'
+      preLoaderRoute: typeof AdminSettingsDatabasesRouteImport
+      parentRoute: typeof AdminSettingsRoute
+    }
     '/admin/settings/bots': {
       id: '/admin/settings/bots'
       path: '/bots'
@@ -446,6 +465,7 @@ declare module '@tanstack/react-router' {
 
 interface AdminSettingsRouteChildren {
   AdminSettingsBotsRoute: typeof AdminSettingsBotsRoute
+  AdminSettingsDatabasesRoute: typeof AdminSettingsDatabasesRoute
   AdminSettingsQuickRepliesRoute: typeof AdminSettingsQuickRepliesRoute
   AdminSettingsUsersRoute: typeof AdminSettingsUsersRoute
   AdminSettingsWelcomeRoute: typeof AdminSettingsWelcomeRoute
@@ -453,6 +473,7 @@ interface AdminSettingsRouteChildren {
 
 const AdminSettingsRouteChildren: AdminSettingsRouteChildren = {
   AdminSettingsBotsRoute: AdminSettingsBotsRoute,
+  AdminSettingsDatabasesRoute: AdminSettingsDatabasesRoute,
   AdminSettingsQuickRepliesRoute: AdminSettingsQuickRepliesRoute,
   AdminSettingsUsersRoute: AdminSettingsUsersRoute,
   AdminSettingsWelcomeRoute: AdminSettingsWelcomeRoute,
