@@ -43,6 +43,7 @@ function SettingsLayout() {
     { to: "/admin/settings/quick-replies", label: "Быстрые ответы", icon: MessagesSquare, adminOnly: false },
     { to: "/admin/settings/welcome", label: "Приветствие", icon: Megaphone, adminOnly: true },
     { to: "/admin/settings/bots", label: "Боты", icon: Bot, adminOnly: true },
+    { to: "/admin/settings/databases", label: "Базы данных", icon: Database, adminOnly: true },
     { to: "/admin/settings/users", label: "Сотрудники", icon: UserCog, adminOnly: true },
   ].filter((t) => !t.adminOnly || isAdmin);
 
