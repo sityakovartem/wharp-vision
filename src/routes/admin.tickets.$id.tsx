@@ -44,6 +44,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { UserCircle2 } from "lucide-react";
+import { ExternalDbPanel } from "@/components/external-db-panel";
 
 
 export const Route = createFileRoute("/admin/tickets/$id")({
