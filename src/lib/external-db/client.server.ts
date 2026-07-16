@@ -10,13 +10,26 @@ import postgres from "postgres";
 import type { ServiceKey } from "@/lib/services";
 import { EXTERNAL_QUERIES, type ExternalQuery } from "@/lib/external-db/queries";
 
+export type JsonCell = string | number | boolean | null;
 export type QueryResult = {
   name: string;
   columns: string[];
-  rows: Record<string, unknown>[];
+  rows: Array<Record<string, JsonCell>>;
   rowCount: number;
   error?: string;
 };
+
+function toCell(v: unknown): JsonCell {
+  if (v === null || v === undefined) return null;
+  if (typeof v === "string" || typeof v === "number" || typeof v === "boolean") return v;
+  if (typeof v === "bigint") return v.toString();
+  if (v instanceof Date) return v.toISOString();
+  try {
+    return JSON.stringify(v);
+  } catch {
+    return String(v);
+  }
+}
 
 async function loadDsn(service: ServiceKey): Promise<string | null> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
