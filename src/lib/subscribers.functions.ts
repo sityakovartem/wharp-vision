@@ -233,3 +233,53 @@ export const listClosedTickets = createServerFn({ method: "POST" })
     return { rows: (rows ?? []) as ClosedTicketRow[], total: count ?? 0 };
   });
 
+export type UserTicketRow = {
+  id: string;
+  subject: string | null;
+  topic: string | null;
+  service: string;
+  status: string;
+  telegram_username: string | null;
+  telegram_bot: string | null;
+  created_at: string;
+  closed_at: string | null;
+  rating: number | null;
+};
+
+export const listTicketsByTelegramUserId = createServerFn({ method: "POST" })
+  .inputValidator((d: { tg_user_id: number; limit?: number }) => {
+    const id = Number(d?.tg_user_id);
+    if (!Number.isFinite(id) || id <= 0) throw new Error("bad tg_user_id");
+    return { tg_user_id: id, limit: Math.min(200, Math.max(10, d?.limit ?? 100)) };
+  })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ data, context }): Promise<{ rows: UserTicketRow[]; total: number }> => {
+    const { data: isAdmin } = await context.supabase.rpc("has_role", {
+      _user_id: context.userId,
+      _role: "admin",
+    });
+    let allowedServices: string[] | null = null;
+    if (!isAdmin) {
+      const { data: opSvcs } = await context.supabase.rpc("operator_services", {
+        _user_id: context.userId,
+      });
+      const list = (opSvcs ?? []) as string[];
+      if (!list.length) throw new Error("Forbidden");
+      allowedServices = list;
+    }
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    let qb: any = (supabaseAdmin as any)
+      .from("support_tickets")
+      .select(
+        "id,subject,topic,service,status,telegram_username,telegram_bot,created_at,closed_at,rating",
+        { count: "exact" },
+      )
+      .eq("telegram_user_id", data.tg_user_id);
+    if (allowedServices) qb = qb.in("service", allowedServices);
+    qb = qb.order("created_at", { ascending: false }).limit(data.limit);
+    const { data: rows, count, error } = await qb;
+    if (error) throw new Error(error.message);
+    return { rows: (rows ?? []) as UserTicketRow[], total: count ?? 0 };
+  });
+
