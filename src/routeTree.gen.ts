@@ -31,6 +31,7 @@ import { Route as AdminSettingsBotsRouteImport } from './routes/admin.settings.b
 import { Route as ApiPublicTelegramHordaRouteImport } from './routes/api/public/telegram/horda'
 import { Route as ApiPublicTelegramHitRouteImport } from './routes/api/public/telegram/hit'
 import { Route as ApiPublicHooksAutoCloseStaleTicketsRouteImport } from './routes/api/public/hooks/auto-close-stale-tickets'
+import { Route as AdminUsersTgTgIdRouteImport } from './routes/admin.users.tg.$tgId'
 
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
@@ -144,6 +145,11 @@ const ApiPublicHooksAutoCloseStaleTicketsRoute =
     path: '/api/public/hooks/auto-close-stale-tickets',
     getParentRoute: () => rootRouteImport,
   } as any)
+const AdminUsersTgTgIdRoute = AdminUsersTgTgIdRouteImport.update({
+  id: '/users/tg/$tgId',
+  path: '/users/tg/$tgId',
+  getParentRoute: () => AdminRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -165,6 +171,7 @@ export interface FileRoutesByFullPath {
   '/admin/settings/users': typeof AdminSettingsUsersRoute
   '/admin/settings/welcome': typeof AdminSettingsWelcomeRoute
   '/admin/tickets/$id': typeof AdminTicketsIdRoute
+  '/admin/users/tg/$tgId': typeof AdminUsersTgTgIdRoute
   '/api/public/hooks/auto-close-stale-tickets': typeof ApiPublicHooksAutoCloseStaleTicketsRoute
   '/api/public/telegram/hit': typeof ApiPublicTelegramHitRoute
   '/api/public/telegram/horda': typeof ApiPublicTelegramHordaRoute
@@ -188,6 +195,7 @@ export interface FileRoutesByTo {
   '/admin/settings/users': typeof AdminSettingsUsersRoute
   '/admin/settings/welcome': typeof AdminSettingsWelcomeRoute
   '/admin/tickets/$id': typeof AdminTicketsIdRoute
+  '/admin/users/tg/$tgId': typeof AdminUsersTgTgIdRoute
   '/api/public/hooks/auto-close-stale-tickets': typeof ApiPublicHooksAutoCloseStaleTicketsRoute
   '/api/public/telegram/hit': typeof ApiPublicTelegramHitRoute
   '/api/public/telegram/horda': typeof ApiPublicTelegramHordaRoute
@@ -213,6 +221,7 @@ export interface FileRoutesById {
   '/admin/settings/users': typeof AdminSettingsUsersRoute
   '/admin/settings/welcome': typeof AdminSettingsWelcomeRoute
   '/admin/tickets/$id': typeof AdminTicketsIdRoute
+  '/admin/users/tg/$tgId': typeof AdminUsersTgTgIdRoute
   '/api/public/hooks/auto-close-stale-tickets': typeof ApiPublicHooksAutoCloseStaleTicketsRoute
   '/api/public/telegram/hit': typeof ApiPublicTelegramHitRoute
   '/api/public/telegram/horda': typeof ApiPublicTelegramHordaRoute
@@ -239,6 +248,7 @@ export interface FileRouteTypes {
     | '/admin/settings/users'
     | '/admin/settings/welcome'
     | '/admin/tickets/$id'
+    | '/admin/users/tg/$tgId'
     | '/api/public/hooks/auto-close-stale-tickets'
     | '/api/public/telegram/hit'
     | '/api/public/telegram/horda'
@@ -262,6 +272,7 @@ export interface FileRouteTypes {
     | '/admin/settings/users'
     | '/admin/settings/welcome'
     | '/admin/tickets/$id'
+    | '/admin/users/tg/$tgId'
     | '/api/public/hooks/auto-close-stale-tickets'
     | '/api/public/telegram/hit'
     | '/api/public/telegram/horda'
@@ -286,6 +297,7 @@ export interface FileRouteTypes {
     | '/admin/settings/users'
     | '/admin/settings/welcome'
     | '/admin/tickets/$id'
+    | '/admin/users/tg/$tgId'
     | '/api/public/hooks/auto-close-stale-tickets'
     | '/api/public/telegram/hit'
     | '/api/public/telegram/horda'
@@ -460,6 +472,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksAutoCloseStaleTicketsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/users/tg/$tgId': {
+      id: '/admin/users/tg/$tgId'
+      path: '/users/tg/$tgId'
+      fullPath: '/admin/users/tg/$tgId'
+      preLoaderRoute: typeof AdminUsersTgTgIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
   }
 }
 
@@ -491,6 +510,7 @@ interface AdminRouteChildren {
   AdminSubscribersRoute: typeof AdminSubscribersRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminTicketsIdRoute: typeof AdminTicketsIdRoute
+  AdminUsersTgTgIdRoute: typeof AdminUsersTgTgIdRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
@@ -501,6 +521,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminSubscribersRoute: AdminSubscribersRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminTicketsIdRoute: AdminTicketsIdRoute,
+  AdminUsersTgTgIdRoute: AdminUsersTgTgIdRoute,
 }
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)

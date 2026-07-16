@@ -18,6 +18,7 @@ import {
   Paperclip,
   X,
   Copy,
+  History,
 } from "lucide-react";
 
 import {
