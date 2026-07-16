@@ -562,19 +562,31 @@ function OperatorChat() {
                 )}
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-muted-foreground">User ID</span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (ticket.telegram_user_id == null) return;
-                      navigator.clipboard.writeText(String(ticket.telegram_user_id));
-                      toast.success("TG ID скопирован");
-                    }}
-                    className="inline-flex items-center gap-1 font-mono hover:text-sky-600 dark:hover:text-sky-300 transition"
-                    title="Скопировать"
-                  >
-                    <span>{ticket.telegram_user_id ?? "—"}</span>
-                    {ticket.telegram_user_id != null && <Copy className="h-3 w-3 shrink-0" />}
-                  </button>
+                  <div className="inline-flex items-center gap-2 min-w-0">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (ticket.telegram_user_id == null) return;
+                        navigator.clipboard.writeText(String(ticket.telegram_user_id));
+                        toast.success("TG ID скопирован");
+                      }}
+                      className="inline-flex items-center gap-1 font-mono hover:text-sky-600 dark:hover:text-sky-300 transition"
+                      title="Скопировать"
+                    >
+                      <span>{ticket.telegram_user_id ?? "—"}</span>
+                      {ticket.telegram_user_id != null && <Copy className="h-3 w-3 shrink-0" />}
+                    </button>
+                    {ticket.telegram_user_id != null && (
+                      <Link
+                        to="/admin/users/tg/$tgId"
+                        params={{ tgId: String(ticket.telegram_user_id) }}
+                        className="inline-flex items-center gap-1 text-[11px] text-sky-600 dark:text-sky-300 hover:underline"
+                        title="История тикетов этого пользователя"
+                      >
+                        <History className="h-3 w-3" /> история
+                      </Link>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
