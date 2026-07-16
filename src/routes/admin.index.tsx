@@ -126,17 +126,20 @@ function TicketsBoard() {
     })();
   }, []);
 
+  const loadSeqRef = useRef(0);
   const load = useCallback(async () => {
     if (!svc.ready) return;
+    const seq = ++loadSeqRef.current;
     const { data: ts } = await supabase
       .from("support_tickets")
       .select("*")
       .eq("service", svc.service)
       .order("updated_at", { ascending: false })
       .limit(500);
+    if (seq !== loadSeqRef.current) return;
     const list = (ts ?? []) as Ticket[];
-    setTickets(list);
     if (list.length === 0) {
+      setTickets(list);
       setMetas({});
       return;
     }
@@ -146,6 +149,7 @@ function TicketsBoard() {
       .select("ticket_id,sender,body,created_at")
       .in("ticket_id", ids)
       .order("created_at", { ascending: false });
+    if (seq !== loadSeqRef.current) return;
     const m: Record<string, MsgMeta> = {};
     for (const row of msgs ?? []) {
       const tid = row.ticket_id as string;
@@ -158,8 +162,20 @@ function TicketsBoard() {
         };
       }
     }
+    // batch: обновляем оба стейта одновременно, чтобы классификация не мигала
+    setTickets(list);
     setMetas(m);
   }, [svc.ready, svc.service]);
+
+  // Дебаунс-коалесcинг вспышек событий realtime + мгновенный первый вызов
+  const scheduleRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const scheduleLoad = useCallback(() => {
+    if (scheduleRef.current) return;
+    scheduleRef.current = setTimeout(() => {
+      scheduleRef.current = null;
+      load();
+    }, 150);
+  }, [load]);
 
   useEffect(() => {
     load();
@@ -168,18 +184,41 @@ function TicketsBoard() {
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "support_tickets" },
-        () => load(),
+        () => scheduleLoad(),
       )
       .on(
         "postgres_changes",
-        { event: "INSERT", schema: "public", table: "support_messages" },
-        () => load(),
+        { event: "*", schema: "public", table: "support_messages" },
+        () => scheduleLoad(),
       )
       .subscribe();
+
+    // Fallback-поллинг на случай, если realtime подвис/отвалился
+    const poll = setInterval(() => {
+      if (typeof document !== "undefined" && document.visibilityState !== "visible") return;
+      load();
+    }, 10000);
+
+    // Мгновенный рефреш при возврате во вкладку/фокусе окна
+    const onVisible = () => {
+      if (document.visibilityState === "visible") load();
+    };
+    const onFocus = () => load();
+    if (typeof document !== "undefined") {
+      document.addEventListener("visibilitychange", onVisible);
+      window.addEventListener("focus", onFocus);
+    }
+
     return () => {
       supabase.removeChannel(ch);
+      clearInterval(poll);
+      if (scheduleRef.current) clearTimeout(scheduleRef.current);
+      if (typeof document !== "undefined") {
+        document.removeEventListener("visibilitychange", onVisible);
+        window.removeEventListener("focus", onFocus);
+      }
     };
-  }, [load]);
+  }, [load, scheduleLoad]);
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
