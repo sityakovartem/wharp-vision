@@ -63,7 +63,15 @@ export const saveServiceDbConfig = createServerFn({ method: "POST" })
     await ensureAdmin(context.supabase, context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-    const patch: Record<string, unknown> = {
+    type Patch = {
+      service: string;
+      dsn?: string;
+      enabled?: boolean;
+      note?: string | null;
+      updated_at: string;
+      updated_by: string | null;
+    };
+    const patch: Patch = {
       service: data.service,
       updated_at: new Date().toISOString(),
       updated_by: context.userId,
@@ -74,7 +82,6 @@ export const saveServiceDbConfig = createServerFn({ method: "POST" })
     if (typeof data.enabled === "boolean") patch.enabled = data.enabled;
     if (data.note !== undefined) patch.note = data.note;
 
-    // Если строки ещё нет и dsn не задан — нельзя создать пустую
     const { data: existing } = await supabaseAdmin
       .from("service_db_configs")
       .select("service")
@@ -90,7 +97,9 @@ export const saveServiceDbConfig = createServerFn({ method: "POST" })
         .eq("service", data.service);
       if (error) throw new Error(error.message);
     } else {
-      const { error } = await supabaseAdmin.from("service_db_configs").insert(patch);
+      const { error } = await supabaseAdmin
+        .from("service_db_configs")
+        .insert(patch as Patch & { dsn: string });
       if (error) throw new Error(error.message);
     }
     return { ok: true };
