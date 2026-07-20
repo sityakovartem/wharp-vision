@@ -89,7 +89,7 @@ function StatsPage() {
       const [{ data }, usersData] = await Promise.all([
         supabase
           .from("support_tickets")
-          .select("id,topic,status,created_at,closed_at,first_response_at,rating,operator_id")
+          .select("id,topic,status,created_at,closed_at,first_response_at,rating,operator_id,closed_by_kind,closed_by_user_id")
           .eq("service", svc.service)
           .order("created_at", { ascending: false })
           .limit(2000),
