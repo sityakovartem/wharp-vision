@@ -398,6 +398,7 @@ function OperatorChat() {
         updated_at: new Date().toISOString(),
         closed_by_kind: "operator",
         closed_by_user_id: uid,
+        ...(ticket?.operator_id ? {} : { operator_id: uid }),
       } as never)
       .eq("id", id);
     setClosing(false);
