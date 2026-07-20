@@ -42,6 +42,8 @@ type Ticket = {
   first_response_at: string | null;
   rating: number | null;
   operator_id: string | null;
+  closed_by_kind: string | null;
+  closed_by_user_id: string | null;
 };
 
 function fmtMinutes(mins: number | null): string {
@@ -87,7 +89,7 @@ function StatsPage() {
       const [{ data }, usersData] = await Promise.all([
         supabase
           .from("support_tickets")
-          .select("id,topic,status,created_at,closed_at,first_response_at,rating,operator_id")
+          .select("id,topic,status,created_at,closed_at,first_response_at,rating,operator_id,closed_by_kind,closed_by_user_id")
           .eq("service", svc.service)
           .order("created_at", { ascending: false })
           .limit(2000),
@@ -157,10 +159,12 @@ function StatsPage() {
     }>;
     const groups = new Map<string, Ticket[]>();
     for (const t of dateFiltered) {
-      if (!t.operator_id) continue;
-      const arr = groups.get(t.operator_id) ?? [];
+      const key = t.operator_id
+        ?? (t.closed_by_kind === "operator" && t.closed_by_user_id ? t.closed_by_user_id : null)
+        ?? "__none__";
+      const arr = groups.get(key) ?? [];
       arr.push(t);
-      groups.set(t.operator_id, arr);
+      groups.set(key, arr);
     }
     // include all staff for this service, even with 0 tickets
     for (const u of users) {
@@ -190,7 +194,7 @@ function StatsPage() {
         }
         return {
           id,
-          name: nameById.get(id) ?? id.slice(0, 8),
+          name: id === "__none__" ? "Без оператора" : (nameById.get(id) ?? id.slice(0, 8)),
           total: list.length,
           closed,
           avgResponse: avg(responseMins),
