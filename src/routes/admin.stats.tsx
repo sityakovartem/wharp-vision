@@ -42,6 +42,8 @@ type Ticket = {
   first_response_at: string | null;
   rating: number | null;
   operator_id: string | null;
+  closed_by_kind: string | null;
+  closed_by_user_id: string | null;
 };
 
 function fmtMinutes(mins: number | null): string {
