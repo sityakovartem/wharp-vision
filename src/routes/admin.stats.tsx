@@ -157,10 +157,16 @@ function StatsPage() {
     }>;
     const groups = new Map<string, Ticket[]>();
     for (const t of dateFiltered) {
-      const k = t.operator_id ?? "__none__";
-      const arr = groups.get(k) ?? [];
+      if (!t.operator_id) continue;
+      const arr = groups.get(t.operator_id) ?? [];
       arr.push(t);
-      groups.set(k, arr);
+      groups.set(t.operator_id, arr);
+    }
+    // include all staff for this service, even with 0 tickets
+    for (const u of users) {
+      if (u.is_admin || u.operator_services.includes(svc.service as any)) {
+        if (!groups.has(u.id)) groups.set(u.id, []);
+      }
     }
     const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
     return Array.from(groups.entries())
@@ -184,10 +190,7 @@ function StatsPage() {
         }
         return {
           id,
-          name:
-            id === "__none__"
-              ? "Без оператора"
-              : nameById.get(id) ?? id.slice(0, 8),
+          name: nameById.get(id) ?? id.slice(0, 8),
           total: list.length,
           closed,
           avgResponse: avg(responseMins),
@@ -197,7 +200,7 @@ function StatsPage() {
         };
       })
       .sort((a, b) => b.total - a.total);
-  }, [dateFiltered, nameById]);
+  }, [dateFiltered, nameById, users, svc.service]);
 
 
   const summary = useMemo(() => {
