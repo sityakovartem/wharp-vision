@@ -194,7 +194,7 @@ function StatsPage() {
         }
         return {
           id,
-          name: nameById.get(id) ?? id.slice(0, 8),
+          name: id === "__none__" ? "Без оператора" : (nameById.get(id) ?? id.slice(0, 8)),
           total: list.length,
           closed,
           avgResponse: avg(responseMins),
