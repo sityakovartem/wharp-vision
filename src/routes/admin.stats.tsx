@@ -159,10 +159,12 @@ function StatsPage() {
     }>;
     const groups = new Map<string, Ticket[]>();
     for (const t of dateFiltered) {
-      if (!t.operator_id) continue;
-      const arr = groups.get(t.operator_id) ?? [];
+      const key = t.operator_id
+        ?? (t.closed_by_kind === "operator" && t.closed_by_user_id ? t.closed_by_user_id : null)
+        ?? "__none__";
+      const arr = groups.get(key) ?? [];
       arr.push(t);
-      groups.set(t.operator_id, arr);
+      groups.set(key, arr);
     }
     // include all staff for this service, even with 0 tickets
     for (const u of users) {
