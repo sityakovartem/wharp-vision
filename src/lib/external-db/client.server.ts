@@ -68,9 +68,16 @@ function makeClient(dsn: string, ca?: string) {
   const ssl = ca ? { ca, rejectUnauthorized: true as const } : undefined;
   return postgres(dsn, {
     max: 1,
-    idle_timeout: 1,
+    // Держим соединение живым в рамках одного вызова, чтобы все запросы
+    // ехали по одному TCP-коннекту (Cloudflare Workers считает каждый
+    // connect() как subrequest — иначе быстро упираемся в лимит).
+    idle_timeout: 30,
+    max_lifetime: 60,
     connect_timeout: 5,
     prepare: false,
+    // Отключаем автоматическую интроспекцию типов при первом запросе —
+    // иначе postgres.js делает лишние round-trip'ы к pg_type.
+    fetch_types: false,
     ...(ssl ? { ssl } : {}),
   });
 }
