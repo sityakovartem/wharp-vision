@@ -16,9 +16,18 @@ type Body = {
   timeout_ms?: number;
 };
 
-function caForService(service?: string): string | undefined {
-  if (service === "hit") return Deno.env.get("HIT_DB_CA_CERT")?.replace(/\\n/g, "\n") ?? undefined;
-  if (service === "horda") return Deno.env.get("HORDA_DB_CA_CERT")?.replace(/\\n/g, "\n") ?? undefined;
+type CaInfo = { cert: string; hostname?: string };
+
+function caForService(service?: string): CaInfo | undefined {
+  if (service === "hit") {
+    const c = Deno.env.get("HIT_DB_CA_CERT")?.replace(/\\n/g, "\n");
+    return c ? { cert: c } : undefined;
+  }
+  if (service === "horda") {
+    const c = Deno.env.get("HORDA_DB_CA_CERT")?.replace(/\\n/g, "\n");
+    // сертификат Хорды выписан на CN managed-326265-4620195, а коннектимся по IP
+    return c ? { cert: c, hostname: "managed-326265-4620195" } : undefined;
+  }
   return undefined;
 }
 
@@ -48,14 +57,17 @@ Deno.serve(async (req) => {
     return cors(new Response("dsn and sql required", { status: 400 }));
   }
 
-  const caCert = caForService(service);
+  const ca = caForService(service);
+  const sslOpt: unknown = ca
+    ? { caCerts: [ca.cert], ...(ca.hostname ? { hostname: ca.hostname } : {}) }
+    : "require";
   const sql = postgres(dsn, {
     max: 1,
     prepare: false,
     fetch_types: false,
     idle_timeout: 5,
     connect_timeout: 8,
-    ssl: caCert ? { caCerts: [caCert] } : "require",
+    ssl: sslOpt as any,
   });
 
   const timeout = new Promise<never>((_, reject) => {
