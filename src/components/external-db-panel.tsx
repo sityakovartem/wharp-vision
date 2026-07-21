@@ -17,6 +17,21 @@ type Props = {
   telegramUserId: number | null;
 };
 
+const UI_TIMEOUT_MS = 15_000;
+
+function withUiTimeout<T>(promise: Promise<T>, ms = UI_TIMEOUT_MS): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(
+      () => reject(new Error(`БД сервиса не ответила за ${ms / 1000} сек.`)),
+      ms,
+    );
+  });
+  return Promise.race([promise, timeout]).finally(() => {
+    if (timer) clearTimeout(timer);
+  });
+}
+
 function useExternalData(ticketId: string, kind: "summary" | "extended", enabled: boolean) {
   const fn = useServerFn(getExternalUserData);
   const [data, setData] = useState<ExternalUserData | null>(null);
@@ -27,7 +42,7 @@ function useExternalData(ticketId: string, kind: "summary" | "extended", enabled
     setLoading(true);
     setError(null);
     try {
-      const res = await fn({ data: { ticket_id: ticketId, kind } });
+      const res = await withUiTimeout(fn({ data: { ticket_id: ticketId, kind } }));
       setData(res);
     } catch (e: any) {
       setError(e?.message || "Ошибка");
