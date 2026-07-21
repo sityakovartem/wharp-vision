@@ -174,13 +174,15 @@ export const EXTERNAL_QUERIES: Record<ServiceKey, ServiceQueries> = {
       },
       {
         name: "Реферальные выплаты",
-        sql: `SELECT rp.*
+        sql: `SELECT rp.id, rp.created_at, rp.from_client_id, rp.to_client_id, rp.transaction_id,
+                     CASE WHEN rp.to_client_id = c.id THEN 'получил' ELSE 'отправил' END AS direction
                 FROM vpn.referral_payments rp
-                JOIN vpn.clients c ON c.id = rp.client_id
+                JOIN vpn.clients c ON c.id = rp.to_client_id OR c.id = rp.from_client_id
                WHERE c.provider_user_id = 'telegram:' || $1::text
-               ORDER BY rp.id DESC
+               ORDER BY rp.created_at DESC
                LIMIT 30`,
       },
+
     ],
   },
 
