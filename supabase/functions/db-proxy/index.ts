@@ -18,6 +18,7 @@ type Body = {
 
 function caForService(service?: string): string | undefined {
   if (service === "hit") return Deno.env.get("HIT_DB_CA_CERT")?.replace(/\\n/g, "\n") ?? undefined;
+  if (service === "horda") return Deno.env.get("HORDA_DB_CA_CERT")?.replace(/\\n/g, "\n") ?? undefined;
   return undefined;
 }
 
