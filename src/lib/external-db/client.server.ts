@@ -108,7 +108,7 @@ export async function runExternalQueries(
   const queries = EXTERNAL_QUERIES[service][kind];
   if (queries.length === 0) return { configured: true, results: [] };
 
-  const sql = makeClient(dsn);
+  const sql = makeClient(dsn, getServiceCa(service));
   try {
     const results: QueryResult[] = [];
     for (const q of queries) results.push(await runOne(sql, q, tgId));
@@ -118,8 +118,9 @@ export async function runExternalQueries(
   }
 }
 
-export async function pingDsn(dsn: string): Promise<{ ok: boolean; error?: string }> {
-  const sql = makeClient(dsn);
+export async function pingDsn(dsn: string, service?: ServiceKey): Promise<{ ok: boolean; error?: string }> {
+  const sql = makeClient(dsn, service ? getServiceCa(service) : undefined);
+
   try {
     await sql`select 1`;
     return { ok: true };
