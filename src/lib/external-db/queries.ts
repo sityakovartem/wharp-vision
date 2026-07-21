@@ -201,7 +201,6 @@ SELECT
 const HORDA_CLIENT_FIELDS_SHORT: BlockField[] = [
   { key: "id", label: "ID клиента" },
   { key: "campaign", label: "Кампания" },
-  { key: "amount", label: "Баланс", format: "money_rub" },
   { key: "created_at", label: "Создан", format: "datetime" },
 ];
 
