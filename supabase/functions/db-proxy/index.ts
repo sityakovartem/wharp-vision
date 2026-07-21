@@ -57,14 +57,17 @@ Deno.serve(async (req) => {
     return cors(new Response("dsn and sql required", { status: 400 }));
   }
 
-  const caCert = caForService(service);
+  const ca = caForService(service);
+  const sslOpt: unknown = ca
+    ? { caCerts: [ca.cert], ...(ca.hostname ? { hostname: ca.hostname } : {}) }
+    : "require";
   const sql = postgres(dsn, {
     max: 1,
     prepare: false,
     fetch_types: false,
     idle_timeout: 5,
     connect_timeout: 8,
-    ssl: caCert ? { caCerts: [caCert] } : "require",
+    ssl: sslOpt as any,
   });
 
   const timeout = new Promise<never>((_, reject) => {
