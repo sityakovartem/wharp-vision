@@ -80,60 +80,46 @@ export const EXTERNAL_QUERIES: Record<ServiceKey, ServiceQueries> = {
   hit: {
     summary: [
       {
-        name: "Клиент",
-        sql: `SELECT id,
-                     provider_user_id,
-                     email,
-                     amount        AS balance,
-                     campaign,
-                     created_at
-                FROM vpn.clients
-               WHERE provider_user_id = 'telegram:' || $1::text
-               LIMIT 1`,
-      },
-      {
-        name: "Активная подписка",
-        sql: `SELECT s.status,
-                     s.start_at,
-                     s.end_at,
-                     GREATEST(0, EXTRACT(DAY FROM (s.end_at - now()))::int) AS days_left,
-                     s.period_days,
-                     s.period_charge
-                FROM vpn.subscriptions s
-                JOIN vpn.clients c ON c.id = s.client_id
-               WHERE c.provider_user_id = 'telegram:' || $1::text
-                 AND s.status = 'active'
-                 AND s.end_at > now()
-               ORDER BY s.end_at DESC
-               LIMIT 1`,
-      },
-      {
-        name: "Remnawave",
-        sql: `SELECT r.status,
-                     r.expire_at,
-                     GREATEST(0, EXTRACT(DAY FROM (r.expire_at - now()))::int) AS days_left,
-                     round(r.used_traffic_bytes / 1024.0 / 1024.0 / 1024.0, 2)          AS used_gb,
-                     round(r.lifetime_used_traffic_bytes / 1024.0 / 1024.0 / 1024.0, 2) AS lifetime_gb,
-                     r.online_at,
-                     r.subscription_url
-                FROM vpn.remnawave_users r
-                JOIN vpn.clients c ON c.uuid = r.uuid
-               WHERE c.provider_user_id = 'telegram:' || $1::text
-               LIMIT 1`,
-      },
-      {
-        name: "Последние платежи",
-        sql: `SELECT t.created_at,
-                     t.amount,
-                     t.transaction_type,
-                     t.status,
-                     t.source,
-                     t.description
-                FROM vpn.transactions t
-                JOIN vpn.clients c ON c.id = t.client_id
-               WHERE c.provider_user_id = 'telegram:' || $1::text
-               ORDER BY t.created_at DESC
-               LIMIT 5`,
+        name: "Сводка",
+        sql: `WITH client AS (
+                 SELECT id, uuid, provider_user_id, email, amount, campaign, created_at
+                   FROM vpn.clients
+                  WHERE provider_user_id = 'telegram:' || $1::text
+                  LIMIT 1
+               ), active_subscription AS (
+                 SELECT s.status, s.start_at, s.end_at,
+                        GREATEST(0, EXTRACT(DAY FROM (s.end_at - now()))::int) AS days_left,
+                        s.period_days, s.period_charge
+                   FROM vpn.subscriptions s
+                   JOIN client c ON c.id = s.client_id
+                  WHERE s.status = 'active'
+                    AND s.end_at > now()
+                  ORDER BY s.end_at DESC
+                  LIMIT 1
+               ), remnawave AS (
+                 SELECT r.status, r.expire_at,
+                        GREATEST(0, EXTRACT(DAY FROM (r.expire_at - now()))::int) AS days_left,
+                        round(r.used_traffic_bytes / 1024.0 / 1024.0 / 1024.0, 2)          AS used_gb,
+                        round(r.lifetime_used_traffic_bytes / 1024.0 / 1024.0 / 1024.0, 2) AS lifetime_gb,
+                        r.online_at, r.subscription_url
+                   FROM vpn.remnawave_users r
+                   JOIN client c ON c.uuid = r.uuid
+                  LIMIT 1
+               ), payments AS (
+                 SELECT jsonb_agg(to_jsonb(t) ORDER BY t.created_at DESC) AS rows
+                   FROM (
+                     SELECT t.created_at, t.amount, t.transaction_type, t.status, t.source, t.description
+                       FROM vpn.transactions t
+                       JOIN client c ON c.id = t.client_id
+                      ORDER BY t.created_at DESC
+                      LIMIT 5
+                   ) t
+               )
+               SELECT
+                 (SELECT to_jsonb(c) FROM client c)              AS client,
+                 (SELECT to_jsonb(s) FROM active_subscription s) AS active_subscription,
+                 (SELECT to_jsonb(r) FROM remnawave r)           AS remnawave,
+                 COALESCE((SELECT rows FROM payments), '[]'::jsonb) AS recent_payments`,
       },
     ],
     extended: [
