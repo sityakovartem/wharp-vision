@@ -181,8 +181,19 @@ function DatabasesSettings() {
                   <span>Включено</span>
                   <Switch
                     checked={st.enabled}
-                    onCheckedChange={(v) => update({ enabled: v })}
-                    disabled={!cfg?.has_dsn && !st.dsn.trim()}
+                    onCheckedChange={async (v) => {
+                      update({ enabled: v });
+                      if (!cfg?.has_dsn) return;
+                      try {
+                        await save({ data: { service: s, enabled: v } });
+                        toast.success(v ? "Включено" : "Выключено");
+                        await load();
+                      } catch (e: any) {
+                        update({ enabled: !v });
+                        toast.error(e?.message || "Ошибка");
+                      }
+                    }}
+                    disabled={!cfg?.has_dsn}
                   />
                 </div>
               </div>
