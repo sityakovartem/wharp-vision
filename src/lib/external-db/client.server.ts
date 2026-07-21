@@ -43,15 +43,25 @@ async function loadDsn(service: ServiceKey): Promise<string | null> {
   return data.dsn as string;
 }
 
-function makeClient(dsn: string) {
+function getServiceCa(service: ServiceKey): string | undefined {
+  const key = `${service.toUpperCase()}_DB_CA_CERT`;
+  const v = (process.env as Record<string, string | undefined>)[key];
+  return v && v.trim().length > 0 ? v : undefined;
+}
+
+function makeClient(dsn: string, ca?: string) {
+  // Если есть CA — включаем строгую проверку TLS (verify-full).
+  // Иначе — оставляем как в DSN (обычно sslmode=require без проверки).
+  const ssl = ca ? { ca, rejectUnauthorized: true as const } : undefined;
   return postgres(dsn, {
     max: 1,
     idle_timeout: 1,
     connect_timeout: 8,
     prepare: false,
-    // ssl оставляем на усмотрение самой строки подключения (?sslmode=require и т.п.)
+    ...(ssl ? { ssl } : {}),
   });
 }
+
 
 async function runOne(
   sql: ReturnType<typeof postgres>,
