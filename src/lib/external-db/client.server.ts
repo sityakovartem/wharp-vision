@@ -1,21 +1,38 @@
 /**
  * Клиент к внешним БД сервисов. Живёт только на сервере.
  *
- * Мы работаем на Cloudflare Workers, где postgres.js не помещается в лимит
- * памяти воркера. Поэтому фактическое соединение с внешней БД делает
- * Supabase Edge Function `db-proxy` (Deno), а мы ходим к нему через fetch.
+ * Cloudflare Worker уходит за лимит памяти с postgres.js, поэтому реальные
+ * запросы к внешним базам делает Supabase Edge Function `db-proxy` (Deno),
+ * а мы ходим к нему через fetch.
  */
 import type { ServiceKey } from "@/lib/services";
-import { EXTERNAL_QUERIES, type ExternalQuery } from "@/lib/external-db/queries";
+import {
+  EXTERNAL_QUERIES,
+  type ExternalQuery,
+  type QueryBlock,
+  type BlockField,
+} from "@/lib/external-db/queries";
 
 export type JsonCell = string | number | boolean | null;
-export type QueryResult = {
-  name: string;
-  columns: string[];
-  rows: Array<Record<string, JsonCell>>;
-  rowCount: number;
-  error?: string;
-};
+
+/** Итоговый блок, готовый к рендеру в UI. */
+export type QueryResult =
+  | {
+      name: string;
+      layout: "kv";
+      fields: Array<{ label: string; value: JsonCell; format?: BlockField["format"] }>;
+      empty: boolean;
+      error?: string;
+    }
+  | {
+      name: string;
+      layout: "table";
+      columns: Array<{ key: string; label: string; format?: BlockField["format"] }>;
+      rows: Array<Record<string, JsonCell>>;
+      rowCount: number;
+      empty: boolean;
+      error?: string;
+    };
 
 const PROXY_TIMEOUT_MS = 15_000;
 
@@ -86,30 +103,81 @@ async function loadDsn(service: ServiceKey): Promise<string | null> {
   return data.dsn as string;
 }
 
+function makeKv(block: QueryBlock, source: Record<string, unknown> | null | undefined): QueryResult {
+  if (!source || typeof source !== "object") {
+    return { name: block.name, layout: "kv", fields: [], empty: true };
+  }
+  const fields = block.fields.map((f) => ({
+    label: f.label,
+    value: toCell((source as any)[f.key]),
+    format: f.format,
+  }));
+  return { name: block.name, layout: "kv", fields, empty: false };
+}
+
+function makeTable(block: QueryBlock, source: unknown): QueryResult {
+  const arr = Array.isArray(source) ? source : [];
+  const limited = block.limit ? arr.slice(0, block.limit) : arr;
+  const rows: Array<Record<string, JsonCell>> = limited.map((row: any) => {
+    const out: Record<string, JsonCell> = {};
+    for (const f of block.fields) out[f.key] = toCell(row?.[f.key]);
+    return out;
+  });
+  return {
+    name: block.name,
+    layout: "table",
+    columns: block.fields.map((f) => ({ key: f.key, label: f.label, format: f.format })),
+    rows,
+    rowCount: arr.length,
+    empty: rows.length === 0,
+  };
+}
+
 async function runOne(
   service: ServiceKey,
   dsn: string,
   q: ExternalQuery,
   tgId: bigint | number,
-): Promise<QueryResult> {
-  const { rows, error } = await callProxy(
-    service,
-    dsn,
-    q.sql,
-    [tgId as unknown as string],
-    PROXY_TIMEOUT_MS,
-  );
-  if (error || !rows) {
-    return { name: q.name, columns: [], rows: [], rowCount: 0, error: error ?? "нет данных" };
+): Promise<QueryResult[]> {
+  const { rows, error } = await callProxy(service, dsn, q.sql, [tgId as unknown as string], PROXY_TIMEOUT_MS);
+  if (error) {
+    // Один ошибочный блок с общей ошибкой; если запрос с blocks — размножим
+    const blocks = q.blocks ?? [{ key: "_", name: q.name, layout: "kv" as const, fields: [] }];
+    return blocks.map((b) => ({
+      name: b.name,
+      layout: "kv" as const,
+      fields: [],
+      empty: true,
+      error,
+    }));
   }
-  const limited = q.limit ? rows.slice(0, q.limit) : rows;
-  const columns = limited.length > 0 ? Object.keys(limited[0]) : [];
-  const safeRows: Array<Record<string, JsonCell>> = limited.map((row) => {
-    const out: Record<string, JsonCell> = {};
-    for (const k of columns) out[k] = toCell((row as any)[k]);
-    return out;
+  const first = rows?.[0] ?? {};
+
+  if (q.blocks && q.blocks.length > 0) {
+    return q.blocks.map((b) => {
+      const val = (first as any)[b.key];
+      return b.layout === "kv" ? makeKv(b, val ?? null) : makeTable(b, val);
+    });
+  }
+
+  // Совместимость: сырой рендер как таблица со всеми колонками
+  const arr = rows ?? [];
+  const columns = arr.length > 0 ? Object.keys(arr[0]) : [];
+  const outRows = arr.map((r) => {
+    const o: Record<string, JsonCell> = {};
+    for (const k of columns) o[k] = toCell((r as any)[k]);
+    return o;
   });
-  return { name: q.name, columns, rows: safeRows, rowCount: rows.length };
+  return [
+    {
+      name: q.name,
+      layout: "table",
+      columns: columns.map((k) => ({ key: k, label: k })),
+      rows: outRows,
+      rowCount: arr.length,
+      empty: arr.length === 0,
+    },
+  ];
 }
 
 export async function runExternalQueries(
@@ -122,7 +190,7 @@ export async function runExternalQueries(
   const queries = EXTERNAL_QUERIES[service][kind];
   if (queries.length === 0) return { configured: true, results: [] };
   const results: QueryResult[] = [];
-  for (const q of queries) results.push(await runOne(service, dsn, q, tgId));
+  for (const q of queries) results.push(...(await runOne(service, dsn, q, tgId)));
   return { configured: true, results };
 }
 
