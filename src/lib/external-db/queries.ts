@@ -80,20 +80,66 @@ export const EXTERNAL_QUERIES: Record<ServiceKey, ServiceQueries> = {
   hit: {
     summary: [
       {
-        name: "Пользователь",
-        sql: `SELECT id, tg_id, username, created_at
-                FROM users
-               WHERE tg_id = $1
+        name: "Клиент",
+        sql: `SELECT c.id,
+                     c.provider_user_id,
+                     c.username,
+                     c.created_at,
+                     (SELECT s.status
+                        FROM vpn.subscriptions s
+                       WHERE s.client_id = c.id
+                       ORDER BY s.created_at DESC
+                       LIMIT 1)                                        AS last_sub_status,
+                     (SELECT s.end_at
+                        FROM vpn.subscriptions s
+                       WHERE s.client_id = c.id
+                       ORDER BY s.created_at DESC
+                       LIMIT 1)                                        AS last_sub_end_at,
+                     COALESCE((SELECT SUM(t.amount)
+                                 FROM vpn.transactions t
+                                WHERE t.client_id = c.id
+                                  AND t.status = 'success'), 0)        AS total_paid
+                FROM vpn.clients c
+               WHERE c.provider_user_id = 'telegram:' || $1::text
                LIMIT 1`,
       },
     ],
     extended: [
       {
         name: "Профиль",
-        sql: `SELECT * FROM users WHERE tg_id = $1 LIMIT 1`,
+        sql: `SELECT * FROM vpn.clients
+                WHERE provider_user_id = 'telegram:' || $1::text
+                LIMIT 1`,
+      },
+      {
+        name: "Подписки",
+        sql: `SELECT s.*
+                 FROM vpn.subscriptions s
+                 JOIN vpn.clients c ON c.id = s.client_id
+                WHERE c.provider_user_id = 'telegram:' || $1::text
+                ORDER BY s.created_at DESC
+                LIMIT 20`,
+      },
+      {
+        name: "Платежи",
+        sql: `SELECT t.*
+                 FROM vpn.transactions t
+                 JOIN vpn.clients c ON c.id = t.client_id
+                WHERE c.provider_user_id = 'telegram:' || $1::text
+                ORDER BY t.created_at DESC
+                LIMIT 30`,
+      },
+      {
+        name: "Remnawave",
+        sql: `SELECT r.*
+                 FROM vpn.remnawave_users r
+                 JOIN vpn.clients c ON c.id = r.client_id
+                WHERE c.provider_user_id = 'telegram:' || $1::text
+                LIMIT 10`,
       },
     ],
   },
+
   polus: {
     summary: [
       {
