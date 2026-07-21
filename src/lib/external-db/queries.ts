@@ -81,27 +81,59 @@ export const EXTERNAL_QUERIES: Record<ServiceKey, ServiceQueries> = {
     summary: [
       {
         name: "Клиент",
-        sql: `SELECT c.id,
-                     c.provider_user_id,
-                     c.username,
-                     c.created_at,
-                     (SELECT s.status
-                        FROM vpn.subscriptions s
-                       WHERE s.client_id = c.id
-                       ORDER BY s.created_at DESC
-                       LIMIT 1)                                        AS last_sub_status,
-                     (SELECT s.end_at
-                        FROM vpn.subscriptions s
-                       WHERE s.client_id = c.id
-                       ORDER BY s.created_at DESC
-                       LIMIT 1)                                        AS last_sub_end_at,
-                     COALESCE((SELECT SUM(t.amount)
-                                 FROM vpn.transactions t
-                                WHERE t.client_id = c.id
-                                  AND t.status = 'success'), 0)        AS total_paid
-                FROM vpn.clients c
+        sql: `SELECT id,
+                     provider_user_id,
+                     email,
+                     amount        AS balance,
+                     campaign,
+                     created_at
+                FROM vpn.clients
+               WHERE provider_user_id = 'telegram:' || $1::text
+               LIMIT 1`,
+      },
+      {
+        name: "Активная подписка",
+        sql: `SELECT s.status,
+                     s.start_at,
+                     s.end_at,
+                     GREATEST(0, EXTRACT(DAY FROM (s.end_at - now()))::int) AS days_left,
+                     s.period_days,
+                     s.period_charge
+                FROM vpn.subscriptions s
+                JOIN vpn.clients c ON c.id = s.client_id
+               WHERE c.provider_user_id = 'telegram:' || $1::text
+                 AND s.status = 'active'
+                 AND s.end_at > now()
+               ORDER BY s.end_at DESC
+               LIMIT 1`,
+      },
+      {
+        name: "Remnawave",
+        sql: `SELECT r.status,
+                     r.expire_at,
+                     GREATEST(0, EXTRACT(DAY FROM (r.expire_at - now()))::int) AS days_left,
+                     round(r.used_traffic_bytes / 1024.0 / 1024.0 / 1024.0, 2)          AS used_gb,
+                     round(r.lifetime_used_traffic_bytes / 1024.0 / 1024.0 / 1024.0, 2) AS lifetime_gb,
+                     r.online_at,
+                     r.subscription_url
+                FROM vpn.remnawave_users r
+                JOIN vpn.clients c ON c.uuid = r.uuid
                WHERE c.provider_user_id = 'telegram:' || $1::text
                LIMIT 1`,
+      },
+      {
+        name: "Последние платежи",
+        sql: `SELECT t.created_at,
+                     t.amount,
+                     t.transaction_type,
+                     t.status,
+                     t.source,
+                     t.description
+                FROM vpn.transactions t
+                JOIN vpn.clients c ON c.id = t.client_id
+               WHERE c.provider_user_id = 'telegram:' || $1::text
+               ORDER BY t.created_at DESC
+               LIMIT 5`,
       },
     ],
     extended: [
@@ -113,32 +145,45 @@ export const EXTERNAL_QUERIES: Record<ServiceKey, ServiceQueries> = {
       },
       {
         name: "Подписки",
-        sql: `SELECT s.*
-                 FROM vpn.subscriptions s
-                 JOIN vpn.clients c ON c.id = s.client_id
-                WHERE c.provider_user_id = 'telegram:' || $1::text
-                ORDER BY s.created_at DESC
-                LIMIT 20`,
+        sql: `SELECT s.id, s.status, s.plan_id, s.period_days, s.period_charge,
+                     s.start_at, s.end_at,
+                     GREATEST(0, EXTRACT(DAY FROM (s.end_at - now()))::int) AS days_left
+                FROM vpn.subscriptions s
+                JOIN vpn.clients c ON c.id = s.client_id
+               WHERE c.provider_user_id = 'telegram:' || $1::text
+               ORDER BY s.start_at DESC
+               LIMIT 30`,
       },
       {
-        name: "Платежи",
-        sql: `SELECT t.*
-                 FROM vpn.transactions t
-                 JOIN vpn.clients c ON c.id = t.client_id
-                WHERE c.provider_user_id = 'telegram:' || $1::text
-                ORDER BY t.created_at DESC
-                LIMIT 30`,
+        name: "Транзакции",
+        sql: `SELECT t.id, t.created_at, t.amount, t.transaction_type,
+                     t.status, t.source, t.description
+                FROM vpn.transactions t
+                JOIN vpn.clients c ON c.id = t.client_id
+               WHERE c.provider_user_id = 'telegram:' || $1::text
+               ORDER BY t.created_at DESC
+               LIMIT 50`,
       },
       {
-        name: "Remnawave",
+        name: "Remnawave (полностью)",
         sql: `SELECT r.*
-                 FROM vpn.remnawave_users r
-                 JOIN vpn.clients c ON c.id = r.client_id
-                WHERE c.provider_user_id = 'telegram:' || $1::text
-                LIMIT 10`,
+                FROM vpn.remnawave_users r
+                JOIN vpn.clients c ON c.uuid = r.uuid
+               WHERE c.provider_user_id = 'telegram:' || $1::text
+               LIMIT 5`,
+      },
+      {
+        name: "Реферальные выплаты",
+        sql: `SELECT rp.*
+                FROM vpn.referral_payments rp
+                JOIN vpn.clients c ON c.id = rp.client_id
+               WHERE c.provider_user_id = 'telegram:' || $1::text
+               ORDER BY rp.id DESC
+               LIMIT 30`,
       },
     ],
   },
+
 
   polus: {
     summary: [
