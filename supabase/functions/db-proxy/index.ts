@@ -9,11 +9,17 @@ import postgres from "https://deno.land/x/postgresjs@v3.4.5/mod.js";
 const PROXY_SECRET = Deno.env.get("DB_PROXY_SECRET") ?? "";
 
 type Body = {
+  service?: string;
   dsn: string;
   sql: string;
   params?: unknown[];
   timeout_ms?: number;
 };
+
+function caForService(service?: string): string | undefined {
+  if (service === "hit") return Deno.env.get("HIT_DB_CA_CERT") ?? undefined;
+  return undefined;
+}
 
 function cors(res: Response): Response {
   res.headers.set("access-control-allow-origin", "*");
@@ -36,20 +42,19 @@ Deno.serve(async (req) => {
   } catch {
     return cors(new Response("bad json", { status: 400 }));
   }
-  const { dsn, sql: text, params = [], timeout_ms = 12_000 } = body ?? {};
+  const { service, dsn, sql: text, params = [], timeout_ms = 12_000 } = body ?? {};
   if (!dsn || !text) {
     return cors(new Response("dsn and sql required", { status: 400 }));
   }
 
-  // Managed-БД (DigitalOcean и т.п.) часто используют собственный CA. Полагаемся
-  // на `sslmode=require` из DSN, но не валидируем цепочку, чтобы не падать.
+  const caCert = caForService(service);
   const sql = postgres(dsn, {
     max: 1,
     prepare: false,
     fetch_types: false,
     idle_timeout: 5,
     connect_timeout: 8,
-    ssl: { rejectUnauthorized: false } as unknown as boolean,
+    ssl: caCert ? { caCerts: [caCert] } : "require",
   });
 
   const timeout = new Promise<never>((_, reject) => {
