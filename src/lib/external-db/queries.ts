@@ -208,8 +208,6 @@ const HORDA_CLIENT_FIELDS_FULL: BlockField[] = [
   { key: "id", label: "ID клиента" },
   { key: "provider_user_id", label: "Провайдер" },
   { key: "campaign", label: "Кампания" },
-  { key: "amount", label: "Баланс", format: "money_rub" },
-  { key: "legacy_3x", label: "Legacy 3x" },
   { key: "ref_reminder_sent_at", label: "Реф. напоминание", format: "datetime" },
   { key: "created_at", label: "Создан", format: "datetime" },
 ];
