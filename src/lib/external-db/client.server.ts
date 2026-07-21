@@ -43,15 +43,25 @@ async function loadDsn(service: ServiceKey): Promise<string | null> {
   return data.dsn as string;
 }
 
-function makeClient(dsn: string) {
+function getServiceCa(service: ServiceKey): string | undefined {
+  const key = `${service.toUpperCase()}_DB_CA_CERT`;
+  const v = (process.env as Record<string, string | undefined>)[key];
+  return v && v.trim().length > 0 ? v : undefined;
+}
+
+function makeClient(dsn: string, ca?: string) {
+  // Если есть CA — включаем строгую проверку TLS (verify-full).
+  // Иначе — оставляем как в DSN (обычно sslmode=require без проверки).
+  const ssl = ca ? { ca, rejectUnauthorized: true as const } : undefined;
   return postgres(dsn, {
     max: 1,
     idle_timeout: 1,
     connect_timeout: 8,
     prepare: false,
-    // ssl оставляем на усмотрение самой строки подключения (?sslmode=require и т.п.)
+    ...(ssl ? { ssl } : {}),
   });
 }
+
 
 async function runOne(
   sql: ReturnType<typeof postgres>,
@@ -98,7 +108,7 @@ export async function runExternalQueries(
   const queries = EXTERNAL_QUERIES[service][kind];
   if (queries.length === 0) return { configured: true, results: [] };
 
-  const sql = makeClient(dsn);
+  const sql = makeClient(dsn, getServiceCa(service));
   try {
     const results: QueryResult[] = [];
     for (const q of queries) results.push(await runOne(sql, q, tgId));
@@ -108,8 +118,9 @@ export async function runExternalQueries(
   }
 }
 
-export async function pingDsn(dsn: string): Promise<{ ok: boolean; error?: string }> {
-  const sql = makeClient(dsn);
+export async function pingDsn(dsn: string, service?: ServiceKey): Promise<{ ok: boolean; error?: string }> {
+  const sql = makeClient(dsn, service ? getServiceCa(service) : undefined);
+
   try {
     await sql`select 1`;
     return { ok: true };
