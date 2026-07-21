@@ -56,16 +56,10 @@ async function loadDsn(service: ServiceKey): Promise<string | null> {
   return data.dsn as string;
 }
 
-function getServiceCa(service: ServiceKey): string | undefined {
-  const key = `${service.toUpperCase()}_DB_CA_CERT`;
-  const v = (process.env as Record<string, string | undefined>)[key];
-  return v && v.trim().length > 0 ? v : undefined;
-}
-
-function makeClient(dsn: string, ca?: string) {
-  // Если есть CA — включаем строгую проверку TLS (verify-full).
-  // Иначе — оставляем как в DSN (обычно sslmode=require без проверки).
-  const ssl = ca ? { ca, rejectUnauthorized: true as const } : undefined;
+function makeClient(dsn: string) {
+  // В Worker runtime postgres.js надёжнее работает, когда TLS полностью задаётся DSN
+  // (`sslmode=require`). Не передаём кастомный CA: для внешних managed-БД это может
+  // зависать/падать на TCP socket API, хотя напрямую из psql база отвечает.
   return postgres(dsn, {
     max: 1,
     // Держим соединение живым в рамках одного вызова, чтобы все запросы
@@ -78,7 +72,6 @@ function makeClient(dsn: string, ca?: string) {
     // Отключаем автоматическую интроспекцию типов при первом запросе —
     // иначе postgres.js делает лишние round-trip'ы к pg_type.
     fetch_types: false,
-    ...(ssl ? { ssl } : {}),
   });
 }
 
@@ -137,7 +130,7 @@ export async function runExternalQueries(
   const queries = EXTERNAL_QUERIES[service][kind];
   if (queries.length === 0) return { configured: true, results: [] };
 
-  const sql = makeClient(dsn, getServiceCa(service));
+  const sql = makeClient(dsn);
   try {
     const results: QueryResult[] = [];
     for (const q of queries) results.push(await runOne(sql, q, tgId));
@@ -148,7 +141,7 @@ export async function runExternalQueries(
 }
 
 export async function pingDsn(dsn: string, service?: ServiceKey): Promise<{ ok: boolean; error?: string }> {
-  const sql = makeClient(dsn, service ? getServiceCa(service) : undefined);
+  const sql = makeClient(dsn);
 
   try {
     await withTimeout(
