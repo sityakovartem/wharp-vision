@@ -1,12 +1,10 @@
 /**
  * Клиент к внешним БД сервисов. Живёт только на сервере.
  *
- * Мы работаем на Cloudflare Workers, где нет persistent connection pool —
- * каждый запрос выполняется в новом изоляте. Поэтому на КАЖДЫЙ вызов открываем
- * ровно одно короткое TCP-соединение (`max: 1`) и закрываем его в finally.
- * Так внешние БД не перегружаются лишними коннектами.
+ * Мы работаем на Cloudflare Workers, где postgres.js не помещается в лимит
+ * памяти воркера. Поэтому фактическое соединение с внешней БД делает
+ * Supabase Edge Function `db-proxy` (Deno), а мы ходим к нему через fetch.
  */
-import postgres from "postgres";
 import type { ServiceKey } from "@/lib/services";
 import { EXTERNAL_QUERIES, type ExternalQuery } from "@/lib/external-db/queries";
 
@@ -19,24 +17,55 @@ export type QueryResult = {
   error?: string;
 };
 
-const PING_TIMEOUT_MS = 10_000;
-const QUERY_TIMEOUT_MS = 12_000;
+const PROXY_TIMEOUT_MS = 15_000;
 
-function withTimeout<T>(promise: Promise<T>, ms: number, message: string): Promise<T> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const timeout = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new Error(message)), ms);
-  });
-  return Promise.race([promise, timeout]).finally(() => {
-    if (timer) clearTimeout(timer);
-  });
+function proxyUrl(): string {
+  const base = process.env.SUPABASE_URL;
+  if (!base) throw new Error("SUPABASE_URL is not set");
+  return `${base.replace(/\/$/, "")}/functions/v1/db-proxy`;
+}
+
+function proxySecret(): string {
+  const s = process.env.DB_PROXY_SECRET;
+  if (!s) throw new Error("DB_PROXY_SECRET is not set");
+  return s;
+}
+
+async function callProxy(
+  dsn: string,
+  sql: string,
+  params: unknown[],
+  timeoutMs: number,
+): Promise<{ rows?: Record<string, unknown>[]; error?: string }> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs + 2_000);
+  try {
+    const res = await fetch(proxyUrl(), {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-proxy-secret": proxySecret(),
+      },
+      body: JSON.stringify({ dsn, sql, params, timeout_ms: timeoutMs }),
+      signal: controller.signal,
+    });
+    if (!res.ok) {
+      const t = await res.text().catch(() => "");
+      return { error: `Прокси БД ответил ${res.status}: ${t.slice(0, 200)}` };
+    }
+    return (await res.json()) as { rows?: Record<string, unknown>[]; error?: string };
+  } catch (e: any) {
+    if (e?.name === "AbortError") return { error: `Прокси БД не ответил за ${Math.round((timeoutMs + 2_000) / 1000)} сек.` };
+    return { error: String(e?.message ?? e) };
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 function toCell(v: unknown): JsonCell {
   if (v === null || v === undefined) return null;
   if (typeof v === "string" || typeof v === "number" || typeof v === "boolean") return v;
   if (typeof v === "bigint") return v.toString();
-  if (v instanceof Date) return v.toISOString();
   try {
     return JSON.stringify(v);
   } catch {
@@ -56,67 +85,28 @@ async function loadDsn(service: ServiceKey): Promise<string | null> {
   return data.dsn as string;
 }
 
-function makeClient(dsn: string) {
-  // В Worker runtime postgres.js надёжнее работает, когда TLS полностью задаётся DSN
-  // (`sslmode=require`). Не передаём кастомный CA: для внешних managed-БД это может
-  // зависать/падать на TCP socket API, хотя напрямую из psql база отвечает.
-  return postgres(dsn, {
-    max: 1,
-    // Держим соединение живым в рамках одного вызова, чтобы все запросы
-    // ехали по одному TCP-коннекту (Cloudflare Workers считает каждый
-    // connect() как subrequest — иначе быстро упираемся в лимит).
-    idle_timeout: 30,
-    max_lifetime: 60,
-    connect_timeout: 5,
-    prepare: false,
-    // Отключаем автоматическую интроспекцию типов при первом запросе —
-    // иначе postgres.js делает лишние round-trip'ы к pg_type.
-    fetch_types: false,
-  });
-}
-
-async function closeClient(sql: ReturnType<typeof postgres>) {
-  await withTimeout(
-    sql.end({ timeout: 3 }) as unknown as Promise<unknown>,
-    3_500,
-    "Не удалось быстро закрыть соединение с БД",
-  ).catch(() => {});
-}
-
-
 async function runOne(
-  sql: ReturnType<typeof postgres>,
+  dsn: string,
   q: ExternalQuery,
   tgId: bigint | number,
 ): Promise<QueryResult> {
-  try {
-    const rows = (await withTimeout(
-      sql.unsafe(q.sql, [tgId as unknown as string]) as unknown as Promise<Record<string, unknown>[]>,
-      QUERY_TIMEOUT_MS,
-      `Запрос «${q.name}» не ответил за ${QUERY_TIMEOUT_MS / 1000} сек.`,
-    )) as Record<string, unknown>[];
-    const limited = q.limit ? rows.slice(0, q.limit) : rows;
-    const columns = limited.length > 0 ? Object.keys(limited[0]) : [];
-    const safeRows: Array<Record<string, JsonCell>> = limited.map((row) => {
-      const out: Record<string, JsonCell> = {};
-      for (const k of columns) out[k] = toCell((row as any)[k]);
-      return out;
-    });
-    return {
-      name: q.name,
-      columns,
-      rows: safeRows,
-      rowCount: rows.length,
-    };
-  } catch (err: any) {
-    return {
-      name: q.name,
-      columns: [],
-      rows: [],
-      rowCount: 0,
-      error: String(err?.message ?? err),
-    };
+  const { rows, error } = await callProxy(
+    dsn,
+    q.sql,
+    [tgId as unknown as string],
+    PROXY_TIMEOUT_MS,
+  );
+  if (error || !rows) {
+    return { name: q.name, columns: [], rows: [], rowCount: 0, error: error ?? "нет данных" };
   }
+  const limited = q.limit ? rows.slice(0, q.limit) : rows;
+  const columns = limited.length > 0 ? Object.keys(limited[0]) : [];
+  const safeRows: Array<Record<string, JsonCell>> = limited.map((row) => {
+    const out: Record<string, JsonCell> = {};
+    for (const k of columns) out[k] = toCell((row as any)[k]);
+    return out;
+  });
+  return { name: q.name, columns, rows: safeRows, rowCount: rows.length };
 }
 
 export async function runExternalQueries(
@@ -126,33 +116,16 @@ export async function runExternalQueries(
 ): Promise<{ configured: boolean; results: QueryResult[] }> {
   const dsn = await loadDsn(service);
   if (!dsn) return { configured: false, results: [] };
-
   const queries = EXTERNAL_QUERIES[service][kind];
   if (queries.length === 0) return { configured: true, results: [] };
-
-  const sql = makeClient(dsn);
-  try {
-    const results: QueryResult[] = [];
-    for (const q of queries) results.push(await runOne(sql, q, tgId));
-    return { configured: true, results };
-  } finally {
-    await closeClient(sql);
-  }
+  const results: QueryResult[] = [];
+  for (const q of queries) results.push(await runOne(dsn, q, tgId));
+  return { configured: true, results };
 }
 
-export async function pingDsn(dsn: string, service?: ServiceKey): Promise<{ ok: boolean; error?: string }> {
-  const sql = makeClient(dsn);
-
-  try {
-    await withTimeout(
-      sql`select 1` as unknown as Promise<unknown>,
-      PING_TIMEOUT_MS,
-      `База не ответила за ${PING_TIMEOUT_MS / 1000} сек.`,
-    );
-    return { ok: true };
-  } catch (err: any) {
-    return { ok: false, error: String(err?.message ?? err) };
-  } finally {
-    await closeClient(sql);
-  }
+export async function pingDsn(dsn: string, _service?: ServiceKey): Promise<{ ok: boolean; error?: string }> {
+  const { rows, error } = await callProxy(dsn, "select 1 as ok", [], PROXY_TIMEOUT_MS);
+  if (error) return { ok: false, error };
+  if (!rows || rows.length === 0) return { ok: false, error: "нет ответа" };
+  return { ok: true };
 }
