@@ -75,6 +75,14 @@ function makeClient(dsn: string, ca?: string) {
   });
 }
 
+async function closeClient(sql: ReturnType<typeof postgres>) {
+  await withTimeout(
+    sql.end({ timeout: 3 }) as unknown as Promise<unknown>,
+    3_500,
+    "Не удалось быстро закрыть соединение с БД",
+  ).catch(() => {});
+}
+
 
 async function runOne(
   sql: ReturnType<typeof postgres>,
@@ -128,7 +136,7 @@ export async function runExternalQueries(
     for (const q of queries) results.push(await runOne(sql, q, tgId));
     return { configured: true, results };
   } finally {
-    await sql.end({ timeout: 3 }).catch(() => {});
+    await closeClient(sql);
   }
 }
 
@@ -145,6 +153,6 @@ export async function pingDsn(dsn: string, service?: ServiceKey): Promise<{ ok: 
   } catch (err: any) {
     return { ok: false, error: String(err?.message ?? err) };
   } finally {
-    await sql.end({ timeout: 3 }).catch(() => {});
+    await closeClient(sql);
   }
 }
