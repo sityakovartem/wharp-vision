@@ -58,8 +58,6 @@ export type ServiceQueries = {
 
 const HIT_CLIENT_FIELDS_SHORT: BlockField[] = [
   { key: "id", label: "ID клиента" },
-  { key: "email", label: "Email" },
-  { key: "amount", label: "Баланс", format: "money_rub" },
   { key: "campaign", label: "Кампания" },
   { key: "created_at", label: "Создан", format: "datetime" },
 ];
@@ -67,8 +65,6 @@ const HIT_CLIENT_FIELDS_SHORT: BlockField[] = [
 const HIT_CLIENT_FIELDS_FULL: BlockField[] = [
   { key: "id", label: "ID клиента" },
   { key: "provider_user_id", label: "Провайдер" },
-  { key: "email", label: "Email" },
-  { key: "amount", label: "Баланс", format: "money_rub" },
   { key: "campaign", label: "Кампания" },
   { key: "ref_reminder_sent_at", label: "Реф. напоминание", format: "datetime" },
   { key: "uuid", label: "UUID" },
