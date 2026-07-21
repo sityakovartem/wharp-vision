@@ -296,7 +296,11 @@ function ExtendedDialog({ ticketId, open }: {
             {data.results.map((r) => (
               <section key={r.name} className="space-y-2">
                 <h3 className="text-sm font-semibold">{r.name}</h3>
-                {r.layout === "kv" ? <BlockKv result={r} /> : <BlockTable result={r} />}
+                {r.layout === "kv" ? (
+                  <BlockKv result={r} emptyMessage={getEmptyMessage(r.name)} />
+                ) : (
+                  <BlockTable result={r} />
+                )}
               </section>
             ))}
             <div className="pt-2">
