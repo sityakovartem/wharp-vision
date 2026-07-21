@@ -143,7 +143,7 @@ export const testServiceDbConfig = createServerFn({ method: "POST" })
       dsn = row?.dsn ?? undefined;
     }
     if (!dsn) return { ok: false, error: "нет строки подключения" };
-    return await pingDsn(dsn);
+    return await pingDsn(dsn, data.service as ServiceKey);
   });
 
 export type ExternalUserData = {
