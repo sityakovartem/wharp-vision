@@ -19,6 +19,19 @@ export type QueryResult = {
   error?: string;
 };
 
+const PING_TIMEOUT_MS = 10_000;
+const QUERY_TIMEOUT_MS = 12_000;
+
+function withTimeout<T>(promise: Promise<T>, ms: number, message: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(message)), ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => {
+    if (timer) clearTimeout(timer);
+  });
+}
+
 function toCell(v: unknown): JsonCell {
   if (v === null || v === undefined) return null;
   if (typeof v === "string" || typeof v === "number" || typeof v === "boolean") return v;
@@ -56,10 +69,18 @@ function makeClient(dsn: string, ca?: string) {
   return postgres(dsn, {
     max: 1,
     idle_timeout: 1,
-    connect_timeout: 8,
+    connect_timeout: 5,
     prepare: false,
     ...(ssl ? { ssl } : {}),
   });
+}
+
+async function closeClient(sql: ReturnType<typeof postgres>) {
+  await withTimeout(
+    sql.end({ timeout: 3 }) as unknown as Promise<unknown>,
+    3_500,
+    "Не удалось быстро закрыть соединение с БД",
+  ).catch(() => {});
 }
 
 
@@ -69,10 +90,11 @@ async function runOne(
   tgId: bigint | number,
 ): Promise<QueryResult> {
   try {
-    const rows = (await sql.unsafe(q.sql, [tgId as unknown as string])) as unknown as Record<
-      string,
-      unknown
-    >[];
+    const rows = (await withTimeout(
+      sql.unsafe(q.sql, [tgId as unknown as string]) as unknown as Promise<Record<string, unknown>[]>,
+      QUERY_TIMEOUT_MS,
+      `Запрос «${q.name}» не ответил за ${QUERY_TIMEOUT_MS / 1000} сек.`,
+    )) as Record<string, unknown>[];
     const limited = q.limit ? rows.slice(0, q.limit) : rows;
     const columns = limited.length > 0 ? Object.keys(limited[0]) : [];
     const safeRows: Array<Record<string, JsonCell>> = limited.map((row) => {
@@ -114,7 +136,7 @@ export async function runExternalQueries(
     for (const q of queries) results.push(await runOne(sql, q, tgId));
     return { configured: true, results };
   } finally {
-    await sql.end({ timeout: 3 }).catch(() => {});
+    await closeClient(sql);
   }
 }
 
@@ -122,11 +144,15 @@ export async function pingDsn(dsn: string, service?: ServiceKey): Promise<{ ok: 
   const sql = makeClient(dsn, service ? getServiceCa(service) : undefined);
 
   try {
-    await sql`select 1`;
+    await withTimeout(
+      sql`select 1` as unknown as Promise<unknown>,
+      PING_TIMEOUT_MS,
+      `База не ответила за ${PING_TIMEOUT_MS / 1000} сек.`,
+    );
     return { ok: true };
   } catch (err: any) {
     return { ok: false, error: String(err?.message ?? err) };
   } finally {
-    await sql.end({ timeout: 3 }).catch(() => {});
+    await closeClient(sql);
   }
 }
