@@ -31,6 +31,21 @@ type LocalState = {
   deleting: boolean;
 };
 
+const TEST_TIMEOUT_MS = 15_000;
+
+function withTestTimeout<T>(promise: Promise<T>, ms = TEST_TIMEOUT_MS): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(
+      () => reject(new Error(`БД не ответила за ${ms / 1000} сек.`)),
+      ms,
+    );
+  });
+  return Promise.race([promise, timeout]).finally(() => {
+    if (timer) clearTimeout(timer);
+  });
+}
+
 function makeEmpty(): LocalState {
   return { dsn: "", enabled: true, note: "", saving: false, testing: false, deleting: false };
 }
@@ -134,9 +149,9 @@ function DatabasesSettings() {
           const onTest = async () => {
             update({ testing: true });
             try {
-              const res = await test({
-                data: { service: s, dsn: st.dsn.trim() || undefined },
-              });
+              const res = await withTestTimeout(
+                test({ data: { service: s, dsn: st.dsn.trim() || undefined } }),
+              );
               if (res.ok) toast.success("Соединение установлено");
               else toast.error(`Ошибка: ${res.error}`);
             } catch (e: any) {
