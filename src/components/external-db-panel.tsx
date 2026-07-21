@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Database, Loader2, RefreshCcw, Maximize2 } from "lucide-react";
+import { Database, Loader2, RefreshCcw, Maximize2, ExternalLink } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -11,6 +11,8 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { getExternalUserData, type ExternalUserData } from "@/lib/external-db.functions";
+import type { QueryResult, JsonCell } from "@/lib/external-db/client.server";
+import type { FieldFormat } from "@/lib/external-db/queries";
 
 type Props = {
   ticketId: string;
@@ -60,99 +62,127 @@ function useExternalData(ticketId: string, kind: "summary" | "extended", enabled
   return { data, loading, error, reload };
 }
 
-function renderCell(v: unknown) {
-  if (v === null || v === undefined) return <span className="text-muted-foreground">—</span>;
-  const s = String(v);
-  if (s.length > 160) return <span title={s}>{s.slice(0, 160)}…</span>;
-  return s;
+/* ---------------- форматирование ---------------- */
+
+function formatValue(v: JsonCell, format?: FieldFormat): React.ReactNode {
+  if (v === null || v === undefined || v === "") {
+    return <span className="text-muted-foreground">—</span>;
+  }
+  switch (format) {
+    case "date": {
+      const d = new Date(String(v));
+      if (isNaN(d.getTime())) return String(v);
+      return d.toLocaleDateString("ru-RU");
+    }
+    case "datetime": {
+      const d = new Date(String(v));
+      if (isNaN(d.getTime())) return String(v);
+      return d.toLocaleString("ru-RU", { dateStyle: "short", timeStyle: "short" });
+    }
+    case "bytes_gb": {
+      const n = Number(v);
+      if (!isFinite(n)) return String(v);
+      const gb = n / 1024 / 1024 / 1024;
+      return `${gb.toLocaleString("ru-RU", { maximumFractionDigits: 2 })} ГБ`;
+    }
+    case "money_rub": {
+      const n = Number(v);
+      if (!isFinite(n)) return String(v);
+      return `${n.toLocaleString("ru-RU", { maximumFractionDigits: 2 })} ₽`;
+    }
+    case "days": {
+      const n = Number(v);
+      if (!isFinite(n)) return String(v);
+      const rem10 = n % 10;
+      const rem100 = n % 100;
+      const word =
+        rem10 === 1 && rem100 !== 11 ? "день"
+        : rem10 >= 2 && rem10 <= 4 && (rem100 < 10 || rem100 >= 20) ? "дня"
+        : "дней";
+      return `${n} ${word}`;
+    }
+    case "url": {
+      const s = String(v);
+      return (
+        <a
+          href={s}
+          target="_blank"
+          rel="noreferrer"
+          className="text-primary hover:underline inline-flex items-center gap-1 break-all"
+        >
+          <ExternalLink className="h-3 w-3 shrink-0" />
+          <span className="truncate">{s}</span>
+        </a>
+      );
+    }
+    default: {
+      const s = String(v);
+      if (s.length > 200) return <span title={s}>{s.slice(0, 200)}…</span>;
+      return s;
+    }
+  }
 }
 
-function SummaryBlock({ ticketId }: { ticketId: string }) {
-  const { data, loading, error, reload } = useExternalData(ticketId, "summary", true);
+/* ---------------- блоки ---------------- */
 
-  if (loading && !data) {
+function BlockKv({ result, compact = false }: { result: Extract<QueryResult, { layout: "kv" }>; compact?: boolean }) {
+  if (result.error) {
+    return <div className="text-xs text-destructive break-all">{result.error}</div>;
+  }
+  if (result.empty) {
+    return <div className="text-xs text-muted-foreground">Нет данных</div>;
+  }
+  if (compact) {
     return (
-      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-        <Loader2 className="h-3 w-3 animate-spin" /> Загружаем…
+      <div className="space-y-0.5 text-xs">
+        {result.fields.map((f) => (
+          <div key={f.label} className="flex justify-between gap-2">
+            <span className="text-muted-foreground truncate max-w-[45%]">{f.label}</span>
+            <span className="font-mono truncate max-w-[55%] text-right">{formatValue(f.value, f.format)}</span>
+          </div>
+        ))}
       </div>
     );
   }
-  if (error) {
-    return <div className="text-xs text-destructive">Ошибка: {error}</div>;
-  }
-  if (!data || !data.configured) {
-    return (
-      <div className="text-xs text-muted-foreground">
-        {data && !data.tg_id ? "Нет TG ID у тикета." : "БД сервиса не настроена."}
-      </div>
-    );
-  }
-
-  const firstRow = data.results[0]?.rows[0];
   return (
-    <div className="space-y-2">
-      {data.results.map((r) => (
-        <div key={r.name} className="space-y-1">
-          {r.error ? (
-            <div className="text-xs text-destructive break-all">
-              {r.name}: {r.error}
-            </div>
-          ) : r.rows.length === 0 ? (
-            <div className="text-xs text-muted-foreground">{r.name}: нет данных</div>
-          ) : (
-            <div className="space-y-0.5 text-xs">
-              {Object.entries(r.rows[0]).slice(0, 6).map(([k, v]) => (
-                <div key={k} className="flex justify-between gap-2">
-                  <span className="text-muted-foreground truncate max-w-[45%]">{k}</span>
-                  <span className="font-mono truncate max-w-[55%] text-right">{renderCell(v)}</span>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      ))}
-      {firstRow === undefined && null}
-      <button
-        type="button"
-        onClick={reload}
-        disabled={loading}
-        className="text-[11px] text-muted-foreground hover:text-foreground inline-flex items-center gap-1"
-      >
-        <RefreshCcw className={`h-3 w-3 ${loading ? "animate-spin" : ""}`} /> обновить
-      </button>
+    <div className="rounded-md border border-border overflow-hidden">
+      <dl className="divide-y divide-border text-sm">
+        {result.fields.map((f) => (
+          <div key={f.label} className="grid grid-cols-[40%_60%] gap-3 px-3 py-2">
+            <dt className="text-muted-foreground">{f.label}</dt>
+            <dd className="font-medium break-words">{formatValue(f.value, f.format)}</dd>
+          </div>
+        ))}
+      </dl>
     </div>
   );
 }
 
-function ExtendedTable({ result }: { result: ExternalUserData["results"][number] }) {
+function BlockTable({ result }: { result: Extract<QueryResult, { layout: "table" }> }) {
   if (result.error) {
-    return (
-      <div className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-xs text-destructive break-all">
-        {result.error}
-      </div>
-    );
+    return <div className="text-xs text-destructive break-all">{result.error}</div>;
   }
-  if (result.rows.length === 0) {
+  if (result.empty) {
     return <div className="text-xs text-muted-foreground">Нет данных</div>;
   }
   return (
-    <div className="overflow-x-auto rounded-md border border-border">
+    <div className="rounded-md border border-border overflow-x-auto">
       <table className="w-full text-xs">
         <thead className="bg-muted">
           <tr>
             {result.columns.map((c) => (
-              <th key={c} className="px-2 py-1.5 text-left font-medium text-muted-foreground">
-                {c}
+              <th key={c.key} className="px-2 py-1.5 text-left font-medium text-muted-foreground whitespace-nowrap">
+                {c.label}
               </th>
             ))}
           </tr>
         </thead>
         <tbody>
           {result.rows.map((row, i) => (
-            <tr key={i} className="border-t border-border">
+            <tr key={i} className="border-t border-border align-top">
               {result.columns.map((c) => (
-                <td key={c} className="px-2 py-1.5 align-top font-mono">
-                  {renderCell(row[c])}
+                <td key={c.key} className="px-2 py-1.5">
+                  {formatValue(row[c.key], c.format)}
                 </td>
               ))}
             </tr>
@@ -168,20 +198,70 @@ function ExtendedTable({ result }: { result: ExternalUserData["results"][number]
   );
 }
 
-function ExtendedDialog({ ticketId, open, onOpenChange }: {
+function CompactBlock({ result }: { result: QueryResult }) {
+  if (result.layout === "kv") return <BlockKv result={result} compact />;
+  // Для сводки таблицы делаем короткий текст с последним значением
+  return (
+    <div className="text-xs text-muted-foreground">
+      {result.empty ? "нет записей" : `${result.rowCount} записей`}
+    </div>
+  );
+}
+
+/* ---------------- панель ---------------- */
+
+function SummaryBlock({ ticketId }: { ticketId: string }) {
+  const { data, loading, error, reload } = useExternalData(ticketId, "summary", true);
+
+  if (loading && !data) {
+    return (
+      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+        <Loader2 className="h-3 w-3 animate-spin" /> Загружаем…
+      </div>
+    );
+  }
+  if (error) return <div className="text-xs text-destructive">Ошибка: {error}</div>;
+  if (!data || !data.configured) {
+    return (
+      <div className="text-xs text-muted-foreground">
+        {data && !data.tg_id ? "Нет TG ID у тикета." : "БД сервиса не настроена."}
+      </div>
+    );
+  }
+  return (
+    <div className="space-y-2.5">
+      {data.results.map((r) => (
+        <div key={r.name} className="space-y-1">
+          <div className="text-[11px] uppercase tracking-wide text-muted-foreground/70">{r.name}</div>
+          <CompactBlock result={r} />
+        </div>
+      ))}
+      <button
+        type="button"
+        onClick={reload}
+        disabled={loading}
+        className="text-[11px] text-muted-foreground hover:text-foreground inline-flex items-center gap-1"
+      >
+        <RefreshCcw className={`h-3 w-3 ${loading ? "animate-spin" : ""}`} /> обновить
+      </button>
+    </div>
+  );
+}
+
+function ExtendedDialog({ ticketId, open }: {
   ticketId: string;
   open: boolean;
   onOpenChange: (v: boolean) => void;
 }) {
   const { data, loading, error, reload } = useExternalData(ticketId, "extended", open);
   return (
-    <DialogContent className="max-w-3xl max-h-[85vh] overflow-y-auto">
+    <DialogContent className="w-[95vw] sm:max-w-[1200px] max-h-[90vh] overflow-y-auto">
       <DialogHeader>
         <DialogTitle className="flex items-center gap-2">
           <Database className="h-4 w-4" /> Данные из БД сервиса
         </DialogTitle>
       </DialogHeader>
-      <div className="space-y-4">
+      <div className="space-y-5">
         {loading && !data ? (
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <Loader2 className="h-4 w-4 animate-spin" /> Загружаем…
@@ -195,10 +275,10 @@ function ExtendedDialog({ ticketId, open, onOpenChange }: {
         ) : (
           <>
             {data.results.map((r) => (
-              <div key={r.name} className="space-y-1.5">
-                <div className="text-sm font-medium">{r.name}</div>
-                <ExtendedTable result={r} />
-              </div>
+              <section key={r.name} className="space-y-2">
+                <h3 className="text-sm font-semibold">{r.name}</h3>
+                {r.layout === "kv" ? <BlockKv result={r} /> : <BlockTable result={r} />}
+              </section>
             ))}
             <div className="pt-2">
               <Button size="sm" variant="outline" onClick={reload} disabled={loading}>
