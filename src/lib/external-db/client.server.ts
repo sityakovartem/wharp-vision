@@ -32,6 +32,7 @@ function proxySecret(): string {
 }
 
 async function callProxy(
+  service: ServiceKey,
   dsn: string,
   sql: string,
   params: unknown[],
@@ -46,7 +47,7 @@ async function callProxy(
         "content-type": "application/json",
         "x-proxy-secret": proxySecret(),
       },
-      body: JSON.stringify({ dsn, sql, params, timeout_ms: timeoutMs }),
+      body: JSON.stringify({ service, dsn, sql, params, timeout_ms: timeoutMs }),
       signal: controller.signal,
     });
     if (!res.ok) {
@@ -86,11 +87,13 @@ async function loadDsn(service: ServiceKey): Promise<string | null> {
 }
 
 async function runOne(
+  service: ServiceKey,
   dsn: string,
   q: ExternalQuery,
   tgId: bigint | number,
 ): Promise<QueryResult> {
   const { rows, error } = await callProxy(
+    service,
     dsn,
     q.sql,
     [tgId as unknown as string],
@@ -119,12 +122,12 @@ export async function runExternalQueries(
   const queries = EXTERNAL_QUERIES[service][kind];
   if (queries.length === 0) return { configured: true, results: [] };
   const results: QueryResult[] = [];
-  for (const q of queries) results.push(await runOne(dsn, q, tgId));
+  for (const q of queries) results.push(await runOne(service, dsn, q, tgId));
   return { configured: true, results };
 }
 
-export async function pingDsn(dsn: string, _service?: ServiceKey): Promise<{ ok: boolean; error?: string }> {
-  const { rows, error } = await callProxy(dsn, "select 1 as ok", [], PROXY_TIMEOUT_MS);
+export async function pingDsn(dsn: string, service: ServiceKey = "hit"): Promise<{ ok: boolean; error?: string }> {
+  const { rows, error } = await callProxy(service, dsn, "select 1 as ok", [], PROXY_TIMEOUT_MS);
   if (error) return { ok: false, error };
   if (!rows || rows.length === 0) return { ok: false, error: "нет ответа" };
   return { ok: true };
