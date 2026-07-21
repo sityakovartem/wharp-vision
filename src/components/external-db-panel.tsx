@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Database, Loader2, RefreshCcw, Maximize2, ExternalLink } from "lucide-react";
 
@@ -64,7 +64,7 @@ function useExternalData(ticketId: string, kind: "summary" | "extended", enabled
 
 /* ---------------- форматирование ---------------- */
 
-function formatValue(v: JsonCell, format?: FieldFormat): React.ReactNode {
+function formatValue(v: JsonCell, format?: FieldFormat): ReactNode {
   if (v === null || v === undefined || v === "") {
     return <span className="text-muted-foreground">—</span>;
   }
@@ -132,7 +132,7 @@ function BlockKv({
 }: {
   result: Extract<QueryResult, { layout: "kv" }>;
   compact?: boolean;
-  emptyMessage?: React.ReactNode;
+  emptyMessage?: ReactNode;
 }) {
   if (result.error) {
     return <div className="text-xs text-destructive break-all">{result.error}</div>;
@@ -210,7 +210,7 @@ function BlockTable({ result }: { result: Extract<QueryResult, { layout: "table"
   );
 }
 
-function CompactBlock({ result, emptyMessage }: { result: QueryResult; emptyMessage?: React.ReactNode }) {
+function CompactBlock({ result, emptyMessage }: { result: QueryResult; emptyMessage?: ReactNode }) {
   if (result.layout === "kv") return <BlockKv result={result} compact emptyMessage={emptyMessage} />;
   // Для сводки таблицы делаем короткий текст с последним значением
   return (
@@ -220,7 +220,7 @@ function CompactBlock({ result, emptyMessage }: { result: QueryResult; emptyMess
   );
 }
 
-function getEmptyMessage(blockName: string): React.ReactNode | undefined {
+function getEmptyMessage(blockName: string): ReactNode | undefined {
   if (blockName === "Активная подписка") {
     return <span className="text-destructive">Нет подписки</span>;
   }
