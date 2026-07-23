@@ -255,7 +255,13 @@ function OperatorChat() {
   }, [loadReplies]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    const el = bottomRef.current;
+    if (!el) return;
+    // Скроллим только внутри контейнера сообщений, не двигая всю страницу
+    const scrollParent = el.closest(".overflow-y-auto") as HTMLElement | null;
+    if (scrollParent) {
+      scrollParent.scrollTo({ top: scrollParent.scrollHeight, behavior: "smooth" });
+    }
   }, [messages?.length]);
 
   useEffect(() => {
