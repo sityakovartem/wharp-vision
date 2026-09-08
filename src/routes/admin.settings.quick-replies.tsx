@@ -231,6 +231,43 @@ function SettingsPage() {
     load();
   };
 
+  const canReorder = (r: QuickReply) =>
+    isAdmin || (!r.is_global && r.created_by === userId);
+
+  const onMove = async (r: QuickReply, dir: -1 | 1) => {
+    if (!replies) return;
+    // Порядок меняем внутри своей группы (общие / личные)
+    const group = replies.filter((x) => x.is_global === r.is_global);
+    const idx = group.findIndex((x) => x.id === r.id);
+    const target = group[idx + dir];
+    if (!target || !canReorder(r) || !canReorder(target)) return;
+
+    const next = [...group];
+    next[idx] = target;
+    next[idx + dir] = r;
+
+    // Оптимистично обновим локально
+    setReplies((prev) =>
+      prev
+        ? prev.map((x) => {
+            const pos = next.findIndex((n) => n.id === x.id);
+            return pos === -1 ? x : { ...x, sort_order: pos * 10 + 100 };
+          })
+        : prev,
+    );
+
+    const results = await Promise.all(
+      next.map((x, i) =>
+        supabase
+          .from("quick_replies")
+          .update({ sort_order: i * 10 + 100 })
+          .eq("id", x.id),
+      ),
+    );
+    if (results.some((res) => res.error)) toast.error("Не удалось изменить порядок");
+    load();
+  };
+
   const onDelete = async (r: QuickReply) => {
     if (!confirm(`Удалить «${r.title}»?`)) return;
     const { error } = await supabase.from("quick_replies").delete().eq("id", r.id);
