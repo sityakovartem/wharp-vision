@@ -420,7 +420,7 @@ function SupportChatPage() {
                   </p>
                   <Button
                     className="mt-4 rounded-xl bg-blue-700 hover:bg-blue-800 text-white shadow-lg shadow-blue-700/25"
-                    onClick={() => navigate({ to: "/support" })}
+                    onClick={() => navigate({ to: "/support", search: { client: undefined, service: "wharp" } })}
                   >
                     Создать новое
                   </Button>
@@ -550,6 +550,7 @@ function SupportChatPage() {
                       Спасибо за оценку!{" "}
                       <Link
                         to="/support"
+                        search={{ client: undefined, service: "wharp" }}
                         className="font-medium text-slate-900 underline underline-offset-4"
                       >
                         Создать новое
@@ -604,6 +605,7 @@ function SupportChatPage() {
                         или{" "}
                         <Link
                           to="/support"
+                          search={{ client: undefined, service: "wharp" }}
                           className="font-medium text-slate-900 underline underline-offset-4"
                         >
                           создать новое обращение
