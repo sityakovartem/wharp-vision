@@ -15,6 +15,8 @@ import {
   Paperclip,
   FileText,
   X,
+  ArrowUp,
+  ArrowDown,
 } from "lucide-react";
 import { useCurrentService } from "@/hooks/useCurrentService";
 import { SERVICE_LABELS, type ServiceKey } from "@/lib/services";
