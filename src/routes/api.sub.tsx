@@ -8,6 +8,6 @@ export const Route = createFileRoute("/api/sub")({
     };
   },
   beforeLoad: ({ search }) => {
-    throw redirect({ to: "/", search: { client: search.client } });
+    throw redirect({ to: "/", search: { client: search.client, service: "wharp" as const } });
   },
 });

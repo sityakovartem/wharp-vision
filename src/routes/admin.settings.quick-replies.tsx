@@ -15,6 +15,8 @@ import {
   Paperclip,
   FileText,
   X,
+  ArrowUp,
+  ArrowDown,
 } from "lucide-react";
 import { useCurrentService } from "@/hooks/useCurrentService";
 import { SERVICE_LABELS, type ServiceKey } from "@/lib/services";
@@ -231,6 +233,43 @@ function SettingsPage() {
     load();
   };
 
+  const canReorder = (r: QuickReply) =>
+    isAdmin || (!r.is_global && r.created_by === userId);
+
+  const onMove = async (r: QuickReply, dir: -1 | 1) => {
+    if (!replies) return;
+    // Порядок меняем внутри своей группы (общие / личные)
+    const group = replies.filter((x) => x.is_global === r.is_global);
+    const idx = group.findIndex((x) => x.id === r.id);
+    const target = group[idx + dir];
+    if (!target || !canReorder(r) || !canReorder(target)) return;
+
+    const next = [...group];
+    next[idx] = target;
+    next[idx + dir] = r;
+
+    // Оптимистично обновим локально
+    setReplies((prev) =>
+      prev
+        ? prev.map((x) => {
+            const pos = next.findIndex((n) => n.id === x.id);
+            return pos === -1 ? x : { ...x, sort_order: pos * 10 + 100 };
+          })
+        : prev,
+    );
+
+    const results = await Promise.all(
+      next.map((x, i) =>
+        supabase
+          .from("quick_replies")
+          .update({ sort_order: i * 10 + 100 })
+          .eq("id", x.id),
+      ),
+    );
+    if (results.some((res) => res.error)) toast.error("Не удалось изменить порядок");
+    load();
+  };
+
   const onDelete = async (r: QuickReply) => {
     if (!confirm(`Удалить «${r.title}»?`)) return;
     const { error } = await supabase.from("quick_replies").delete().eq("id", r.id);
@@ -336,15 +375,27 @@ function SettingsPage() {
           <p className="text-sm text-muted-foreground">Пока ничего нет</p>
         ) : (
           <ul className="space-y-3">
-            {replies.map((r) => (
-              <ReplyEditor
-                key={r.id}
-                reply={r}
-                canEdit={canEdit(r)}
-                onSave={(p) => onSave(r, p)}
-                onDelete={() => onDelete(r)}
-              />
-            ))}
+            {replies.map((r) => {
+              const group = replies.filter((x) => x.is_global === r.is_global);
+              const idx = group.findIndex((x) => x.id === r.id);
+              return (
+                <ReplyEditor
+                  key={r.id}
+                  reply={r}
+                  canEdit={canEdit(r)}
+                  canMoveUp={canReorder(r) && idx > 0 && canReorder(group[idx - 1])}
+                  canMoveDown={
+                    canReorder(r) &&
+                    idx < group.length - 1 &&
+                    canReorder(group[idx + 1])
+                  }
+                  onMoveUp={() => onMove(r, -1)}
+                  onMoveDown={() => onMove(r, 1)}
+                  onSave={(p) => onSave(r, p)}
+                  onDelete={() => onDelete(r)}
+                />
+              );
+            })}
           </ul>
         )}
       </section>
@@ -355,11 +406,19 @@ function SettingsPage() {
 function ReplyEditor({
   reply,
   canEdit,
+  canMoveUp,
+  canMoveDown,
+  onMoveUp,
+  onMoveDown,
   onSave,
   onDelete,
 }: {
   reply: QuickReply;
   canEdit: boolean;
+  canMoveUp: boolean;
+  canMoveDown: boolean;
+  onMoveUp: () => void;
+  onMoveDown: () => void;
   onSave: (patch: { title: string; body: string; attachments: Attachment[] }) => void;
   onDelete: () => void;
 }) {
@@ -437,6 +496,30 @@ function ReplyEditor({
         {!canEdit && (
           <span className="text-[11px] text-muted-foreground">только просмотр</span>
         )}
+        <div className="ml-auto flex items-center gap-1">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="h-7 w-7"
+            disabled={!canMoveUp}
+            onClick={onMoveUp}
+            aria-label="Выше"
+          >
+            <ArrowUp className="h-4 w-4" />
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="h-7 w-7"
+            disabled={!canMoveDown}
+            onClick={onMoveDown}
+            aria-label="Ниже"
+          >
+            <ArrowDown className="h-4 w-4" />
+          </Button>
+        </div>
       </div>
       <Input
         value={title}
