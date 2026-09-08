@@ -228,16 +228,18 @@ function OperatorChat() {
     };
   }, [id]);
 
-  // Load quick replies
+  // Load quick replies (только для сервиса этого тикета)
   const loadReplies = useCallback(async () => {
+    if (!ticket?.service) return;
     const { data } = await supabase
       .from("quick_replies")
       .select("id,title,body,is_global,created_by,sort_order,attachments")
+      .eq("service", ticket.service)
       .order("is_global", { ascending: false })
       .order("sort_order", { ascending: true })
       .order("created_at", { ascending: true });
     setReplies((data ?? []) as QuickReply[]);
-  }, []);
+  }, [ticket?.service]);
 
   useEffect(() => {
     loadReplies();
