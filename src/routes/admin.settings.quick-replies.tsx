@@ -404,11 +404,19 @@ function SettingsPage() {
 function ReplyEditor({
   reply,
   canEdit,
+  canMoveUp,
+  canMoveDown,
+  onMoveUp,
+  onMoveDown,
   onSave,
   onDelete,
 }: {
   reply: QuickReply;
   canEdit: boolean;
+  canMoveUp: boolean;
+  canMoveDown: boolean;
+  onMoveUp: () => void;
+  onMoveDown: () => void;
   onSave: (patch: { title: string; body: string; attachments: Attachment[] }) => void;
   onDelete: () => void;
 }) {
