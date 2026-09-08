@@ -494,6 +494,30 @@ function ReplyEditor({
         {!canEdit && (
           <span className="text-[11px] text-muted-foreground">только просмотр</span>
         )}
+        <div className="ml-auto flex items-center gap-1">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="h-7 w-7"
+            disabled={!canMoveUp}
+            onClick={onMoveUp}
+            aria-label="Выше"
+          >
+            <ArrowUp className="h-4 w-4" />
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="h-7 w-7"
+            disabled={!canMoveDown}
+            onClick={onMoveDown}
+            aria-label="Ниже"
+          >
+            <ArrowDown className="h-4 w-4" />
+          </Button>
+        </div>
       </div>
       <Input
         value={title}
