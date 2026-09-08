@@ -373,15 +373,27 @@ function SettingsPage() {
           <p className="text-sm text-muted-foreground">Пока ничего нет</p>
         ) : (
           <ul className="space-y-3">
-            {replies.map((r) => (
-              <ReplyEditor
-                key={r.id}
-                reply={r}
-                canEdit={canEdit(r)}
-                onSave={(p) => onSave(r, p)}
-                onDelete={() => onDelete(r)}
-              />
-            ))}
+            {replies.map((r) => {
+              const group = replies.filter((x) => x.is_global === r.is_global);
+              const idx = group.findIndex((x) => x.id === r.id);
+              return (
+                <ReplyEditor
+                  key={r.id}
+                  reply={r}
+                  canEdit={canEdit(r)}
+                  canMoveUp={canReorder(r) && idx > 0 && canReorder(group[idx - 1])}
+                  canMoveDown={
+                    canReorder(r) &&
+                    idx < group.length - 1 &&
+                    canReorder(group[idx + 1])
+                  }
+                  onMoveUp={() => onMove(r, -1)}
+                  onMoveDown={() => onMove(r, 1)}
+                  onSave={(p) => onSave(r, p)}
+                  onDelete={() => onDelete(r)}
+                />
+              );
+            })}
           </ul>
         )}
       </section>
