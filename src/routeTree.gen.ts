@@ -9,38 +9,33 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as LoginRouteImport } from './routes/login'
-import { Route as ClientRouteImport } from './routes/client'
-import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as SupportIndexRouteImport } from './routes/support.index'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as ClientRouteImport } from './routes/client'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
-import { Route as SupportIdRouteImport } from './routes/support.$id'
-import { Route as ApiSubRouteImport } from './routes/api.sub'
-import { Route as AdminSubscribersRouteImport } from './routes/admin.subscribers'
-import { Route as AdminStatsRouteImport } from './routes/admin.stats'
-import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
-import { Route as AdminBroadcastRouteImport } from './routes/admin.broadcast'
 import { Route as AdminArchiveRouteImport } from './routes/admin.archive'
-import { Route as AdminTicketsIdRouteImport } from './routes/admin.tickets.$id'
-import { Route as AdminSettingsWelcomeRouteImport } from './routes/admin.settings.welcome'
-import { Route as AdminSettingsUsersRouteImport } from './routes/admin.settings.users'
-import { Route as AdminSettingsQuickRepliesRouteImport } from './routes/admin.settings.quick-replies'
-import { Route as AdminSettingsDatabasesRouteImport } from './routes/admin.settings.databases'
+import { Route as AdminBroadcastRouteImport } from './routes/admin.broadcast'
+import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
+import { Route as AdminStatsRouteImport } from './routes/admin.stats'
+import { Route as AdminSubscribersRouteImport } from './routes/admin.subscribers'
+import { Route as ApiSubRouteImport } from './routes/api.sub'
+import { Route as SupportIndexRouteImport } from './routes/support.index'
+import { Route as SupportIdRouteImport } from './routes/support.$id'
 import { Route as AdminSettingsBotsRouteImport } from './routes/admin.settings.bots'
-import { Route as ApiPublicTelegramHordaRouteImport } from './routes/api/public/telegram/horda'
-import { Route as ApiPublicTelegramHitRouteImport } from './routes/api/public/telegram/hit'
-import { Route as ApiPublicHooksAutoCloseStaleTicketsRouteImport } from './routes/api/public/hooks/auto-close-stale-tickets'
+import { Route as AdminSettingsDatabasesRouteImport } from './routes/admin.settings.databases'
+import { Route as AdminSettingsQuickRepliesRouteImport } from './routes/admin.settings.quick-replies'
+import { Route as AdminSettingsUsersRouteImport } from './routes/admin.settings.users'
+import { Route as AdminSettingsWelcomeRouteImport } from './routes/admin.settings.welcome'
+import { Route as AdminTicketsIdRouteImport } from './routes/admin.tickets.$id'
 import { Route as AdminUsersTgTgIdRouteImport } from './routes/admin.users.tg.$tgId'
+import { Route as ApiPublicHooksAutoCloseStaleTicketsRouteImport } from './routes/api/public/hooks/auto-close-stale-tickets'
+import { Route as ApiPublicTelegramHitRouteImport } from './routes/api/public/telegram/hit'
+import { Route as ApiPublicTelegramHordaRouteImport } from './routes/api/public/telegram/horda'
 
-const LoginRoute = LoginRouteImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ClientRoute = ClientRouteImport.update({
-  id: '/client',
-  path: '/client',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRoute = AdminRouteImport.update({
@@ -48,14 +43,14 @@ const AdminRoute = AdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const ClientRoute = ClientRouteImport.update({
+  id: '/client',
+  path: '/client',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SupportIndexRoute = SupportIndexRouteImport.update({
-  id: '/support/',
-  path: '/support/',
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
@@ -63,29 +58,9 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AdminRoute,
 } as any)
-const SupportIdRoute = SupportIdRouteImport.update({
-  id: '/support/$id',
-  path: '/support/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiSubRoute = ApiSubRouteImport.update({
-  id: '/api/sub',
-  path: '/api/sub',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminSubscribersRoute = AdminSubscribersRouteImport.update({
-  id: '/subscribers',
-  path: '/subscribers',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminStatsRoute = AdminStatsRouteImport.update({
-  id: '/stats',
-  path: '/stats',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminSettingsRoute = AdminSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
+const AdminArchiveRoute = AdminArchiveRouteImport.update({
+  id: '/archive',
+  path: '/archive',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminBroadcastRoute = AdminBroadcastRouteImport.update({
@@ -93,24 +68,44 @@ const AdminBroadcastRoute = AdminBroadcastRouteImport.update({
   path: '/broadcast',
   getParentRoute: () => AdminRoute,
 } as any)
-const AdminArchiveRoute = AdminArchiveRouteImport.update({
-  id: '/archive',
-  path: '/archive',
+const AdminSettingsRoute = AdminSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => AdminRoute,
 } as any)
-const AdminTicketsIdRoute = AdminTicketsIdRouteImport.update({
-  id: '/tickets/$id',
-  path: '/tickets/$id',
+const AdminStatsRoute = AdminStatsRouteImport.update({
+  id: '/stats',
+  path: '/stats',
   getParentRoute: () => AdminRoute,
 } as any)
-const AdminSettingsWelcomeRoute = AdminSettingsWelcomeRouteImport.update({
-  id: '/welcome',
-  path: '/welcome',
+const AdminSubscribersRoute = AdminSubscribersRouteImport.update({
+  id: '/subscribers',
+  path: '/subscribers',
+  getParentRoute: () => AdminRoute,
+} as any)
+const ApiSubRoute = ApiSubRouteImport.update({
+  id: '/api/sub',
+  path: '/api/sub',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SupportIndexRoute = SupportIndexRouteImport.update({
+  id: '/support/',
+  path: '/support/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SupportIdRoute = SupportIdRouteImport.update({
+  id: '/support/$id',
+  path: '/support/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminSettingsBotsRoute = AdminSettingsBotsRouteImport.update({
+  id: '/bots',
+  path: '/bots',
   getParentRoute: () => AdminSettingsRoute,
 } as any)
-const AdminSettingsUsersRoute = AdminSettingsUsersRouteImport.update({
-  id: '/users',
-  path: '/users',
+const AdminSettingsDatabasesRoute = AdminSettingsDatabasesRouteImport.update({
+  id: '/databases',
+  path: '/databases',
   getParentRoute: () => AdminSettingsRoute,
 } as any)
 const AdminSettingsQuickRepliesRoute =
@@ -119,25 +114,25 @@ const AdminSettingsQuickRepliesRoute =
     path: '/quick-replies',
     getParentRoute: () => AdminSettingsRoute,
   } as any)
-const AdminSettingsDatabasesRoute = AdminSettingsDatabasesRouteImport.update({
-  id: '/databases',
-  path: '/databases',
+const AdminSettingsUsersRoute = AdminSettingsUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
   getParentRoute: () => AdminSettingsRoute,
 } as any)
-const AdminSettingsBotsRoute = AdminSettingsBotsRouteImport.update({
-  id: '/bots',
-  path: '/bots',
+const AdminSettingsWelcomeRoute = AdminSettingsWelcomeRouteImport.update({
+  id: '/welcome',
+  path: '/welcome',
   getParentRoute: () => AdminSettingsRoute,
 } as any)
-const ApiPublicTelegramHordaRoute = ApiPublicTelegramHordaRouteImport.update({
-  id: '/api/public/telegram/horda',
-  path: '/api/public/telegram/horda',
-  getParentRoute: () => rootRouteImport,
+const AdminTicketsIdRoute = AdminTicketsIdRouteImport.update({
+  id: '/tickets/$id',
+  path: '/tickets/$id',
+  getParentRoute: () => AdminRoute,
 } as any)
-const ApiPublicTelegramHitRoute = ApiPublicTelegramHitRouteImport.update({
-  id: '/api/public/telegram/hit',
-  path: '/api/public/telegram/hit',
-  getParentRoute: () => rootRouteImport,
+const AdminUsersTgTgIdRoute = AdminUsersTgTgIdRouteImport.update({
+  id: '/users/tg/$tgId',
+  path: '/users/tg/$tgId',
+  getParentRoute: () => AdminRoute,
 } as any)
 const ApiPublicHooksAutoCloseStaleTicketsRoute =
   ApiPublicHooksAutoCloseStaleTicketsRouteImport.update({
@@ -145,10 +140,15 @@ const ApiPublicHooksAutoCloseStaleTicketsRoute =
     path: '/api/public/hooks/auto-close-stale-tickets',
     getParentRoute: () => rootRouteImport,
   } as any)
-const AdminUsersTgTgIdRoute = AdminUsersTgTgIdRouteImport.update({
-  id: '/users/tg/$tgId',
-  path: '/users/tg/$tgId',
-  getParentRoute: () => AdminRoute,
+const ApiPublicTelegramHitRoute = ApiPublicTelegramHitRouteImport.update({
+  id: '/api/public/telegram/hit',
+  path: '/api/public/telegram/hit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicTelegramHordaRoute = ApiPublicTelegramHordaRouteImport.update({
+  id: '/api/public/telegram/horda',
+  path: '/api/public/telegram/horda',
+  getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -318,18 +318,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/login': {
-      id: '/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/client': {
-      id: '/client'
-      path: '/client'
-      fullPath: '/client'
-      preLoaderRoute: typeof ClientRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -339,18 +332,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/client': {
+      id: '/client'
+      path: '/client'
+      fullPath: '/client'
+      preLoaderRoute: typeof ClientRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/support/': {
-      id: '/support/'
-      path: '/support'
-      fullPath: '/support/'
-      preLoaderRoute: typeof SupportIndexRouteImport
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/': {
@@ -360,39 +353,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/support/$id': {
-      id: '/support/$id'
-      path: '/support/$id'
-      fullPath: '/support/$id'
-      preLoaderRoute: typeof SupportIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/sub': {
-      id: '/api/sub'
-      path: '/api/sub'
-      fullPath: '/api/sub'
-      preLoaderRoute: typeof ApiSubRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/subscribers': {
-      id: '/admin/subscribers'
-      path: '/subscribers'
-      fullPath: '/admin/subscribers'
-      preLoaderRoute: typeof AdminSubscribersRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/stats': {
-      id: '/admin/stats'
-      path: '/stats'
-      fullPath: '/admin/stats'
-      preLoaderRoute: typeof AdminStatsRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/settings': {
-      id: '/admin/settings'
-      path: '/settings'
-      fullPath: '/admin/settings'
-      preLoaderRoute: typeof AdminSettingsRouteImport
+    '/admin/archive': {
+      id: '/admin/archive'
+      path: '/archive'
+      fullPath: '/admin/archive'
+      preLoaderRoute: typeof AdminArchiveRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/broadcast': {
@@ -402,39 +367,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminBroadcastRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/admin/archive': {
-      id: '/admin/archive'
-      path: '/archive'
-      fullPath: '/admin/archive'
-      preLoaderRoute: typeof AdminArchiveRouteImport
+    '/admin/settings': {
+      id: '/admin/settings'
+      path: '/settings'
+      fullPath: '/admin/settings'
+      preLoaderRoute: typeof AdminSettingsRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/admin/tickets/$id': {
-      id: '/admin/tickets/$id'
-      path: '/tickets/$id'
-      fullPath: '/admin/tickets/$id'
-      preLoaderRoute: typeof AdminTicketsIdRouteImport
+    '/admin/stats': {
+      id: '/admin/stats'
+      path: '/stats'
+      fullPath: '/admin/stats'
+      preLoaderRoute: typeof AdminStatsRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/admin/settings/welcome': {
-      id: '/admin/settings/welcome'
-      path: '/welcome'
-      fullPath: '/admin/settings/welcome'
-      preLoaderRoute: typeof AdminSettingsWelcomeRouteImport
-      parentRoute: typeof AdminSettingsRoute
+    '/admin/subscribers': {
+      id: '/admin/subscribers'
+      path: '/subscribers'
+      fullPath: '/admin/subscribers'
+      preLoaderRoute: typeof AdminSubscribersRouteImport
+      parentRoute: typeof AdminRoute
     }
-    '/admin/settings/users': {
-      id: '/admin/settings/users'
-      path: '/users'
-      fullPath: '/admin/settings/users'
-      preLoaderRoute: typeof AdminSettingsUsersRouteImport
-      parentRoute: typeof AdminSettingsRoute
+    '/api/sub': {
+      id: '/api/sub'
+      path: '/api/sub'
+      fullPath: '/api/sub'
+      preLoaderRoute: typeof ApiSubRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/admin/settings/quick-replies': {
-      id: '/admin/settings/quick-replies'
-      path: '/quick-replies'
-      fullPath: '/admin/settings/quick-replies'
-      preLoaderRoute: typeof AdminSettingsQuickRepliesRouteImport
+    '/support/': {
+      id: '/support/'
+      path: '/support'
+      fullPath: '/support/'
+      preLoaderRoute: typeof SupportIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/support/$id': {
+      id: '/support/$id'
+      path: '/support/$id'
+      fullPath: '/support/$id'
+      preLoaderRoute: typeof SupportIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/settings/bots': {
+      id: '/admin/settings/bots'
+      path: '/bots'
+      fullPath: '/admin/settings/bots'
+      preLoaderRoute: typeof AdminSettingsBotsRouteImport
       parentRoute: typeof AdminSettingsRoute
     }
     '/admin/settings/databases': {
@@ -444,18 +423,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSettingsDatabasesRouteImport
       parentRoute: typeof AdminSettingsRoute
     }
-    '/admin/settings/bots': {
-      id: '/admin/settings/bots'
-      path: '/bots'
-      fullPath: '/admin/settings/bots'
-      preLoaderRoute: typeof AdminSettingsBotsRouteImport
+    '/admin/settings/quick-replies': {
+      id: '/admin/settings/quick-replies'
+      path: '/quick-replies'
+      fullPath: '/admin/settings/quick-replies'
+      preLoaderRoute: typeof AdminSettingsQuickRepliesRouteImport
       parentRoute: typeof AdminSettingsRoute
     }
-    '/api/public/telegram/horda': {
-      id: '/api/public/telegram/horda'
-      path: '/api/public/telegram/horda'
-      fullPath: '/api/public/telegram/horda'
-      preLoaderRoute: typeof ApiPublicTelegramHordaRouteImport
+    '/admin/settings/users': {
+      id: '/admin/settings/users'
+      path: '/users'
+      fullPath: '/admin/settings/users'
+      preLoaderRoute: typeof AdminSettingsUsersRouteImport
+      parentRoute: typeof AdminSettingsRoute
+    }
+    '/admin/settings/welcome': {
+      id: '/admin/settings/welcome'
+      path: '/welcome'
+      fullPath: '/admin/settings/welcome'
+      preLoaderRoute: typeof AdminSettingsWelcomeRouteImport
+      parentRoute: typeof AdminSettingsRoute
+    }
+    '/admin/tickets/$id': {
+      id: '/admin/tickets/$id'
+      path: '/tickets/$id'
+      fullPath: '/admin/tickets/$id'
+      preLoaderRoute: typeof AdminTicketsIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/users/tg/$tgId': {
+      id: '/admin/users/tg/$tgId'
+      path: '/users/tg/$tgId'
+      fullPath: '/admin/users/tg/$tgId'
+      preLoaderRoute: typeof AdminUsersTgTgIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/api/public/hooks/auto-close-stale-tickets': {
+      id: '/api/public/hooks/auto-close-stale-tickets'
+      path: '/api/public/hooks/auto-close-stale-tickets'
+      fullPath: '/api/public/hooks/auto-close-stale-tickets'
+      preLoaderRoute: typeof ApiPublicHooksAutoCloseStaleTicketsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/telegram/hit': {
@@ -465,19 +472,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicTelegramHitRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/hooks/auto-close-stale-tickets': {
-      id: '/api/public/hooks/auto-close-stale-tickets'
-      path: '/api/public/hooks/auto-close-stale-tickets'
-      fullPath: '/api/public/hooks/auto-close-stale-tickets'
-      preLoaderRoute: typeof ApiPublicHooksAutoCloseStaleTicketsRouteImport
+    '/api/public/telegram/horda': {
+      id: '/api/public/telegram/horda'
+      path: '/api/public/telegram/horda'
+      fullPath: '/api/public/telegram/horda'
+      preLoaderRoute: typeof ApiPublicTelegramHordaRouteImport
       parentRoute: typeof rootRouteImport
-    }
-    '/admin/users/tg/$tgId': {
-      id: '/admin/users/tg/$tgId'
-      path: '/users/tg/$tgId'
-      fullPath: '/admin/users/tg/$tgId'
-      preLoaderRoute: typeof AdminUsersTgTgIdRouteImport
-      parentRoute: typeof AdminRoute
     }
   }
 }
