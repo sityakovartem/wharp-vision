@@ -4,6 +4,12 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { resolveTicketAttachmentUrls } from "@/lib/attachments.functions";
+import {
+  closePublicTicket,
+  getPublicTicket,
+  ratePublicTicket,
+  sendPublicMessage,
+} from "@/lib/public-support.functions";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
@@ -101,71 +107,31 @@ function SupportChatPage() {
 
   useEffect(() => {
     let cancelled = false;
-    (async () => {
-      const { data: t } = await supabase
-        .from("support_tickets")
-        .select("id,status,rating,rating_comment")
-        .eq("id", id)
-        .maybeSingle();
-      if (cancelled) return;
-      if (!t) {
-        setTicketExists(false);
-        return;
+    const load = async (initial: boolean) => {
+      try {
+        const res = await getPublicTicket({ data: { ticketId: id } });
+        if (cancelled) return;
+        if (!res.ticket) {
+          setTicketExists(false);
+          return;
+        }
+        setTicketExists(true);
+        setTicket(res.ticket as { id: string; status: string; rating: number | null; rating_comment: string | null });
+        setMessages((res.messages ?? []) as Message[]);
+      } catch (err) {
+        if (cancelled) return;
+        console.error(err);
+        if (initial) toast.error("Не удалось загрузить переписку");
       }
-      setTicketExists(true);
-      setTicket(t as { id: string; status: string; rating: number | null; rating_comment: string | null });
-
-
-      const { data, error } = await supabase
-        .from("support_messages")
-        .select("*")
-        .eq("ticket_id", id)
-        .order("created_at", { ascending: true });
-      if (cancelled) return;
-      if (error) {
-        console.error(error);
-        toast.error("Не удалось загрузить переписку");
-        return;
-      }
-      setMessages((data ?? []) as Message[]);
-    })();
-
-    const channel = supabase
-      .channel(`support:${id}`)
-      .on(
-        "postgres_changes",
-        {
-          event: "INSERT",
-          schema: "public",
-          table: "support_messages",
-          filter: `ticket_id=eq.${id}`,
-        },
-        (payload) => {
-          const m = payload.new as Message;
-          setMessages((prev) => {
-            if (!prev) return [m];
-            if (prev.some((p) => p.id === m.id)) return prev;
-            return [...prev, m];
-          });
-        },
-      )
-      .on(
-        "postgres_changes",
-        {
-          event: "UPDATE",
-          schema: "public",
-          table: "support_tickets",
-          filter: `id=eq.${id}`,
-        },
-        (payload) => {
-          setTicket(payload.new as { id: string; status: string; rating: number | null; rating_comment: string | null });
-        },
-      )
-      .subscribe();
+    };
+    void load(true);
+    const timer = window.setInterval(() => {
+      void load(false);
+    }, 4000);
 
     return () => {
       cancelled = true;
-      supabase.removeChannel(channel);
+      window.clearInterval(timer);
     };
   }, [id]);
 
@@ -251,13 +217,15 @@ function SupportChatPage() {
     setSending(true);
     try {
       const attachments = await uploadAll();
-      const { error } = await supabase.from("support_messages").insert({
-        ticket_id: id,
-        sender: "user",
-        body: trimmed,
-        attachments,
+      const { message } = await sendPublicMessage({
+        data: { ticketId: id, body: trimmed, attachments },
       });
-      if (error) throw error;
+      setMessages((prev) => {
+        const m = message as Message;
+        if (!prev) return [m];
+        if (prev.some((p) => p.id === m.id)) return prev;
+        return [...prev, m];
+      });
       setBody("");
       setPending([]);
     } catch (err) {
@@ -270,18 +238,16 @@ function SupportChatPage() {
 
   const onClose = async () => {
     setClosing(true);
-    const { error } = await supabase
-      .from("support_tickets")
-      .update({ status: "closed", updated_at: new Date().toISOString(), closed_by_kind: "client", closed_by_user_id: null } as never)
-      .eq("id", id);
-    setClosing(false);
-    if (error) {
+    try {
+      await closePublicTicket({ data: { ticketId: id } });
+      toast.success("Обращение закрыто");
+      setTicket((t) => (t ? { ...t, status: "closed" } : t));
+    } catch (error) {
       console.error(error);
       toast.error("Не удалось закрыть обращение");
-      return;
+    } finally {
+      setClosing(false);
     }
-    toast.success("Обращение закрыто");
-    setTicket((t) => (t ? { ...t, status: "closed" } : t));
   };
 
   const copyLink = async () => {
@@ -296,23 +262,24 @@ function SupportChatPage() {
   const submitRating = async () => {
     if (!ratingValue) return;
     setSubmittingRating(true);
-    const { error } = await supabase
-      .from("support_tickets")
-      .update({
-        rating: ratingValue,
-        rating_comment: ratingComment.trim() || null,
-      })
-      .eq("id", id);
-    setSubmittingRating(false);
-    if (error) {
+    try {
+      await ratePublicTicket({
+        data: {
+          ticketId: id,
+          rating: ratingValue,
+          ratingComment: ratingComment.trim() || null,
+        },
+      });
+      toast.success("Спасибо за оценку!");
+      setTicket((t) =>
+        t ? { ...t, rating: ratingValue, rating_comment: ratingComment.trim() || null } : t,
+      );
+    } catch (error) {
       console.error(error);
       toast.error("Не удалось сохранить оценку");
-      return;
+    } finally {
+      setSubmittingRating(false);
     }
-    toast.success("Спасибо за оценку!");
-    setTicket((t) =>
-      t ? { ...t, rating: ratingValue, rating_comment: ratingComment.trim() || null } : t,
-    );
   };
 
 

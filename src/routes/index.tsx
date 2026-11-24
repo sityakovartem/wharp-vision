@@ -24,6 +24,7 @@ import {
 
 import { parseService, SERVICE_LABELS, type ServiceKey } from "@/lib/services";
 import { getTopicCounts } from "@/lib/topics.functions";
+import { createPublicTicket } from "@/lib/public-support.functions";
 import { TOPICS } from "@/lib/topics";
 
 
@@ -136,22 +137,15 @@ function SupportPage() {
     }
     setSubmitting(true);
     try {
-      const { data: ticket, error: tErr } = await supabase
-        .from("support_tickets")
-        .insert({
+      const ticket = await createPublicTicket({
+        data: {
           subject: subject.slice(0, 200) || null,
           topic: topic.slice(0, 100),
           client_id: clientRef,
           service,
-        })
-        .select("id")
-        .single();
-      if (tErr || !ticket) throw tErr ?? new Error("ticket");
-
-      const { error: mErr } = await supabase
-        .from("support_messages")
-        .insert({ ticket_id: ticket.id, sender: "user", body: trimmed });
-      if (mErr) throw mErr;
+          message: trimmed,
+        },
+      });
 
       navigate({ to: "/support/$id", params: { id: ticket.id } });
     } catch (err) {
