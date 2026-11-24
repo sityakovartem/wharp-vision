@@ -85,6 +85,8 @@ type Ticket = {
   telegram_bot: string | null;
   closed_by_kind: string | null;
   closed_by_user_id: string | null;
+  ai_handed_off?: boolean | null;
+  ai_handoff_reason?: string | null;
 };
 
 
@@ -609,9 +611,19 @@ function OperatorChat() {
           </div>
           <div>
             <div className="text-xs uppercase tracking-wider text-muted-foreground mb-1">Статус</div>
-            <Badge variant={isClosed ? "secondary" : "default"}>
-              {isClosed ? "закрыт" : "открыт"}
-            </Badge>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Badge variant={isClosed ? "secondary" : "default"}>
+                {isClosed ? "закрыт" : "открыт"}
+              </Badge>
+              {ticket.ai_handed_off && (
+                <Badge variant="outline" className="border-amber-500/50 text-amber-600 dark:text-amber-300">
+                  После общения с ИИ
+                </Badge>
+              )}
+            </div>
+            {ticket.ai_handed_off && ticket.ai_handoff_reason && (
+              <div className="text-xs text-muted-foreground mt-1">{ticket.ai_handoff_reason}</div>
+            )}
           </div>
           <div>
             <div className="text-xs uppercase tracking-wider text-muted-foreground mb-1 flex items-center gap-1">

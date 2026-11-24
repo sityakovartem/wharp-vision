@@ -168,6 +168,9 @@ export type Database = {
       }
       support_tickets: {
         Row: {
+          ai_handed_off: boolean
+          ai_handoff_reason: string | null
+          ai_operator_requests: number
           client_id: string | null
           closed_at: string | null
           closed_by_kind: string | null
@@ -191,6 +194,9 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          ai_handed_off?: boolean
+          ai_handoff_reason?: string | null
+          ai_operator_requests?: number
           client_id?: string | null
           closed_at?: string | null
           closed_by_kind?: string | null
@@ -214,6 +220,9 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          ai_handed_off?: boolean
+          ai_handoff_reason?: string | null
+          ai_operator_requests?: number
           client_id?: string | null
           closed_at?: string | null
           closed_by_kind?: string | null

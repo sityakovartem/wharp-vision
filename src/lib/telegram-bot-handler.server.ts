@@ -16,6 +16,7 @@ import {
   type BotKey,
 } from "./telegram.server";
 import { TOPICS } from "./topics";
+import { handleAiTelegramReply, isAiTestUser } from "./ai-support.server";
 
 const CLOSE_BUTTON = "❌ Закрыть обращение";
 
@@ -470,6 +471,24 @@ async function handleMessage(
       attachments,
     });
     await setSession(admin, bot, chatId, { state: "chatting", topic });
+    if (user?.id && isAiTestUser(user.id)) {
+      await tgSendMessage(
+        bot,
+        chatId,
+        "✅ Обращение создано. Кнопкой ниже вы можете закрыть его в любой момент.",
+        { reply_markup: chattingKeyboard() },
+      );
+      await handleAiTelegramReply({
+        admin,
+        bot,
+        chatId,
+        telegramUserId: user.id,
+        ticketId: created.id,
+        service: effectiveService,
+        topic,
+      });
+      return;
+    }
     await tgSendMessage(
       bot,
       chatId,
@@ -505,6 +524,19 @@ async function handleMessage(
       body: text,
       attachments,
     });
+    if (user?.id && isAiTestUser(user.id)) {
+      const effectiveService =
+        bot === "hit" ? (session?.start_param === "polus" ? "polus" : "hit") : service;
+      await handleAiTelegramReply({
+        admin,
+        bot,
+        chatId,
+        telegramUserId: user.id,
+        ticketId: open.id,
+        service: effectiveService,
+        topic: session?.topic ?? null,
+      });
+    }
     return;
   }
 
