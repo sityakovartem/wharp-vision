@@ -1,26 +1,92 @@
-# Support System
+# Wharp Support
 
-нужно сделать сайт для впн сервиса wharp, стиль должен быть крутой, минималистичный. Опирайся на проект @project:ef2c8bc4-43fb-46a5-8e5d-7cad4dcda0dc:"Hitwave Replica" , опирайся на сайты https://hitwave.org/ https://v2raytun.com/
+Саппорт-платформа Wharp: обращения из веба и Telegram-ботов Hit и Horda, панель операторов, быстрые ответы, данные клиентов из внешних БД сервисов.
 
-This project was built with [Lovable](https://lovable.dev).
+Стек: React 19, TanStack Start (SSR), Vite 7, Tailwind 4, Supabase (Postgres, Auth, Storage, Realtime, Edge Functions).
 
-**Live app**: https://wharp-vision.lovable.app
+## Где работает
 
-## Build with Lovable
+| Окружение | Адрес | Как устроено |
+| --- | --- | --- |
+| Свой сервер (DigitalOcean) | https://support.wharp.ru, API https://api.support.wharp.ru | Docker: приложение на Node.js 22 + Caddy (HTTPS) + self-hosted Supabase |
+| Lovable (старое) | https://wharp-vision.lovable.app | Остаётся резервом до конца переноса |
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/32f1f900-773a-4cdc-aa01-9ff3e63d5492).
+Перенос описан по шагам в [MIGRATION_RUNBOOK.md](MIGRATION_RUNBOOK.md). Публикация в Lovable больше не обновляет свой сервер.
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+## Структура развёртывания на сервере
 
-## Development
+```
+/opt/wharp/
+  app/          этот репозиторий (git clone)
+    deploy/.env         настройки приложения (секреты, не в Git)
+    deploy/backup.env   настройки резервных копий (секреты, не в Git)
+  supabase/     официальная конфигурация Supabase self-hosted (deploy/supabase/install.sh)
+  secrets/      CA-сертификаты Hit/Horda
+  backups/      локальные копии за 2 дня (основные — в DigitalOcean Spaces)
+```
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+## Команды
+
+Все команды выполняются на сервере от пользователя `wharp`.
+
+**Запуск и остановка**
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+cd /opt/wharp/supabase && sh run.sh start        # сначала Supabase
+cd /opt/wharp/app/deploy && docker compose up -d  # потом приложение и Caddy
+
+cd /opt/wharp/app/deploy && docker compose down   # остановить приложение
+cd /opt/wharp/supabase && sh run.sh stop          # остановить Supabase
 ```
+
+**Статус и логи**
+
+```sh
+docker ps
+cd /opt/wharp/app/deploy && docker compose logs -f app      # приложение
+cd /opt/wharp/app/deploy && docker compose logs -f caddy    # HTTPS и запросы
+cd /opt/wharp/supabase && sh run.sh logs auth               # любой сервис Supabase
+cd /opt/wharp/supabase && sh run.sh logs functions          # db-proxy
+tail -f /var/log/wharp/auto-close.log /var/log/wharp/backup.log
+cat /var/log/wharp/backup.status                            # итог последней копии
+```
+
+**Обновление приложения**
+
+```sh
+cd /opt/wharp/app
+sudo /opt/wharp/app/deploy/scripts/backup.sh          # 1. свежая копия
+git pull                                             # 2. новый код
+cd deploy
+docker tag wharp-app:latest wharp-app:previous       # 3. запомнить текущий образ
+docker compose build app                             # 4. собрать
+docker compose up -d app                             # 5. перезапуск (~5 сек простоя)
+docker compose ps app                                # 6. healthy?
+```
+
+Если в обновлении есть новые SQL-миграции, применяйте только их, по одной, после резервной копии:
+
+```sh
+docker exec -i supabase-db psql -U supabase_admin -h localhost -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/<новый файл>.sql
+```
+
+Откат на предыдущий образ: `docker tag wharp-app:previous wharp-app:latest && docker compose up -d app`.
+
+**Панель Supabase Studio** наружу не открыта. Откройте туннель со своего компьютера: `ssh -L 8000:127.0.0.1:8000 wharp@<IP сервера>`, затем http://localhost:8000 (логин и пароль: `sh run.sh secrets` в `/opt/wharp/supabase`).
+
+## Переменные окружения
+
+Список и пояснения: [deploy/.env.example](deploy/.env.example) и [deploy/backup.env.example](deploy/backup.env.example).
+
+- `VITE_*` вшиваются в браузерный код при сборке образа. После их изменения нужна пересборка (`docker compose build app`).
+- `SUPABASE_SERVICE_ROLE_KEY`, `DB_PROXY_SECRET`, `AI_API_KEY` есть только на сервере и никогда не попадают в `VITE_*`.
+- ИИ-ассистент выключен, пока не заданы `AI_PROVIDER=openai`, `AI_API_KEY`, `AI_MODEL`. Без них обращения идут оператору как обычно.
+
+## Разработка
+
+```sh
+bun install
+bun run dev
+```
+
+Сборка как на сервере: `NITRO_PRESET=node-server bun run build && node .output/server/index.mjs`.

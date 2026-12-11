@@ -1,0 +1,46 @@
+{
+	email {$ACME_EMAIL}
+}
+
+(common) {
+	encode zstd gzip
+	log {
+		output stdout
+		format json
+	}
+	# Caddy сам скрывает Authorization и Cookie в журнале
+}
+
+# Приложение (support.wharp.ru)
+{$APP_DOMAIN} {
+	import common
+
+	# Автозакрытие обращений вызывается только cron'ом изнутри сервера.
+	@hooks path /api/public/hooks/*
+	respond @hooks 404
+
+	request_body {
+		max_size 25MB
+	}
+
+	reverse_proxy app:3000
+}
+
+# Supabase API (api.support.wharp.ru): Auth, REST, Storage, Realtime (WebSocket)
+{$API_DOMAIN} {
+	import common
+
+	# Прокси к внешним БД Hit/Horda доступен только приложению по внутренней сети.
+	@dbproxy path /functions/v1/db-proxy*
+	respond @dbproxy 404
+
+	# Наружу отдаём только API. Панель Supabase Studio — через SSH-туннель.
+	@notapi not path /auth/v1/* /rest/v1/* /storage/v1/* /realtime/v1/* /functions/v1/* /graphql/v1/*
+	respond @notapi 404
+
+	request_body {
+		max_size 25MB
+	}
+
+	reverse_proxy kong:8000
+}

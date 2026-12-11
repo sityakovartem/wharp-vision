@@ -1,12 +1,15 @@
 // Тестовый ИИ-бот поддержки для Telegram (только для разрешённых Telegram ID).
-import { generateResponse, GatewayError } from "@lovable.dev/ai-gateway";
+import { generateResponse, AiProviderError, isAiConfigured } from "./ai-provider.server";
 import { tgSendMessage, type BotKey } from "./telegram.server";
 import { runExternalQueries } from "./external-db/client.server";
 import { parseService } from "./services";
 
 export const AI_TEST_TELEGRAM_IDS = new Set<number>([506205358]);
 
+// Пока провайдер ИИ не настроен (нет AI_PROVIDER/AI_API_KEY/AI_MODEL), ИИ выключен
+// для всех: тестовый пользователь получает обычный сценарий с оператором.
 export function isAiTestUser(telegramUserId?: number | null): boolean {
+  if (!isAiConfigured()) return false;
   return typeof telegramUserId === "number" && AI_TEST_TELEGRAM_IDS.has(telegramUserId);
 }
 
@@ -150,7 +153,6 @@ export async function handleAiTelegramReply(params: {
 
   try {
     const resp = await generateResponse({
-      model: "openai/gpt-6-astra",
       instructions,
       input: `Тема обращения: ${topic ?? "не указана"}\n\nДиалог:\n${dialogText}`,
       text: {
@@ -219,8 +221,8 @@ export async function handleAiTelegramReply(params: {
     await tgSendMessage(bot, chatId, reply);
     return true;
   } catch (err) {
-    if (err instanceof GatewayError) {
-      console.error("[ai-support] GatewayError", err.code, err.httpStatus, err.message);
+    if (err instanceof AiProviderError) {
+      console.error("[ai-support] AiProviderError", err.code, err.httpStatus, err.message);
     } else {
       console.error("[ai-support] error", err);
     }

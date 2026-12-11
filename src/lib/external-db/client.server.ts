@@ -37,6 +37,9 @@ export type QueryResult =
 const PROXY_TIMEOUT_MS = 15_000;
 
 function proxyUrl(): string {
+  // На своём сервере прокси вызывается по внутреннему адресу Docker-сети,
+  // чтобы /functions/v1/db-proxy можно было закрыть снаружи.
+  if (process.env.DB_PROXY_URL) return process.env.DB_PROXY_URL;
   const base = process.env.SUPABASE_URL;
   if (!base) throw new Error("SUPABASE_URL is not set");
   return `${base.replace(/\/$/, "")}/functions/v1/db-proxy`;

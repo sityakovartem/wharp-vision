@@ -1,0 +1,21 @@
+# Наши настройки поверх официального docker-compose.yml Supabase.
+# Подключается командой: sh run.sh config add wharp
+services:
+  # Шлюз API доступен только с самого сервера (для Caddy — по Docker-сети,
+  # для панели Studio — через SSH-туннель на 127.0.0.1:8000).
+  api-gw:
+    ports: !override
+      - "127.0.0.1:8000:8000/tcp"
+
+  # Postgres/пулер не публикуются наружу.
+  supavisor:
+    ports: !override
+      - "127.0.0.1:${POSTGRES_PORT}:5432"
+      - "127.0.0.1:${POOLER_PROXY_PORT_TRANSACTION}:6543"
+
+  # Секреты функции db-proxy (внешние БД Hit и Horda).
+  functions:
+    environment:
+      DB_PROXY_SECRET: ${DB_PROXY_SECRET:?set DB_PROXY_SECRET in supabase/.env}
+      HIT_DB_CA_CERT: ${HIT_DB_CA_CERT:-}
+      HORDA_DB_CA_CERT: ${HORDA_DB_CA_CERT:-}

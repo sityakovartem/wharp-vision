@@ -1,0 +1,62 @@
+# Приложение + Caddy (HTTPS). Supabase запускается отдельно из deploy/supabase
+# (официальная конфигурация) и создаёт сеть supabase_default, к которой мы
+# подключаемся.
+#
+#   cd /opt/wharp/app/deploy
+#   docker compose up -d --build
+name: wharp
+
+services:
+  app:
+    container_name: wharp-app
+    build:
+      context: ..
+      dockerfile: Dockerfile
+      args:
+        VITE_SUPABASE_URL: ${VITE_SUPABASE_URL:?set VITE_SUPABASE_URL in deploy/.env}
+        VITE_SUPABASE_PUBLISHABLE_KEY: ${VITE_SUPABASE_PUBLISHABLE_KEY:?set VITE_SUPABASE_PUBLISHABLE_KEY in deploy/.env}
+    image: wharp-app:${APP_IMAGE_TAG:-latest}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      HOST: 0.0.0.0
+      PORT: "3000"
+    # Публичный адрес API указывает на этот же сервер: идём к Caddy напрямую,
+    # минуя внешний DNS (и до, и после переключения домена).
+    extra_hosts:
+      - "${API_DOMAIN:?set API_DOMAIN in deploy/.env}:host-gateway"
+    networks: [supabase]
+    logging:
+      driver: json-file
+      options: { max-size: "20m", max-file: "5" }
+
+  caddy:
+    container_name: wharp-caddy
+    image: caddy:2.10
+    restart: unless-stopped
+    depends_on: [app]
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?set APP_DOMAIN in deploy/.env}
+      API_DOMAIN: ${API_DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL in deploy/.env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [supabase]
+    logging:
+      driver: json-file
+      options: { max-size: "20m", max-file: "5" }
+
+networks:
+  supabase:
+    name: supabase_default
+    external: true
+
+volumes:
+  caddy_data:
+  caddy_config:

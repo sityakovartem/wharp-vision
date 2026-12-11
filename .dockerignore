@@ -1,0 +1,12 @@
+# Секреты и локальные файлы не попадают в образ
+.env
+.env.*
+deploy/.env
+deploy/supabase/.env
+node_modules
+.output
+.nitro
+.tanstack
+.wrangler
+.git
+*.log

@@ -19,9 +19,8 @@ export const setupTelegramWebhook = createServerFn({ method: "POST" })
     const token = await getBotToken(data.bot);
     const secret = deriveWebhookSecret(token);
 
-    const baseUrl =
-      process.env.PUBLIC_APP_URL ||
-      "https://project--32f1f900-773a-4cdc-aa01-9ff3e63d5492-dev.lovable.app";
+    const baseUrl = (process.env.PUBLIC_APP_URL ?? "").replace(/\/+$/, "");
+    if (!baseUrl) throw new Error("PUBLIC_APP_URL is not set");
     const webhookUrl = `${baseUrl}/api/public/telegram/${data.bot}`;
 
     const res = await fetch(`https://api.telegram.org/bot${token}/setWebhook`, {

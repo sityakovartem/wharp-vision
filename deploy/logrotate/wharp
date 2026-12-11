@@ -1,0 +1,9 @@
+# sudo cp /opt/wharp/app/deploy/logrotate/wharp /etc/logrotate.d/wharp
+/var/log/wharp/*.log {
+    weekly
+    rotate 8
+    compress
+    missingok
+    notifempty
+    copytruncate
+}
