@@ -1,4 +1,4 @@
-# Перенос Wharp Support с Lovable на DigitalOcean
+# Перенос Wharp Support с Lovable на свой сервер (Timeweb Cloud)
 
 Пошаговый план с точными командами. Старую систему в Lovable не удаляем: она нужна для сверки и отката. Production переключается только на этапе 7, после полного теста.
 
@@ -19,7 +19,7 @@
 | Копирование файлов Storage с проверкой sha256, повторный запуск докопирует только новое | OK |
 | Резервная копия → расшифровка → тестовое восстановление | OK |
 
-Чего репетиция **не** проверила (нет доступа из тестовой среды): запуск `db-proxy` в Edge Runtime и реальные соединения с Hit/Horda, отправку в Telegram, загрузку в Spaces, выпуск сертификатов Let's Encrypt. Это проверяется на этапах 5 и 6.
+Чего репетиция **не** проверила (нет доступа из тестовой среды): запуск `db-proxy` в Edge Runtime и реальные соединения с Hit/Horda, отправку в Telegram, загрузку в S3 Timeweb (проверена на локальной замене), выпуск сертификатов Let's Encrypt. Это проверяется на этапах 5 и 6.
 
 Найдено на репетиции:
 
@@ -34,16 +34,20 @@
 4. Записать дату и время экспорта: `______________` (всё, что появится позже, перенесём дельтой на этапе 7).
 5. Узнать, где настроен запуск автозакрытия обращений (`/api/public/hooks/auto-close-stale-tickets`): в репозитории расписания нет. Записать: `______________`.
 
-## Этап 1. Сервер DigitalOcean
+## Этап 1. Сервер Timeweb Cloud
 
-1. **[владелец]** Droplet: Ubuntu 24.04 LTS, Premium AMD/Intel, 4 vCPU / 8 GB / 160 GB, регион Frankfurt (FRA1) или Amsterdam (AMS3). Аутентификация: SSH-ключ. Включить Backups.
-2. **[владелец]** Networking → Firewalls: входящие только 22/tcp, 80/tcp, 443/tcp, 443/udp; применить к Droplet.
-3. **[владелец]** Spaces: bucket `wharp-backups` (приватный) + Spaces access key.
+Один сервер для всего: приложение, база (Postgres в составе Supabase), файлы и HTTPS. Резервные копии лежат отдельно, в S3-хранилище.
+
+1. **[владелец]** Облачный сервер: Ubuntu 24.04, 4 vCPU / 8 ГБ RAM / 160 ГБ NVMe, регион ближе к базам Hit и Horda. Вход по SSH-ключу. Включить автоматические бэкапы сервера (дополнение, не замена наших копий базы).
+2. **[владелец]** Сеть → Firewall (если доступен в панели): входящие только 22/tcp, 80/tcp, 443/tcp, 443/udp; привязать к серверу.
+3. **[владелец]** S3-хранилище: приватный бакет `wharp-backups` и ключи доступа (Access Key / Secret Key). Адрес `https://s3.twcstorage.ru`, регион `ru-1` уже прописаны в `deploy/backup.env.example`.
 4. На сервере от root:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/sityakovartem/wharp-vision/migration/digitalocean/deploy/scripts/server-setup.sh -o server-setup.sh
-sh server-setup.sh
+# со своего компьютера (репозиторий приватный, поэтому файл копируем):
+scp deploy/scripts/server-setup.sh root@<IP>:/root/
+# на сервере:
+sh /root/server-setup.sh
 ```
 
 Скрипт ставит Docker, создаёт пользователя `wharp`, включает вход только по ключу, ufw (22/80/443), автообновления безопасности, swap, каталоги `/opt/wharp`.
@@ -52,9 +56,19 @@ Docker публикует порты в обход ufw, поэтому все в
 
 ## Этап 2. Код и Supabase
 
+Репозиторий приватный: серверу нужен ключ только на чтение (deploy key).
+
 ```sh
 ssh wharp@<IP>
-git clone -b migration/digitalocean https://github.com/sityakovartem/wharp-vision.git /opt/wharp/app
+ssh-keygen -t ed25519 -N "" -f ~/.ssh/github_deploy -C wharp-server
+cat ~/.ssh/github_deploy.pub
+```
+
+**[владелец]** GitHub → `wharp-vision` → Settings → Deploy keys → Add deploy key: вставить строку, галочку «Allow write access» не ставить.
+
+```sh
+printf 'Host github.com\n  IdentityFile ~/.ssh/github_deploy\n' >> ~/.ssh/config
+git clone -b migration/digitalocean git@github.com:sityakovartem/wharp-vision.git /opt/wharp/app
 cd /opt/wharp/app/deploy
 cp .env.example .env && cp backup.env.example backup.env && chmod 600 .env backup.env
 nano .env           # APP_DOMAIN, API_DOMAIN, ACME_EMAIL (на время теста — тестовые домены)
@@ -153,7 +167,7 @@ Bucket `support-attachments` публичный, поэтому файлы ск�
 - [ ] Старое вложение открывается; новое загружается и открывается после `docker compose restart`
 - [ ] Hit и Horda: проверка подключения и панель БД в обращении; таймаут не вешает страницу
 - [ ] В браузере (DevTools → Network) нет запросов к `lovable.app` / `supabase.co`
-- [ ] `sudo /opt/wharp/app/deploy/scripts/backup.sh` → в Spaces появилась копия; `./restore.sh test daily/<имя>` проходит
+- [ ] `sudo /opt/wharp/app/deploy/scripts/backup.sh` → в S3-бакете появилась копия; `./restore.sh test daily/<имя>` проходит
 - [ ] Тестовые обращения удалены или помечены
 
 Telegram на этом этапе не трогаем: webhook ботов остаётся на старой системе.
@@ -195,7 +209,7 @@ Lovable Cloud и старые файлы не удалять до конца п�
 
 ## Восстановление из резервной копии (авария)
 
-1. Новый Droplet: этапы 1–2 (с той же версией Supabase).
+1. Новый сервер: этапы 1–2 (с той же версией Supabase).
 2. `./restore.sh fetch daily/<имя>`, затем распаковать `config.tar` в `/opt/wharp` (вернёт `.env` и секреты) и `storage.tar` в `/opt/wharp/supabase/volumes/`.
 3. База: тем же проверенным способом, что и перенос из Lovable, на свежей установке: `./import-lovable-db.sh source <папка>/db.dump && ./import-lovable-db.sh restore <папка>/db.dump`. Нужно 0 ошибок и пустой diff.
 4. Этап 4, этап 7 п. 5–7.

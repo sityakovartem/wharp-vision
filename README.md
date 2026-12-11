@@ -8,7 +8,7 @@
 
 | Окружение | Адрес | Как устроено |
 | --- | --- | --- |
-| Свой сервер (DigitalOcean) | https://support.wharp.ru, API https://api.support.wharp.ru | Docker: приложение на Node.js 22 + Caddy (HTTPS) + self-hosted Supabase |
+| Свой сервер (Timeweb Cloud) | https://support.wharp.ru, API https://api.support.wharp.ru | Docker: приложение на Node.js 22 + Caddy (HTTPS) + self-hosted Supabase |
 | Lovable (старое) | https://wharp-vision.lovable.app | Остаётся резервом до конца переноса |
 
 Перенос описан по шагам в [MIGRATION_RUNBOOK.md](MIGRATION_RUNBOOK.md). Публикация в Lovable больше не обновляет свой сервер.
@@ -22,7 +22,7 @@
     deploy/backup.env   настройки резервных копий (секреты, не в Git)
   supabase/     официальная конфигурация Supabase self-hosted (deploy/supabase/install.sh)
   secrets/      CA-сертификаты Hit/Horda
-  backups/      локальные копии за 2 дня (основные — в DigitalOcean Spaces)
+  backups/      локальные копии за 2 дня (основные — в S3-хранилище Timeweb)
 ```
 
 ## Команды

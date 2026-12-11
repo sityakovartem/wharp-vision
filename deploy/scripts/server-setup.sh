@@ -1,5 +1,5 @@
 #!/bin/sh
-# Первичная подготовка чистого Droplet (Ubuntu 24.04). Запускать от root один раз:
+# Первичная подготовка чистого сервера (Ubuntu 24.04). Запускать от root один раз:
 #   curl -fsSL https://raw.githubusercontent.com/<owner>/<repo>/<branch>/deploy/scripts/server-setup.sh | sh
 # или скопировать файл на сервер и выполнить: sh server-setup.sh
 set -eu

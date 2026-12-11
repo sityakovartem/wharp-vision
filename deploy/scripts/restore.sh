@@ -1,7 +1,7 @@
 #!/bin/bash
 # Скачивание и проверка резервной копии; тестовое восстановление в отдельную базу.
 #
-#   restore.sh list                         # какие копии есть в Spaces
+#   restore.sh list                         # какие копии есть в хранилище
 #   restore.sh fetch daily/2026-12-20T0330Z  # скачать и расшифровать в /opt/wharp/restore/<имя>
 #   restore.sh test  daily/2026-12-20T0330Z  # + восстановить в базу restore_test и показать счётчики
 #
@@ -12,22 +12,22 @@ set -euo pipefail
 BASE_DIR="${BASE_DIR:-/opt/wharp}"
 CONF="$BASE_DIR/app/deploy/backup.env"
 set -a; . "$CONF"; set +a
-export RCLONE_CONFIG=/dev/null RCLONE_CONFIG_SPACES_TYPE=s3 RCLONE_CONFIG_SPACES_PROVIDER=DigitalOcean
-export RCLONE_CONFIG_SPACES_ENDPOINT="${SPACES_REGION}.digitaloceanspaces.com"
-export RCLONE_CONFIG_SPACES_ACCESS_KEY_ID="$SPACES_ACCESS_KEY" RCLONE_CONFIG_SPACES_SECRET_ACCESS_KEY="$SPACES_SECRET_KEY"
+export RCLONE_CONFIG=/dev/null RCLONE_CONFIG_S3BK_TYPE=s3 RCLONE_CONFIG_S3BK_PROVIDER="${S3_PROVIDER:-Other}"
+export RCLONE_CONFIG_S3BK_ENDPOINT="$S3_ENDPOINT" RCLONE_CONFIG_S3BK_REGION="${S3_REGION:-}"
+export RCLONE_CONFIG_S3BK_ACCESS_KEY_ID="$S3_ACCESS_KEY" RCLONE_CONFIG_S3BK_SECRET_ACCESS_KEY="$S3_SECRET_KEY"
 
 decrypt() { openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:BACKUP_PASSPHRASE -in "$1" -out "$2"; }
 
 cmd="${1:-}"; name="${2:-}"
 case "$cmd" in
   list)
-    rclone lsf --dirs-only "spaces:$SPACES_BUCKET/daily"; { rclone lsf --dirs-only "spaces:$SPACES_BUCKET/weekly" 2>/dev/null || true; } | sed 's/^/weekly\//'
+    rclone lsf --dirs-only "s3bk:$S3_BUCKET/daily"; { rclone lsf --dirs-only "s3bk:$S3_BUCKET/weekly" 2>/dev/null || true; } | sed 's/^/weekly\//'
     ;;
   fetch|test)
     [ -n "$name" ] || { echo "укажите копию, например daily/2026-12-20T0330Z" >&2; exit 1; }
     DEST="$BASE_DIR/restore/$(echo "$name" | tr '/' '_')"
     mkdir -p "$DEST"; chmod 700 "$DEST"
-    rclone copy "spaces:$SPACES_BUCKET/$name" "$DEST"
+    rclone copy "s3bk:$S3_BUCKET/$name" "$DEST"
     ( cd "$DEST" && sha256sum -c SHA256SUMS )
     decrypt "$DEST/db.dump.enc" "$DEST/db.dump"
     decrypt "$DEST/storage.tar.enc" "$DEST/storage.tar"
