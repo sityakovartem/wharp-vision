@@ -17,14 +17,21 @@ fail() { echo "$(date -u +%FT%TZ) BACKUP FAILED: $*" | tee "$STATUS_FILE" >&2; e
 trap 'fail "line $LINENO"' ERR
 
 set -a; . "$CONF"; set +a
-: "${S3_BUCKET:?}" "${S3_ENDPOINT:?}" "${S3_ACCESS_KEY:?}" "${S3_SECRET_KEY:?}" "${BACKUP_PASSPHRASE:?}"
+: "${BACKUP_PASSPHRASE:?}"
+# Без S3_BUCKET копии остаются только на этом сервере (временный режим, 7 дней).
+REMOTE=1
+if [ -z "${S3_BUCKET:-}" ]; then
+  REMOTE=0; echo "WARNING: S3_BUCKET не задан, копия только локальная"
+else
+  : "${S3_ENDPOINT:?}" "${S3_ACCESS_KEY:?}" "${S3_SECRET_KEY:?}"
+fi
 
 export RCLONE_CONFIG=/dev/null RCLONE_CONFIG_S3BK_TYPE=s3
 export RCLONE_CONFIG_S3BK_PROVIDER="${S3_PROVIDER:-Other}"
-export RCLONE_CONFIG_S3BK_ENDPOINT="$S3_ENDPOINT"
+export RCLONE_CONFIG_S3BK_ENDPOINT="${S3_ENDPOINT:-}"
 export RCLONE_CONFIG_S3BK_REGION="${S3_REGION:-}"
-export RCLONE_CONFIG_S3BK_ACCESS_KEY_ID="$S3_ACCESS_KEY"
-export RCLONE_CONFIG_S3BK_SECRET_ACCESS_KEY="$S3_SECRET_KEY"
+export RCLONE_CONFIG_S3BK_ACCESS_KEY_ID="${S3_ACCESS_KEY:-}"
+export RCLONE_CONFIG_S3BK_SECRET_ACCESS_KEY="${S3_SECRET_KEY:-}"
 export RCLONE_CONFIG_S3BK_ACL=private
 
 TS=$(date -u +%Y-%m-%dT%H%MZ)
@@ -57,17 +64,22 @@ tar -C "$BASE_DIR" -cf - supabase/.env app/deploy/.env app/deploy/backup.env sec
 openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:BACKUP_PASSPHRASE -in "$WORK/db.dump.enc" \
   | docker exec -i supabase-db pg_restore --list > /dev/null
 
-rclone copy "$WORK" "s3bk:$S3_BUCKET/daily/$TS"
-if [ "$(date -u +%u)" = "7" ]; then
-  rclone copy "$WORK" "s3bk:$S3_BUCKET/weekly/$TS"
+if [ "$REMOTE" = 1 ]; then
+  rclone copy "$WORK" "s3bk:$S3_BUCKET/daily/$TS"
+  if [ "$(date -u +%u)" = "7" ]; then
+    rclone copy "$WORK" "s3bk:$S3_BUCKET/weekly/$TS"
+  fi
+  # Ротация в хранилище
+  rclone delete --min-age 8d "s3bk:$S3_BUCKET/daily" || true
+  rclone delete --min-age 29d "s3bk:$S3_BUCKET/weekly" || true
+  rclone rmdirs --leave-root "s3bk:$S3_BUCKET" || true
+  KEEP_DAYS=2
+else
+  KEEP_DAYS=6
 fi
-
-# Ротация в хранилище и локально
-rclone delete --min-age 8d "s3bk:$S3_BUCKET/daily" || true
-rclone delete --min-age 29d "s3bk:$S3_BUCKET/weekly" || true
-rclone rmdirs --leave-root "s3bk:$S3_BUCKET" || true
-find "$LOCAL_DIR" -mindepth 1 -maxdepth 1 -type d -mtime +2 -exec rm -rf {} +
+# Локальная ротация
+find "$LOCAL_DIR" -mindepth 1 -maxdepth 1 -type d -mtime +"$KEEP_DAYS" -exec rm -rf {} +
 
 SIZE=$(du -sh "$WORK" | cut -f1)
-echo "$(date -u +%FT%TZ) OK $TS ($SIZE)" | tee "$STATUS_FILE"
+echo "$(date -u +%FT%TZ) OK $TS ($SIZE, remote=$REMOTE)" | tee "$STATUS_FILE"
 if [ -n "${BACKUP_PING_URL:-}" ]; then curl -fsS -m 10 "$BACKUP_PING_URL" > /dev/null || true; fi
