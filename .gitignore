@@ -36,3 +36,4 @@ deploy/.env
 deploy/backups/
 deploy/backup.env
 deploy/report.env
+__pycache__/

@@ -41,9 +41,9 @@ created AS (
    WHERE t.created_at >= b.t0 AND t.created_at < b.t1
 ),
 closed AS (
-  SELECT t.*,
-         CASE WHEN t.closed_by_kind = 'operator' OR t.closed_by_kind IS NULL
-              THEN COALESCE(t.closed_by_user_id, t.operator_id) END AS closer
+  -- Тикет засчитывается оператору, который его вёл (большинство закрывает
+  -- сам клиент кнопкой в боте, поэтому «кто нажал закрыть» мало что говорит).
+  SELECT t.*, COALESCE(t.operator_id, t.closed_by_user_id) AS closer
     FROM public.support_tickets t, b
    WHERE t.status = 'closed' AND t.closed_at >= b.t0 AND t.closed_at < b.t1
 ),
@@ -65,14 +65,15 @@ SELECT json_build_object(
                                FROM created WHERE first_response_at IS NOT NULL),
   'closed_total', (SELECT count(*) FROM closed),
   'closed_old', (SELECT count(*) FROM closed, b WHERE closed.created_at < b.t0),
+  'closed_by_operator', (SELECT count(*) FROM closed WHERE closed_by_kind = 'operator'),
   'closed_by_client', (SELECT count(*) FROM closed WHERE closed_by_kind = 'client'),
   'closed_auto', (SELECT count(*) FROM closed WHERE closed_by_kind = 'auto'),
   'operators', (SELECT COALESCE(json_agg(o ORDER BY o.n DESC, o.name), '[]') FROM (
-       SELECT COALESCE(nm.name, 'Без оператора') AS name, count(*) AS n,
+       SELECT CASE WHEN c.closer IS NULL THEN 'Без ответа оператора'
+                   ELSE COALESCE(nm.name, 'Удалённый оператор') END AS name, count(*) AS n,
               round(avg(c.rating)::numeric, 1) AS avg_rating, count(c.rating) AS ratings
          FROM closed c LEFT JOIN names nm ON nm.id = c.closer
-        WHERE c.closed_by_kind = 'operator' OR c.closed_by_kind IS NULL
-        GROUP BY nm.name) o),
+        GROUP BY 1) o),
   'avg_rating', (SELECT round(avg(rating)::numeric, 2) FROM closed WHERE rating IS NOT NULL),
   'ratings', (SELECT count(rating) FROM closed),
   'topics', (SELECT COALESCE(json_agg(x ORDER BY x.n DESC, x.topic), '[]') FROM (
@@ -152,17 +153,19 @@ def build_text(day: date, d: dict) -> str:
         lines.append(f"⏱ Первый ответ в среднем: {fmt_minutes(d['avg_first_response_min'])}")
 
     lines.append("")
-    lines.append(f"👤 <b>Закрытия за день: {d['closed_total']}</b>")
+    lines.append(f"👤 <b>Закрыто за день: {d['closed_total']}</b> (по операторам, кто вёл тикет)")
     for o in d.get("operators") or []:
         r = f" · ⭐ {fmt_rating(o['avg_rating'])}" if o.get("ratings") else ""
         lines.append(f"• {e(o['name'])} — {o['n']}{r}")
-    extra = []
+    how = []
     if d.get("closed_by_client"):
-        extra.append(f"клиент сам — {d['closed_by_client']}")
+        how.append(f"клиент {d['closed_by_client']}")
+    if d.get("closed_by_operator"):
+        how.append(f"оператор {d['closed_by_operator']}")
     if d.get("closed_auto"):
-        extra.append(f"автозакрытие — {d['closed_auto']}")
-    if extra:
-        lines.append("• " + ", ".join(extra))
+        how.append(f"авто {d['closed_auto']}")
+    if how:
+        lines.append("Кто нажал «закрыть»: " + " · ".join(how))
 
     lines.append("")
     if d.get("ratings"):
