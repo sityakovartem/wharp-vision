@@ -10,4 +10,4 @@ PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 30 3 * * * root /opt/wharp/app/deploy/scripts/backup.sh >> /var/log/wharp/backup.log 2>&1
 
 # Ежедневный отчёт по саппорту в Telegram в 00:00 по Москве (= 21:00 UTC).
-#0 21 * * * root /opt/wharp/app/deploy/scripts/daily-report.py >> /var/log/wharp/daily-report.log 2>&1
+0 21 * * * root /opt/wharp/app/deploy/scripts/daily-report.py >> /var/log/wharp/daily-report.log 2>&1
