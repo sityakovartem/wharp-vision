@@ -19,6 +19,7 @@ import {
   X,
   Copy,
   History,
+  CreditCard,
 } from "lucide-react";
 
 import {
@@ -34,7 +35,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { formatMskSmart, formatMskTime } from "@/lib/time";
 import { useServerFn } from "@tanstack/react-start";
-import { relayOperatorMessage, relayTicketClosed, reopenTicket } from "@/lib/telegram.functions";
+import { relayOperatorMessage, relayTicketClosed, reopenTicket, sendHitPaymentLink } from "@/lib/telegram.functions";
 import { resolveTicketAttachmentUrls } from "@/lib/attachments.functions";
 import { listStaffBasic, reassignTicketOperator, type StaffBasic } from "@/lib/users.functions";
 import {
@@ -170,6 +171,21 @@ function OperatorChat() {
   const relayToTg = useServerFn(relayOperatorMessage);
   const relayClosedToTg = useServerFn(relayTicketClosed);
   const reopenFn = useServerFn(reopenTicket);
+  const sendPaymentLinkFn = useServerFn(sendHitPaymentLink);
+  const [sendingPayLink, setSendingPayLink] = useState(false);
+  const sendPaymentLink = async () => {
+    if (!ticket || sendingPayLink) return;
+    setSendingPayLink(true);
+    try {
+      const r = await sendPaymentLinkFn({ data: { ticketId: ticket.id } });
+      if (r.ok) toast.success("Ссылка на оплату отправлена клиенту");
+      else toast.error("Не удалось отправить ссылку на оплату");
+    } catch {
+      toast.error("Не удалось отправить ссылку на оплату");
+    } finally {
+      setSendingPayLink(false);
+    }
+  };
   const resolveAttachmentUrls = useServerFn(resolveTicketAttachmentUrls);
   const [attachmentUrls, setAttachmentUrls] = useState<Record<string, string>>({});
 
@@ -601,6 +617,19 @@ function OperatorChat() {
                 </div>
               </div>
             </div>
+          )}
+          {isTelegram && ticket.telegram_bot === "hit" && ticket.telegram_user_id != null && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={sendPaymentLink}
+              disabled={sendingPayLink}
+              className="col-span-2 lg:col-span-1 w-full justify-center gap-2 border-emerald-500/50 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/10 h-auto whitespace-normal py-2"
+            >
+              <CreditCard className="h-4 w-4 shrink-0" />
+              {sendingPayLink ? "Отправляем…" : "Отправить клиенту ссылку на оплату"}
+            </Button>
           )}
           {isTelegram && ticket.telegram_user_id != null && (
             <ExternalDbPanel ticketId={ticket.id} telegramUserId={ticket.telegram_user_id} />

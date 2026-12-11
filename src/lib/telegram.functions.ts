@@ -172,3 +172,51 @@ export const reopenTicket = createServerFn({ method: "POST" })
     return { ok: true as const };
   });
 
+
+// Hit only: send the client a link to pay for their subscription.
+export const sendHitPaymentLink = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: { ticketId: string }) => data)
+  .handler(async ({ data, context }) => {
+    const { data: ticket, error } = await context.supabase
+      .from("support_tickets")
+      .select("id, telegram_chat_id, telegram_user_id, telegram_bot, source")
+      .eq("id", data.ticketId)
+      .maybeSingle();
+    if (error) throw error;
+    if (
+      !ticket ||
+      ticket.source !== "telegram" ||
+      ticket.telegram_bot !== "hit" ||
+      !ticket.telegram_chat_id ||
+      !ticket.telegram_user_id
+    ) {
+      return { ok: false as const, reason: "not_hit" as const };
+    }
+
+    const url = `https://oplata.uk/?id=${encodeURIComponent(String(ticket.telegram_user_id))}`;
+    const text =
+      "Здравствуйте! 😊\n" +
+      "Оплатить или продлить подписку HitVPN можно по ссылке ниже — это займёт всего пару минут:\n\n" +
+      url +
+      "\n\nЕсли возникнут вопросы, просто напишите нам сюда — мы всегда на связи!";
+
+    const { tgSendMessage } = await import("./telegram.server");
+    const sent = await tgSendMessage("hit", Number(ticket.telegram_chat_id), text, {
+      reply_markup: { inline_keyboard: [[{ text: "💳 Оплатить подписку", url }]] },
+    });
+    if (!sent.ok) {
+      return { ok: false as const, reason: "telegram" as const, error: sent.error };
+    }
+
+    // Keep a copy in the ticket chat so operators see what was sent.
+    const { error: insErr } = await context.supabase.from("support_messages").insert({
+      ticket_id: ticket.id,
+      sender: "operator",
+      body: text,
+      attachments: [],
+    });
+    if (insErr) console.error("[payment link] failed to save message", insErr);
+
+    return { ok: true as const };
+  });
