@@ -17,7 +17,7 @@
 // storage-objects.tsv: bucket<TAB>name<TAB>mimetype<TAB>size — выгружается
 // командой из runbook. Отчёт: /work/storage-copy-report.tsv
 import { createHash } from "node:crypto";
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 const OLD = (process.env.OLD_SUPABASE_URL ?? "").replace(/\/$/, "");
@@ -25,10 +25,17 @@ const NEW = (process.env.NEW_SUPABASE_URL ?? "").replace(/\/$/, "");
 const SERVICE = process.env.NEW_SERVICE_ROLE_KEY ?? "";
 const APIKEY = process.env.NEW_SECRET_KEY || SERVICE;
 const CONCURRENCY = Number(process.env.CONCURRENCY) || 4;
+// Закрытый bucket: временная функция старого проекта выдаёт подписанные ссылки
+// (supabase/functions/migration-storage-export). Без неё — публичные ссылки.
+const EXPORT_URL = process.env.OLD_EXPORT_URL ?? "";
+const EXPORT_TOKEN = process.env.OLD_EXPORT_TOKEN ?? "";
+// Локальная выгрузка файлов (путь внутри = ключ объекта). Если файла там нет,
+// скрипт берёт его из старого проекта.
+const LOCAL_DIR = process.env.OLD_LOCAL_DIR ?? "";
 const listFile = process.argv[2];
 
-if (!OLD || !NEW || !SERVICE || !listFile) {
-  console.error("Нужны OLD_SUPABASE_URL, NEW_SUPABASE_URL, NEW_SERVICE_ROLE_KEY и путь к списку файлов");
+if ((!OLD && !LOCAL_DIR) || !NEW || !SERVICE || !listFile) {
+  console.error("Нужны OLD_SUPABASE_URL или OLD_LOCAL_DIR, NEW_SUPABASE_URL, NEW_SERVICE_ROLE_KEY и путь к списку файлов");
   process.exit(2);
 }
 
@@ -54,9 +61,29 @@ async function copyOne(o) {
   const have = await existingSize(o.bucket, o.name);
   if (have >= 0 && (o.size < 0 || have === o.size)) return { ...o, status: "skip", sha256: "" };
 
-  const src = await fetch(`${OLD}/storage/v1/object/public/${o.bucket}/${enc(o.name)}`);
+  if (LOCAL_DIR) {
+    const local = join(LOCAL_DIR, o.name);
+    if (!o.name.includes("..") && existsSync(local)) return upload(o, readFileSync(local), "local");
+    if (!OLD) return { ...o, status: "missing-local", sha256: "" };
+  }
+  let srcUrl = `${OLD}/storage/v1/object/public/${o.bucket}/${enc(o.name)}`;
+  if (EXPORT_URL) {
+    const sr = await fetch(EXPORT_URL, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-export-token": EXPORT_TOKEN },
+      body: JSON.stringify({ bucket: o.bucket, paths: [o.name] }),
+    });
+    if (!sr.ok) return { ...o, status: `sign-${sr.status}`, sha256: "" };
+    const signed = (await sr.json())?.urls?.[o.name];
+    if (!signed) return { ...o, status: "sign-missing", sha256: "" };
+    srcUrl = signed;
+  }
+  const src = await fetch(srcUrl);
   if (!src.ok) return { ...o, status: `download-${src.status}`, sha256: "" };
-  const buf = Buffer.from(await src.arrayBuffer());
+  return upload(o, Buffer.from(await src.arrayBuffer()), "copied");
+}
+
+async function upload(o, buf, okStatus) {
   if (o.size >= 0 && buf.byteLength !== o.size) {
     return { ...o, status: `size-mismatch-${buf.byteLength}`, sha256: sha(buf) };
   }
@@ -72,7 +99,7 @@ async function copyOne(o) {
   const back = await fetch(`${NEW}/storage/v1/object/${o.bucket}/${enc(o.name)}`, { headers: auth });
   const backBuf = back.ok ? Buffer.from(await back.arrayBuffer()) : Buffer.alloc(0);
   const ok = back.ok && sha(backBuf) === sha(buf);
-  return { ...o, status: ok ? "copied" : "verify-failed", sha256: sha(buf) };
+  return { ...o, status: ok ? okStatus : "verify-failed", sha256: sha(buf) };
 }
 
 const results = [];
@@ -97,7 +124,7 @@ writeFileSync(
 );
 const by = results.reduce((m, r) => ((m[r.status.split("-")[0]] = (m[r.status.split("-")[0]] ?? 0) + 1), m), {});
 console.log("Итог:", JSON.stringify(by), "отчёт:", report);
-const bad = results.filter((r) => !["copied", "skip"].includes(r.status));
+const bad = results.filter((r) => !["copied", "skip", "local"].includes(r.status));
 if (bad.length) {
   console.log(`Проблемных файлов: ${bad.length}. Их нужно перенести вручную (Lovable → More → Storage).`);
   process.exit(1);
