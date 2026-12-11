@@ -195,11 +195,7 @@ export const sendHitPaymentLink = createServerFn({ method: "POST" })
     }
 
     const url = `https://oplata.uk/?id=${encodeURIComponent(String(ticket.telegram_user_id))}`;
-    const text =
-      "Здравствуйте! 😊\n" +
-      "Оплатить или продлить подписку HitVPN можно по ссылке ниже — это займёт всего пару минут:\n\n" +
-      url +
-      "\n\nЕсли возникнут вопросы, просто напишите нам сюда — мы всегда на связи!";
+    const text = `Оплатить подписку можно по данной ссылке:\n${url}`;
 
     const { tgSendMessage } = await import("./telegram.server");
     const sent = await tgSendMessage("hit", Number(ticket.telegram_chat_id), text, {
