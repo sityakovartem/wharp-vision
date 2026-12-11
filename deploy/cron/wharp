@@ -3,10 +3,11 @@
 SHELL=/bin/sh
 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 
-# Автозакрытие обращений каждые 15 минут.
-# ВКЛЮЧАТЬ ТОЛЬКО В ДЕНЬ ПЕРЕКЛЮЧЕНИЯ и одновременно выключить старое расписание
-# в Lovable (см. MIGRATION_RUNBOOK.md, этап 7). До этого строка закомментирована.
-#*/15 * * * * wharp /opt/wharp/app/deploy/scripts/auto-close.sh >> /var/log/wharp/auto-close.log 2>&1
+# Автозакрытие обращений каждые 15 минут (включено при переезде 12.12.2026).
+*/15 * * * * wharp /opt/wharp/app/deploy/scripts/auto-close.sh >> /var/log/wharp/auto-close.log 2>&1
 
 # Резервная копия базы и файлов каждый день в 03:30 UTC
 30 3 * * * root /opt/wharp/app/deploy/scripts/backup.sh >> /var/log/wharp/backup.log 2>&1
+
+# Ежедневный отчёт по саппорту в Telegram в 00:00 по Москве (= 21:00 UTC).
+#0 21 * * * root /opt/wharp/app/deploy/scripts/daily-report.py >> /var/log/wharp/daily-report.log 2>&1
