@@ -85,7 +85,21 @@ case "$cmd" in
     # триггеров и проверок FK во время загрузки (нужен суперпользователь).
     docker exec supabase-db pg_restore -U supabase_admin -h localhost -d postgres \
       --use-list=/tmp/lovable.list --disable-triggers /tmp/lovable.backup 2> "$OUT/restore.log" || true
-    echo "== Ошибки restore: $(grep -c 'ERROR' "$OUT/restore.log" || true). Каждую нужно разобрать и записать в runbook:"
+    # Тикеты, закреплённые за удалёнными операторами: в Lovable внешний ключ
+    # не был проверен для этих строк, и создать его заново нельзя. Снимаем
+    # оператора (как сделал бы ON DELETE SET NULL) и создаём ключ повторно.
+    ORPHANS=$($PSQL -d postgres -Atc "select count(*) from public.support_tickets t where operator_id is not null and not exists (select 1 from auth.users u where u.id = t.operator_id)")
+    if [ "$ORPHANS" != "0" ]; then
+      echo "== Тикетов с несуществующим оператором: $ORPHANS — оператор снят (operator_id = NULL)"
+      $PSQL -d postgres -c "update public.support_tickets t set operator_id = null where operator_id is not null and not exists (select 1 from auth.users u where u.id = t.operator_id)" > /dev/null
+      grep ' FK CONSTRAINT public support_tickets support_tickets_operator_id_fkey ' "$OUT/lovable.selected.list" > "$OUT/fk-retry.list" || true
+      if [ -s "$OUT/fk-retry.list" ]; then
+        docker cp "$OUT/fk-retry.list" supabase-db:/tmp/fk-retry.list
+        docker exec supabase-db pg_restore -U supabase_admin -h localhost -d postgres --use-list=/tmp/fk-retry.list /tmp/lovable.backup 2>> "$OUT/restore.log" && echo "   внешний ключ support_tickets_operator_id_fkey создан" || echo "!! внешний ключ создать не удалось, см. restore.log"
+        docker exec supabase-db rm -f /tmp/fk-retry.list
+      fi
+    fi
+    echo "== Ошибки restore: $(grep -c 'ERROR' "$OUT/restore.log" || true) (role sandbox_exec — служебная роль Lovable, её права не нужны). Остальные разобрать и записать в runbook:"
     grep 'ERROR' "$OUT/restore.log" | sort | uniq -c | sort -rn | head -30 || true
     $PSQL -d postgres -c "NOTIFY pgrst, 'reload schema'"
     $PSQL -d postgres -f - < "$(dirname "$0")/verify-db.sql" > "$OUT/verify-target.txt" 2>&1 || true
