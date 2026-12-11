@@ -1,6 +1,8 @@
-{
-	email {$ACME_EMAIL}
-}
+# Сертификаты Let's Encrypt выпускаются без email. Чтобы получать письма
+# о проблемах с продлением, добавьте в начало файла блок:
+#   {
+#   	email you@example.com
+#   }
 
 (common) {
 	encode zstd gzip

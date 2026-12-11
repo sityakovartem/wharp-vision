@@ -71,7 +71,7 @@ printf 'Host github.com\n  IdentityFile ~/.ssh/github_deploy\n' >> ~/.ssh/config
 git clone -b migration/digitalocean git@github.com:sityakovartem/wharp-vision.git /opt/wharp/app
 cd /opt/wharp/app/deploy
 cp .env.example .env && cp backup.env.example backup.env && chmod 600 .env backup.env
-nano .env           # APP_DOMAIN, API_DOMAIN, ACME_EMAIL (на время теста — тестовые домены)
+nano .env           # APP_DOMAIN, API_DOMAIN (на время теста — тестовые домены)
 sh supabase/install.sh
 ```
 
