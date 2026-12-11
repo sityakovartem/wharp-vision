@@ -62,7 +62,7 @@ tar -C "$BASE_DIR" -cf - supabase/.env app/deploy/.env app/deploy/backup.env sec
 
 # Проверка, что дамп читается
 openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:BACKUP_PASSPHRASE -in "$WORK/db.dump.enc" \
-  | docker exec -i supabase-db pg_restore --list > /dev/null
+  | docker exec -i supabase-db sh -c 'cat > /tmp/verify.dump && pg_restore --list /tmp/verify.dump > /dev/null; rc=$?; rm -f /tmp/verify.dump; exit $rc'
 
 if [ "$REMOTE" = 1 ]; then
   rclone copy "$WORK" "s3bk:$S3_BUCKET/daily/$TS"
