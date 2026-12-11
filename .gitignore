@@ -35,3 +35,4 @@ dist-ssr
 deploy/.env
 deploy/backups/
 deploy/backup.env
+deploy/report.env
