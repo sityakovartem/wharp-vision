@@ -143,7 +143,7 @@ function SettingsPage() {
       .order("is_global", { ascending: false })
       .order("sort_order", { ascending: true })
       .order("created_at", { ascending: true });
-    setReplies((data ?? []) as QuickReply[]);
+    setReplies((data ?? []) as unknown as QuickReply[]);
   }, [svc.ready, svc.service]);
 
   useEffect(() => {
