@@ -23,7 +23,7 @@ async function run(): Promise<{ closed: number; checked: number }> {
 
   const { data: tickets } = await admin
     .from("support_tickets")
-    .select("id, telegram_chat_id, telegram_bot, topic")
+    .select("id, telegram_chat_id, telegram_bot, topic, ai_active, ai_handed_off")
     .eq("status", "open")
     .eq("source", "telegram")
     .in("telegram_bot", ["horda", "hit"])
@@ -35,6 +35,8 @@ async function run(): Promise<{ closed: number; checked: number }> {
     telegram_chat_id: number | null;
     telegram_bot: string | null;
     topic: string | null;
+    ai_active: boolean | null;
+    ai_handed_off: boolean | null;
   }>;
 
   let closed = 0;
@@ -44,12 +46,25 @@ async function run(): Promise<{ closed: number; checked: number }> {
 
     const { data: last } = await admin
       .from("support_messages")
-      .select("sender, created_at")
+      .select("sender, body, created_at")
       .eq("ticket_id", t.id)
       .order("created_at", { ascending: false })
       .limit(1)
       .maybeSingle();
     if (!last || last.sender !== "operator") continue;
+    // Последним писал ИИ, а обращение уже не у него («передаю специалисту», «подождите»):
+    // смотрим последнее сообщение живых людей — если это клиент, ждёт он, а не мы.
+    if (String(last.body ?? "").startsWith("[ИИ]") && !(t.ai_active && !t.ai_handed_off)) {
+      const { data: lastHuman } = await admin
+        .from("support_messages")
+        .select("sender")
+        .eq("ticket_id", t.id)
+        .not("body", "like", "[ИИ]%")
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (!lastHuman || lastHuman.sender !== "operator") continue;
+    }
     const ageMs = Date.now() - new Date(last.created_at as string).getTime();
     if (ageMs < STALE_HOURS * 3600 * 1000) continue;
 
