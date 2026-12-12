@@ -125,7 +125,8 @@ async function loadQuickReplies(admin: Admin, service: string): Promise<string> 
     const { data } = await admin
       .from("quick_replies")
       .select("title, body, is_global")
-      .eq("service", service)
+      // У «Полюса» своих быстрых ответов нет — он работает через бота HitVPN.
+      .in("service", service === "polus" ? ["polus", "hit"] : [service])
       .order("is_global", { ascending: false })
       .order("sort_order", { ascending: true })
       .limit(300);
