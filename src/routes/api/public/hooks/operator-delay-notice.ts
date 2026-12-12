@@ -9,18 +9,23 @@ const DELAY_MAX_MS = 24 * 60 * 60 * 1000;
 async function run(): Promise<{ checked: number; notified: number }> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { tgSendMessage, chattingKeyboard, isBotKey } = await import("@/lib/telegram.server");
-  const { isAiEnabledFor, OPERATOR_DELAY_TEXT, AI_PREFIX } =
+  const { isAiEnabledFor, loadAiSettings, OPERATOR_DELAY_TEXT, AI_PREFIX } =
     await import("@/lib/ai-support.server");
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const admin = supabaseAdmin as any;
 
-  const { data: tickets } = await admin
+  const settings = await loadAiSettings(admin);
+  if (!settings || settings.mode === "off") return { checked: 0, notified: 0 };
+  let query = admin
     .from("support_tickets")
     .select("id, telegram_chat_id, telegram_bot, telegram_user_id, ai_active, ai_handed_off")
     .eq("status", "open")
     .eq("source", "telegram")
-    .in("telegram_bot", ["horda", "hit"])
-    .limit(1000);
+    .in("telegram_bot", ["horda", "hit"]);
+  // В тестовом режиме смотрим только обращения тестовых аккаунтов.
+  if (settings.mode === "test") query = query.in("telegram_user_id", settings.test_telegram_ids);
+  // Сообщения старше суток не трогаем, поэтому достаточно свежих обращений.
+  const { data: tickets } = await query.order("updated_at", { ascending: false }).limit(2000);
 
   const list = (tickets ?? []) as Array<{
     id: string;
