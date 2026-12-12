@@ -231,3 +231,16 @@ export function chattingKeyboard(): ReplyMarkup {
 export function removeKeyboard(): ReplyMarkup {
   return { remove_keyboard: true };
 }
+
+// "печатает…" в чате (держится ~5 секунд).
+export async function tgSendChatAction(
+  bot: BotKey,
+  chatId: number,
+  action: "typing" = "typing",
+): Promise<void> {
+  try {
+    await tgCall(bot, "sendChatAction", { chat_id: chatId, action });
+  } catch {
+    /* ignore */
+  }
+}

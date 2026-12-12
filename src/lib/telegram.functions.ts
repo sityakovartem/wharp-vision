@@ -32,6 +32,17 @@ export const relayOperatorMessage = createServerFn({ method: "POST" })
     const { tgSendMessage, tgSendDocument } = await import("./telegram.server");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
+    // Оператор вступил в разговор — ИИ в этом обращении больше не отвечает.
+    await (supabaseAdmin as unknown as {
+      from: (t: string) => {
+        update: (v: unknown) => { eq: (c: string, v: unknown) => { eq: (c: string, v: unknown) => Promise<unknown> } };
+      };
+    })
+      .from("support_tickets")
+      .update({ ai_handed_off: true, ai_active: false, ai_handoff_reason: "Оператор вступил в разговор" })
+      .eq("id", ticket.id)
+      .eq("ai_active", true);
+
     if (data.body && data.body.trim()) {
       await tgSendMessage(bot, Number(ticket.telegram_chat_id), data.body);
     }
