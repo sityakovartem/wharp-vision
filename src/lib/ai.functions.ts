@@ -93,14 +93,14 @@ export const saveAiSettings = createServerFn({ method: "POST" })
       apiKey?: string;
       clearKey?: boolean;
     }) => {
-      const AI_MODELS = [
-        "anthropic/claude-haiku-5.5",
-        "anthropic/claude-sonnet-5.5",
-        "anthropic/claude-opus-5.5",
-      ];
       if (!["off", "test", "all"].includes(d?.mode)) throw new Error("Неверный режим");
-      if (!AI_MODELS.includes(d?.cheapModel) || !AI_MODELS.includes(d?.strongModel))
-        throw new Error("Неверная модель");
+      const MODEL_RE = /^~?[a-z0-9][a-z0-9._-]*\/[a-z0-9][a-z0-9.:_-]*$/i;
+      const cheapModel = String(d?.cheapModel ?? "").trim();
+      const strongModel = String(d?.strongModel ?? "").trim();
+      if (!MODEL_RE.test(cheapModel) || !MODEL_RE.test(strongModel))
+        throw new Error(
+          "Модель указывается так: компания/модель, например deepseek/deepseek-v4.1-flash",
+        );
       const ids = String(d?.testTelegramIds ?? "")
         .split(/[\s,;]+/)
         .filter(Boolean)
@@ -117,8 +117,8 @@ export const saveAiSettings = createServerFn({ method: "POST" })
       return {
         mode: d.mode as "off" | "test" | "all",
         ids,
-        cheapModel: d.cheapModel,
-        strongModel: d.strongModel,
+        cheapModel,
+        strongModel,
         knowledge: String(d?.knowledge ?? "").slice(0, 60_000),
         max,
         key,

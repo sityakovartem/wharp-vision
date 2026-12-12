@@ -36,9 +36,16 @@ const MODES: Array<{ value: AiSettingsView["mode"]; title: string; hint: string 
 ];
 
 const MODELS = [
-  { value: "anthropic/claude-haiku-5.5", title: "Claude Haiku 5.5 — самая дешёвая и быстрая" },
-  { value: "anthropic/claude-sonnet-5.5", title: "Claude Sonnet 5.5 — средняя" },
-  { value: "anthropic/claude-opus-5.5", title: "Claude Opus 5.5 — самая умная" },
+  {
+    value: "anthropic/claude-haiku-5.5",
+    title: "Claude Haiku 5.5 — $0.10 / $0.50, понимает скриншоты",
+  },
+  { value: "deepseek/deepseek-v4.1-flash", title: "DeepSeek V4.1 Flash — $0.05 / $0.48" },
+  { value: "z-ai/glm-5.3", title: "GLM 5.3 — $0.07 / $1.40, без картинок" },
+  { value: "qwen/qwen4-max", title: "Qwen 4 Max — $1.43 / $4.28, понимает скриншоты" },
+  { value: "moonshotai/kimi-k3.1-pro", title: "Kimi K3.1 Pro — $0.24 / $8.15" },
+  { value: "anthropic/claude-sonnet-5.5", title: "Claude Sonnet 5.5 — $2 / $10" },
+  { value: "anthropic/claude-opus-5.5", title: "Claude Opus 5.5 — $4 / $20, самая умная" },
 ];
 
 const ACTION_LABEL: Record<string, { text: string; cls: string }> = {
@@ -187,36 +194,35 @@ function AiSettingsPage() {
         </div>
         <p className="text-sm text-muted-foreground">
           Чтобы экономить, вопрос сначала разбирает дешёвая модель. Простые вопросы она решает сама,
-          а сложные передаёт умной модели.
+          а сложные передаёт умной модели. Выберите из списка или впишите любую модель с
+          openrouter.ai (цены за 1 млн токенов: вход / выход). Сравнить модели удобно в окне
+          «Проверить ИИ» ниже: там видно ответ и его стоимость.
         </p>
+        <datalist id="ai-models">
+          {MODELS.map((m) => (
+            <option key={m.value} value={m.value}>
+              {m.title}
+            </option>
+          ))}
+        </datalist>
         <div className="grid sm:grid-cols-2 gap-3">
           <div className="space-y-1">
             <label className="text-sm">Дешёвая модель (разбирает все вопросы)</label>
-            <select
-              className="w-full h-9 rounded-md border bg-background px-2 text-sm"
+            <Input
+              list="ai-models"
               value={s.cheapModel}
               onChange={(e) => setS({ ...s, cheapModel: e.target.value })}
-            >
-              {MODELS.map((m) => (
-                <option key={m.value} value={m.value}>
-                  {m.title}
-                </option>
-              ))}
-            </select>
+              placeholder="компания/модель"
+            />
           </div>
           <div className="space-y-1">
             <label className="text-sm">Умная модель (только сложные вопросы)</label>
-            <select
-              className="w-full h-9 rounded-md border bg-background px-2 text-sm"
+            <Input
+              list="ai-models"
               value={s.strongModel}
               onChange={(e) => setS({ ...s, strongModel: e.target.value })}
-            >
-              {MODELS.map((m) => (
-                <option key={m.value} value={m.value}>
-                  {m.title}
-                </option>
-              ))}
-            </select>
+              placeholder="компания/модель"
+            />
           </div>
           <div className="space-y-1">
             <label className="text-sm">Сколько раз ИИ отвечает в одном обращении</label>

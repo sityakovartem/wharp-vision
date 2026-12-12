@@ -40,15 +40,8 @@ export type Admin = {
 
 export const AI_PREFIX = "[ИИ] ";
 export const AI_OPERATOR_BUTTON = CALL_OPERATOR_BUTTON;
-export const AI_MODELS = [
-  "anthropic/claude-haiku-5.5",
-  "anthropic/claude-sonnet-5.5",
-  "anthropic/claude-opus-5.5",
-] as const;
 export const DEFAULT_CHEAP_MODEL = "anthropic/claude-haiku-5.5";
 export const DEFAULT_STRONG_MODEL = "anthropic/claude-opus-5.5";
-// Запасная модель, если основная у провайдера недоступна.
-const FALLBACK_MODEL = "anthropic/claude-sonnet-5.5";
 const OPENROUTER_URL = `${(process.env.OPENROUTER_BASE_URL || "https://openrouter.ai/api/v1").replace(/\/$/, "")}/chat/completions`;
 export type AiMode = "off" | "test" | "all";
 
@@ -427,6 +420,8 @@ async function callOpenRouter(apiKey: string, body: unknown): Promise<ChatRespon
 export async function askModel(params: {
   apiKey: string;
   model: string;
+  /** Запасная модель, если основная недоступна. */
+  fallbackModel?: string;
   effort: "low" | "medium" | "high";
   service: string;
   topic: string | null;
@@ -487,9 +482,10 @@ export async function askModel(params: {
 
   const response = await callOpenRouter(params.apiKey, {
     model: params.model,
-    models: Array.from(new Set([params.model, FALLBACK_MODEL])),
+    models: Array.from(new Set([params.model, params.fallbackModel ?? params.model])),
     max_tokens: 8000,
-    reasoning: { effort: params.effort },
+    // reasoning шлём только Claude: с require_parameters модели без этого параметра отсеялись бы.
+    ...(params.model.startsWith("anthropic/") ? { reasoning: { effort: params.effort } } : {}),
     messages: [
       { role: "system", content: buildSystem(serviceName, params.knowledge, params.quickReplies) },
       { role: "user", content },
@@ -498,7 +494,8 @@ export async function askModel(params: {
       type: "json_schema",
       json_schema: { name: "support_decision", strict: true, schema: OUTPUT_SCHEMA },
     },
-    provider: { require_parameters: true },
+    // Только провайдеры, которые поддерживают JSON-схему и не сохраняют/не обучаются на данных.
+    provider: { require_parameters: true, data_collection: "deny" },
   });
   const usedModel = response.model ?? params.model;
   const u = response.usage ?? {};
@@ -611,6 +608,22 @@ export async function askModel(params: {
   };
 }
 
+/** Не все модели понимают картинки: если с картинками не вышло, спрашиваем без них. */
+async function askWithImageFallback(params: Parameters<typeof askModel>[0]): Promise<AiDecision> {
+  try {
+    return await askModel(params);
+  } catch (err) {
+    if (
+      params.images?.length &&
+      err instanceof AiProviderError &&
+      (err.status === 400 || err.status === 404)
+    ) {
+      return askModel({ ...params, images: [] });
+    }
+    throw err;
+  }
+}
+
 /** Собирает контекст (быстрые ответы, похожие обращения, данные клиента) и спрашивает модели. */
 export async function decideForDialog(params: {
   admin: Admin;
@@ -667,7 +680,12 @@ export async function decideForDialog(params: {
   // 1. Дешёвая модель разбирает вопрос.
   let decision: AiDecision | null = null;
   try {
-    decision = await askModel({ ...base, model: cheap, effort: "low" });
+    decision = await askWithImageFallback({
+      ...base,
+      model: cheap,
+      fallbackModel: strong,
+      effort: "low",
+    });
     add(decision.usage);
     models.push(decision.model ?? cheap);
   } catch (err) {
@@ -682,7 +700,12 @@ export async function decideForDialog(params: {
 
   // 2. Сложный вопрос — сильная модель, её решение окончательное.
   if (!cheapIsEnough) {
-    decision = await askModel({ ...base, model: strong, effort: "medium" });
+    decision = await askWithImageFallback({
+      ...base,
+      model: strong,
+      fallbackModel: cheap,
+      effort: "medium",
+    });
     add(decision.usage);
     models.push(decision.model ?? strong);
   }
