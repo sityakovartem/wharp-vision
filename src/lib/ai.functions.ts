@@ -66,8 +66,8 @@ export const getAiSettings = createServerFn({ method: "GET" })
     return {
       mode: data?.mode ?? "off",
       testTelegramIds: ((data?.test_telegram_ids ?? []) as number[]).join(", "),
-      cheapModel: data?.cheap_model ?? "anthropic/claude-haiku-5.5",
-      strongModel: data?.strong_model ?? "anthropic/claude-opus-5.5",
+      cheapModel: data?.cheap_model ?? "deepseek/deepseek-v4.1-flash-1017",
+      strongModel: data?.strong_model ?? "z-ai/glm-5.3",
       hasKey: !!key,
       keyPreview: key ? `${key.slice(0, 10)}…${key.slice(-4)}` : null,
       knowledge: data?.knowledge ?? "",

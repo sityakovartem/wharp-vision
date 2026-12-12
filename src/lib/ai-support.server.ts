@@ -40,8 +40,8 @@ export type Admin = {
 
 export const AI_PREFIX = "[ИИ] ";
 export const AI_OPERATOR_BUTTON = CALL_OPERATOR_BUTTON;
-export const DEFAULT_CHEAP_MODEL = "anthropic/claude-haiku-5.5";
-export const DEFAULT_STRONG_MODEL = "anthropic/claude-opus-5.5";
+export const DEFAULT_CHEAP_MODEL = "deepseek/deepseek-v4.1-flash-1017";
+export const DEFAULT_STRONG_MODEL = "z-ai/glm-5.3";
 const OPENROUTER_URL = `${(process.env.OPENROUTER_BASE_URL || "https://openrouter.ai/api/v1").replace(/\/$/, "")}/chat/completions`;
 export type AiMode = "off" | "test" | "all";
 
@@ -494,8 +494,8 @@ export async function askModel(params: {
       type: "json_schema",
       json_schema: { name: "support_decision", strict: true, schema: OUTPUT_SCHEMA },
     },
-    // Только провайдеры, которые поддерживают JSON-схему и не сохраняют/не обучаются на данных.
-    provider: { require_parameters: true, data_collection: "deny" },
+    // Только провайдеры, которые поддерживают ответ по JSON-схеме.
+    provider: { require_parameters: true },
   });
   const usedModel = response.model ?? params.model;
   const u = response.usage ?? {};
