@@ -114,9 +114,9 @@ function AiSettingsPage() {
           <Sparkles className="h-5 w-5" /> ИИ-помощник в Telegram
         </h2>
         <p className="text-sm text-muted-foreground mt-1">
-          ИИ первым отвечает клиентам. Простые вопросы решает сам, под каждым ответом у клиента есть
-          кнопка «Позвать оператора». Сложные и непонятные обращения передаёт сотрудникам. Если
-          оператор написал в обращение сам, ИИ в нём больше не отвечает.
+          ИИ первым отвечает клиентам. Простые вопросы решает сам, внизу чата у клиента есть кнопка
+          «Позвать оператора» (рядом с «Закрыть обращение»). Сложные и непонятные обращения передаёт
+          сотрудникам. Если оператор написал в обращение сам, ИИ в нём больше не отвечает.
         </p>
         <div className="flex flex-wrap gap-2 mt-3 text-xs">
           <Badge variant="secondary">Сейчас ведёт ИИ: {s.stats.aiActive}</Badge>
@@ -261,7 +261,7 @@ function AiPlayground({ hasKey }: { hasKey: boolean }) {
       const r = await preview({ data: { service, topic, messages: next } });
       setLast(r);
       if (r.ok && r.action === "answer")
-        setChat([...next, { sender: "operator", body: r.clientSees.split("\n\n[кнопка")[0] }]);
+        setChat([...next, { sender: "operator", body: r.clientSees }]);
     } catch (e) {
       setLast({ ok: false, error: e instanceof Error ? e.message : String(e) });
     } finally {

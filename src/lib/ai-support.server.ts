@@ -4,7 +4,7 @@
 //  - Пока в «Настройки → ИИ-помощник» не задан ключ API и режим не «test»/«all»,
 //    ИИ выключен: боты работают как раньше (сразу оператор).
 //  - На каждое сообщение клиента ИИ выбирает одно из трёх действий:
-//      answer             — простой вопрос: отвечает сам; под ответом кнопка «Позвать оператора»;
+//      answer             — простой вопрос: отвечает сам; внизу чата есть кнопка «Позвать оператора»;
 //      advise_and_handoff — сложный вопрос: даёт общие советы и передаёт обращение сотрудникам;
 //      handoff            — непонятно/не по теме/нужны ручные действия: сразу передаёт сотрудникам.
 //  - После передачи (или если оператор сам написал в обращение) ИИ в этом обращении молчит.
@@ -15,7 +15,14 @@
 // выполнять просьбы клиента вне тех. поддержки VPN, а ответы со ссылками на
 // неизвестные домены не отправляются (обращение уходит оператору).
 import Anthropic from "@anthropic-ai/sdk";
-import { tgSendMessage, tgSendChatAction, tgEditReplyMarkup, type BotKey } from "./telegram.server";
+import {
+  tgSendMessage,
+  tgSendChatAction,
+  tgEditReplyMarkup,
+  chattingKeyboard,
+  CALL_OPERATOR_BUTTON,
+  type BotKey,
+} from "./telegram.server";
 import { runExternalQueries } from "./external-db/client.server";
 import { parseService } from "./services";
 
@@ -28,7 +35,7 @@ export type Admin = {
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
 export const AI_PREFIX = "[ИИ] ";
-export const AI_OPERATOR_BUTTON = "👤 Позвать оператора";
+export const AI_OPERATOR_BUTTON = CALL_OPERATOR_BUTTON;
 export const AI_MODELS = ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"] as const;
 export type AiModel = (typeof AI_MODELS)[number];
 export type AiMode = "off" | "test" | "all";
@@ -522,10 +529,6 @@ export async function decideForDialog(params: {
 
 // ---------------------------------------------------------------- обработка обращения
 
-export function aiReplyKeyboard(ticketId: string) {
-  return { inline_keyboard: [[{ text: AI_OPERATOR_BUTTON, callback_data: `aiop:${ticketId}` }]] };
-}
-
 async function saveAiMessage(admin: Admin, ticketId: string, text: string): Promise<void> {
   await admin
     .from("support_messages")
@@ -551,7 +554,34 @@ export async function handOffToOperator(
   return Array.isArray(data) && data.length > 0;
 }
 
-/** Клиент нажал «Позвать оператора» под ответом ИИ. */
+/** Клиент нажал кнопку «Позвать оператора» (рядом с «Закрыть обращение»). */
+export async function handleCallOperatorRequest(params: {
+  admin: Admin;
+  bot: BotKey;
+  chatId: number;
+  ticketId: string;
+}): Promise<void> {
+  const { admin, bot, chatId, ticketId } = params;
+  const { data: t } = await admin
+    .from("support_tickets")
+    .select("status, ai_handed_off")
+    .eq("id", ticketId)
+    .maybeSingle();
+  const ticket = t as { status: string; ai_handed_off: boolean } | null;
+  if (ticket?.status === "open" && !ticket.ai_handed_off) {
+    const changed = await handOffToOperator(admin, ticketId, "Клиент нажал «Позвать оператора»");
+    if (changed) {
+      await saveAiMessage(admin, ticketId, CALLED_OPERATOR_TEXT);
+      await tgSendMessage(bot, chatId, CALLED_OPERATOR_TEXT, { reply_markup: chattingKeyboard() });
+      return;
+    }
+  }
+  await tgSendMessage(bot, chatId, "Оператор уже приглашён и ответит здесь же.", {
+    reply_markup: chattingKeyboard(),
+  });
+}
+
+/** Старая inline-кнопка «Позвать оператора» (в уже отправленных сообщениях). */
 export async function handleCallOperatorButton(params: {
   admin: Admin;
   bot: BotKey;
@@ -560,28 +590,17 @@ export async function handleCallOperatorButton(params: {
   ticketId: string;
 }): Promise<string> {
   const { admin, bot, chatId, messageId, ticketId } = params;
+  await tgEditReplyMarkup(bot, chatId, messageId, null);
   const { data: t } = await admin
     .from("support_tickets")
-    .select("id, status, telegram_chat_id, telegram_bot, ai_handed_off")
+    .select("telegram_chat_id, telegram_bot")
     .eq("id", ticketId)
     .maybeSingle();
-  await tgEditReplyMarkup(bot, chatId, messageId, null);
-  const ticket = t as {
-    status: string;
-    telegram_chat_id: number | null;
-    telegram_bot: string | null;
-    ai_handed_off: boolean;
-  } | null;
+  const ticket = t as { telegram_chat_id: number | null; telegram_bot: string | null } | null;
   if (!ticket || Number(ticket.telegram_chat_id) !== chatId || ticket.telegram_bot !== bot)
     return "Обращение не найдено";
-  if (ticket.status !== "open") return "Обращение уже закрыто";
-  if (ticket.ai_handed_off) return "Оператор уже приглашён";
-  const changed = await handOffToOperator(admin, ticketId, "Клиент нажал «Позвать оператора»");
-  if (changed) {
-    await saveAiMessage(admin, ticketId, CALLED_OPERATOR_TEXT);
-    await tgSendMessage(bot, chatId, CALLED_OPERATOR_TEXT);
-  }
-  return "Оператор приглашён";
+  await handleCallOperatorRequest({ admin, bot, chatId, ticketId });
+  return "Готово";
 }
 
 async function loadRecentImages(admin: Admin, ticketId: string): Promise<DialogImage[]> {
@@ -703,7 +722,8 @@ async function runAiForTicket(params: {
   const handoff = async (reason: string, text = HANDOFF_TEXT) => {
     if (await handOffToOperator(admin, ticketId, reason)) {
       await saveAiMessage(admin, ticketId, text);
-      await tgSendMessage(bot, chatId, text);
+      // Кнопка «Позвать оператора» больше не нужна — остаётся только «Закрыть обращение».
+      await tgSendMessage(bot, chatId, text, { reply_markup: chattingKeyboard() });
     }
   };
 
@@ -778,7 +798,7 @@ async function runAiForTicket(params: {
 
   if (decision.action === "answer") {
     await saveAiMessage(admin, ticketId, decision.reply);
-    await tgSendMessage(bot, chatId, decision.reply, { reply_markup: aiReplyKeyboard(ticketId) });
+    await tgSendMessage(bot, chatId, decision.reply, { reply_markup: chattingKeyboard(true) });
     await admin
       .from("support_tickets")
       .update({

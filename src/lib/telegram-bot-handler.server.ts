@@ -16,7 +16,13 @@ import {
   type BotKey,
 } from "./telegram.server";
 import { TOPICS } from "./topics";
-import { isAiEnabledFor, scheduleAiReply, handleCallOperatorButton } from "./ai-support.server";
+import {
+  isAiEnabledFor,
+  scheduleAiReply,
+  handleCallOperatorButton,
+  handleCallOperatorRequest,
+} from "./ai-support.server";
+import { CALL_OPERATOR_BUTTON } from "./telegram.server";
 
 const CLOSE_BUTTON = "❌ Закрыть обращение";
 
@@ -363,6 +369,18 @@ async function handleMessage(
     return;
   }
 
+  if (text === CALL_OPERATOR_BUTTON) {
+    const open = await findOpenTicket(admin, bot, chatId);
+    if (open) {
+      await handleCallOperatorRequest({ admin, bot, chatId, ticketId: open.id });
+    } else {
+      await tgSendMessage(bot, chatId, "Нет открытых обращений. Нажмите /start, чтобы создать новое.", {
+        reply_markup: removeKeyboard(),
+      });
+    }
+    return;
+  }
+
   const session = await getSession(admin, bot, chatId);
   const state = session?.state ?? "idle";
 
@@ -479,8 +497,8 @@ async function handleMessage(
       await tgSendMessage(
         bot,
         chatId,
-        "✅ Обращение создано. Сейчас отвечу. Кнопкой ниже вы можете закрыть обращение в любой момент.",
-        { reply_markup: chattingKeyboard() },
+        "✅ Обращение создано. Сейчас отвечу. Если нужен человек — нажмите «👤 Позвать оператора» внизу.",
+        { reply_markup: chattingKeyboard(true) },
       );
       scheduleAiReply({
         admin,

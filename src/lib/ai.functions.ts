@@ -206,7 +206,7 @@ export const previewAiReply = createServerFn({ method: "POST" })
       });
       const clientSees =
         d.action === "answer"
-          ? `${d.reply}\n\n[кнопка «${ai.AI_OPERATOR_BUTTON}»]`
+          ? d.reply
           : d.action === "advise_and_handoff"
             ? `${d.reply}\n\nЯ также передал ваше обращение специалисту поддержки — он ответит здесь же.`
             : "Передаю ваше обращение специалисту поддержки — он ответит здесь же. Пожалуйста, оставайтесь в этом чате.";

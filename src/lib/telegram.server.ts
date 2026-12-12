@@ -219,10 +219,15 @@ export function ratingKeyboard(ticketId: string): ReplyMarkup {
   };
 }
 
+export const CALL_OPERATOR_BUTTON = "👤 Позвать оператора";
+
 // Persistent reply keyboard with a "close ticket" button — shown while chatting.
-export function chattingKeyboard(): ReplyMarkup {
+// While the AI is answering, it also has a "call operator" button.
+export function chattingKeyboard(withOperatorButton = false): ReplyMarkup {
   return {
-    keyboard: [[{ text: "❌ Закрыть обращение" }]],
+    keyboard: withOperatorButton
+      ? [[{ text: CALL_OPERATOR_BUTTON }], [{ text: "❌ Закрыть обращение" }]]
+      : [[{ text: "❌ Закрыть обращение" }]],
     resize_keyboard: true,
     is_persistent: true,
   };
