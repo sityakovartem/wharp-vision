@@ -36,9 +36,17 @@ const MODES: Array<{ value: AiSettingsView["mode"]; title: string; hint: string 
 ];
 
 const MODELS = [
-  { value: "claude-opus-5-5", title: "Claude Opus 5.5 — самая умная (рекомендуется)" },
-  { value: "claude-sonnet-5-5", title: "Claude Sonnet 5.5 — дешевле в 2 раза" },
-  { value: "claude-haiku-5-5", title: "Claude Haiku 5.5 — самая дешёвая и быстрая" },
+  {
+    value: "deepseek/deepseek-v4.1-flash-1017",
+    title: "DeepSeek V4.1 Flash — $0.03 / $0.26 (самая дешёвая)",
+  },
+  { value: "z-ai/glm-5.3-flash", title: "GLM 5.3 Flash — $0.04 / $0.08" },
+  { value: "z-ai/glm-5.3", title: "GLM 5.3 — $0.07 / $1.40, без картинок" },
+  { value: "anthropic/claude-haiku-5.5", title: "Claude Haiku 5.5 — $0.10 / $0.50" },
+  { value: "moonshotai/kimi-k3.1-pro", title: "Kimi K3.1 Pro — $0.24 / $8.15" },
+  { value: "qwen/qwen4-max", title: "Qwen 4 Max — $1.43 / $4.28" },
+  { value: "anthropic/claude-sonnet-5.5", title: "Claude Sonnet 5.5 — $2 / $10" },
+  { value: "anthropic/claude-opus-5.5", title: "Claude Opus 5.5 — $4 / $20, самая умная" },
 ];
 
 const ACTION_LABEL: Record<string, { text: string; cls: string }> = {
@@ -82,7 +90,8 @@ function AiSettingsPage() {
         data: {
           mode: s.mode,
           testTelegramIds: s.testTelegramIds,
-          model: s.model,
+          cheapModel: s.cheapModel,
+          strongModel: s.strongModel,
           knowledge: s.knowledge,
           maxAiReplies: s.maxAiReplies,
           apiKey: apiKey.trim() || undefined,
@@ -154,7 +163,7 @@ function AiSettingsPage() {
       </section>
 
       <section className="rounded-xl border p-4 space-y-3">
-        <h3 className="font-medium">Ключ API Claude</h3>
+        <h3 className="font-medium">Ключ OpenRouter</h3>
         <p className="text-sm text-muted-foreground">
           {s.hasKey ? (
             <>
@@ -170,7 +179,7 @@ function AiSettingsPage() {
             autoComplete="off"
             value={apiKey}
             onChange={(e) => setApiKey(e.target.value)}
-            placeholder="sk-ant-api03-…"
+            placeholder="sk-or-v1-…"
           />
           {s.hasKey && (
             <Button
@@ -184,20 +193,37 @@ function AiSettingsPage() {
             </Button>
           )}
         </div>
+        <p className="text-sm text-muted-foreground">
+          Чтобы экономить, вопрос сначала разбирает дешёвая модель. Простые вопросы она решает сама,
+          а сложные передаёт умной модели. Выберите из списка или впишите любую модель с
+          openrouter.ai (цены за 1 млн токенов: вход / выход). Сравнить модели удобно в окне
+          «Проверить ИИ» ниже: там видно ответ и его стоимость.
+        </p>
+        <datalist id="ai-models">
+          {MODELS.map((m) => (
+            <option key={m.value} value={m.value}>
+              {m.title}
+            </option>
+          ))}
+        </datalist>
         <div className="grid sm:grid-cols-2 gap-3">
           <div className="space-y-1">
-            <label className="text-sm">Модель</label>
-            <select
-              className="w-full h-9 rounded-md border bg-background px-2 text-sm"
-              value={s.model}
-              onChange={(e) => setS({ ...s, model: e.target.value })}
-            >
-              {MODELS.map((m) => (
-                <option key={m.value} value={m.value}>
-                  {m.title}
-                </option>
-              ))}
-            </select>
+            <label className="text-sm">Дешёвая модель (разбирает все вопросы)</label>
+            <Input
+              list="ai-models"
+              value={s.cheapModel}
+              onChange={(e) => setS({ ...s, cheapModel: e.target.value })}
+              placeholder="компания/модель"
+            />
+          </div>
+          <div className="space-y-1">
+            <label className="text-sm">Умная модель (только сложные вопросы)</label>
+            <Input
+              list="ai-models"
+              value={s.strongModel}
+              onChange={(e) => setS({ ...s, strongModel: e.target.value })}
+              placeholder="компания/модель"
+            />
           </div>
           <div className="space-y-1">
             <label className="text-sm">Сколько раз ИИ отвечает в одном обращении</label>
@@ -355,8 +381,8 @@ function AiPlayground({ hasKey }: { hasKey: boolean }) {
                 <br />
                 Время: {last.seconds} с · быстрых ответов в базе: {last.context.quickReplies} ·
                 похожих обращений найдено: {last.context.similarTickets}
-                {last.usage &&
-                  ` · токены: ${last.usage.input + last.usage.cacheRead + last.usage.cacheWrite} вход / ${last.usage.output} выход`}
+                {last.model && ` · модели: ${last.model}`}
+                {last.usage && ` · стоимость: $${last.usage.cost.toFixed(4)}`}
               </div>
             </>
           ) : (
