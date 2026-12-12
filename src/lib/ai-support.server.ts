@@ -201,7 +201,9 @@ async function loadSimilarTickets(
       if (!body || body.startsWith(AI_PREFIX.trim())) continue;
       const arr = byTicket.get(m.ticket_id) ?? [];
       if (arr.length >= 10) continue;
-      arr.push(`${m.sender === "operator" ? "Оператор" : "Клиент"}: ${body.slice(0, 600)}`);
+      arr.push(
+        `${m.sender === "operator" ? "Оператор" : "Клиент"}: ${scrubSensitive(body.slice(0, 600))}`,
+      );
       byTicket.set(m.ticket_id, arr);
     }
     return ids
@@ -215,6 +217,45 @@ async function loadSimilarTickets(
   }
 }
 
+const HIDDEN_CLIENT_LABELS = new Set([
+  "ID клиента",
+  "Email",
+  "Провайдер",
+  "UUID",
+  "Подписка",
+  "От",
+  "Кому",
+  "Транзакция",
+]);
+const HIDDEN_CLIENT_KEYS = new Set([
+  "id",
+  "email",
+  "provider_user_id",
+  "uuid",
+  "subscription_url",
+  "from_client_id",
+  "to_client_id",
+  "transaction_id",
+]);
+
+/**
+ * Вырезает из текста то, что модели видеть не нужно: ключи и ссылки-подписки VPN,
+ * email, телефоны, номера карт, UUID и длинные токены.
+ */
+export function scrubSensitive(text: string): string {
+  return text
+    .replace(
+      /\b(?:vless|vmess|ss|ssr|trojan|hysteria2?|hy2|tuic|wireguard|wg|socks5?):\/\/\S+/gi,
+      "[ключ скрыт]",
+    )
+    .replace(/https?:\/\/\S*?[A-Za-z0-9_-]{16,}\S*/g, "[ссылка скрыта]")
+    .replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, "[email скрыт]")
+    .replace(/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi, "[id скрыт]")
+    .replace(/\b(?:\d[ -]?){13,19}\b/g, "[номер скрыт]")
+    .replace(/(?:\+7|\b8)[\s(-]*\d{3}[\s)-]*\d{3}[\s-]*\d{2}[\s-]*\d{2}\b/g, "[телефон скрыт]")
+    .replace(/\b[A-Za-z0-9+/_-]{32,}={0,2}/g, "[токен скрыт]");
+}
+
 async function loadClientData(service: string, telegramUserId?: number | null): Promise<string> {
   if (!telegramUserId) return "Нет данных.";
   try {
@@ -224,7 +265,19 @@ async function loadClientData(service: string, telegramUserId?: number | null): 
       "summary",
     );
     if (!configured || results.length === 0) return "Нет данных.";
-    return JSON.stringify(results).slice(0, 3000);
+    // Модели не нужны идентификаторы и доступы клиента — не отправляем их.
+    const cleaned = results.map((r) =>
+      r.layout === "kv"
+        ? { ...r, fields: r.fields.filter((f) => !HIDDEN_CLIENT_LABELS.has(f.label)) }
+        : {
+            ...r,
+            columns: r.columns.filter((c) => !HIDDEN_CLIENT_KEYS.has(c.key)),
+            rows: r.rows.map((row) =>
+              Object.fromEntries(Object.entries(row).filter(([k]) => !HIDDEN_CLIENT_KEYS.has(k))),
+            ),
+          },
+    );
+    return scrubSensitive(JSON.stringify(cleaned)).slice(0, 3000);
   } catch {
     return "Не удалось получить данные.";
   }
@@ -444,7 +497,8 @@ export async function askModel(params: {
             ? "assistant"
             : "operator";
       const body = m.sender === "operator" ? m.body.replace(/^\[ИИ\]\s*/, "") : m.body;
-      return `<message from="${who}">\n${escapeData(body.slice(0, 3000))}\n</message>`;
+      const safe = who === "client" ? scrubSensitive(body.slice(0, 3000)) : body.slice(0, 3000);
+      return `<message from="${who}">\n${escapeData(safe)}\n</message>`;
     })
     .join("\n");
 
@@ -571,9 +625,8 @@ export async function askModel(params: {
 
   // Ссылки только на домены, которые есть в материалах поддержки.
   const allowedHosts = new Set(
-    hostsIn(
-      [params.knowledge, params.quickReplies, params.similarTickets, params.clientData].join("\n"),
-    ),
+    // Только из базы знаний и быстрых ответов — не из чужих обращений и данных клиента.
+    hostsIn([params.knowledge, params.quickReplies].join("\n")),
   );
   const unknownHosts = hostsIn(reply).filter((h) => !allowedHosts.has(h));
   if (unknownHosts.length > 0) {
