@@ -63,6 +63,7 @@ function AiSettingsPage() {
   const save = useServerFn(saveAiSettings);
   const [s, setS] = useState<AiSettingsView | null>(null);
   const [apiKey, setApiKey] = useState("");
+  const [pilotInput, setPilotInput] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
@@ -96,10 +97,12 @@ function AiSettingsPage() {
           maxAiReplies: s.maxAiReplies,
           apiKey: apiKey.trim() || undefined,
           clearKey: opts.clearKey,
+          pilotRemaining: pilotInput ?? undefined,
         },
       });
       toast.success("Сохранено");
       setApiKey("");
+      setPilotInput(null);
       await load();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Ошибка");
@@ -159,6 +162,24 @@ function AiSettingsPage() {
             onChange={(e) => setS({ ...s, testTelegramIds: e.target.value })}
             placeholder="506205358"
           />
+        </div>
+        <div className="space-y-1">
+          <label className="text-sm">
+            Пилот на реальных клиентах: ИИ берёт следующие N новых обращений (в тестовом режиме)
+          </label>
+          <div className="flex items-center gap-3">
+            <Input
+              type="number"
+              min={0}
+              max={500}
+              className="w-28"
+              value={pilotInput ?? s.pilotRemaining}
+              onChange={(e) => setPilotInput(Number(e.target.value))}
+            />
+            <span className="text-sm text-muted-foreground">
+              Осталось мест: {s.pilotRemaining}. Уже в пилоте: {s.stats.pilotTickets} обращ.
+            </span>
+          </div>
         </div>
       </section>
 

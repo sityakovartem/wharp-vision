@@ -141,6 +141,39 @@ export async function isAiEnabledFor(
   return typeof telegramUserId === "number" && s.test_telegram_ids.includes(telegramUserId);
 }
 
+/**
+ * Отвечает ли ИИ в этом обращении: клиент в тестовом списке / режим «все»,
+ * или обращение попало в пилот (ai_pilot) и ИИ не выключен.
+ */
+export async function isAiEnabledForTicket(
+  admin: Admin,
+  telegramUserId: number | null | undefined,
+  ticketId: string,
+): Promise<boolean> {
+  if (await isAiEnabledFor(admin, telegramUserId)) return true;
+  const s = await loadAiSettings(admin);
+  if (!s || s.mode === "off" || !resolveApiKey(s)) return false;
+  const { data } = await admin
+    .from("support_tickets")
+    .select("ai_pilot")
+    .eq("id", ticketId)
+    .maybeSingle();
+  return !!(data as { ai_pilot?: boolean } | null)?.ai_pilot;
+}
+
+/** Новое обращение: занять место в пилоте «ИИ берёт следующие N обращений», если оно есть. */
+export async function claimAiPilotSlot(admin: Admin, ticketId: string): Promise<boolean> {
+  const s = await loadAiSettings(admin);
+  if (!s || s.mode !== "test" || !resolveApiKey(s) || !admin.rpc) return false;
+  const { data, error } = await admin.rpc("ai_claim_pilot", { p_ticket: ticketId });
+  if (error) {
+    console.error("[ai] pilot claim error", error.message);
+    return false;
+  }
+  if (data === true) console.log(`[ai] pilot ticket=${ticketId}`);
+  return data === true;
+}
+
 // ---------------------------------------------------------------- контекст
 
 const OPERATOR_REQUEST_RE =
@@ -1059,7 +1092,7 @@ async function runAiForTicket(params: {
   await new Promise((r) => setTimeout(r, DEBOUNCE_MS));
 
   const settings = await loadAiSettings(admin);
-  if (!settings || !(await isAiEnabledFor(admin, params.telegramUserId))) return;
+  if (!settings || !(await isAiEnabledForTicket(admin, params.telegramUserId, ticketId))) return;
 
   const { data: ticketRow } = await admin
     .from("support_tickets")

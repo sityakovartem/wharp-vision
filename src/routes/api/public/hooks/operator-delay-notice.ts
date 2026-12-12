@@ -9,7 +9,7 @@ const DELAY_MAX_MS = 24 * 60 * 60 * 1000;
 async function run(): Promise<{ checked: number; notified: number }> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { tgSendMessage, chattingKeyboard, isBotKey } = await import("@/lib/telegram.server");
-  const { isAiEnabledFor, loadAiSettings, OPERATOR_DELAY_TEXT, AI_PREFIX } =
+  const { isAiEnabledForTicket, loadAiSettings, OPERATOR_DELAY_TEXT, AI_PREFIX } =
     await import("@/lib/ai-support.server");
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const admin = supabaseAdmin as any;
@@ -22,8 +22,11 @@ async function run(): Promise<{ checked: number; notified: number }> {
     .eq("status", "open")
     .eq("source", "telegram")
     .in("telegram_bot", ["horda", "hit"]);
-  // В тестовом режиме смотрим только обращения тестовых аккаунтов.
-  if (settings.mode === "test") query = query.in("telegram_user_id", settings.test_telegram_ids);
+  // В тестовом режиме смотрим только обращения тестовых аккаунтов и пилотные.
+  if (settings.mode === "test") {
+    const ids = settings.test_telegram_ids.length ? settings.test_telegram_ids.join(",") : "0";
+    query = query.or(`telegram_user_id.in.(${ids}),ai_pilot.eq.true`);
+  }
   // Сообщения старше суток не трогаем, поэтому достаточно свежих обращений.
   const { data: tickets } = await query.order("updated_at", { ascending: false }).limit(2000);
 
@@ -41,7 +44,7 @@ async function run(): Promise<{ checked: number; notified: number }> {
     if (!t.telegram_chat_id || !isBotKey(t.telegram_bot)) continue;
     // ИИ сам ведёт диалог — это не «ожидание сотрудника».
     if (t.ai_active && !t.ai_handed_off) continue;
-    if (!(await isAiEnabledFor(admin, t.telegram_user_id))) continue;
+    if (!(await isAiEnabledForTicket(admin, t.telegram_user_id, t.id))) continue;
 
     const { data: last } = await admin
       .from("support_messages")
