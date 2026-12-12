@@ -1051,7 +1051,10 @@ async function runAfterHandoff(p: {
   }
   clearInterval(typing);
   if (d.summary) {
-    await admin.from("support_tickets").update({ ai_summary: d.summary }).eq("id", ticketId);
+    await admin
+      .from("support_tickets")
+      .update({ ai_summary: personalizePaymentLinks(d.summary, bot, p.telegramUserId) })
+      .eq("id", ticketId);
   }
   // Сотрудник мог открыть обращение или ответить, пока модель думала.
   const { data: f } = await admin
@@ -1210,21 +1213,27 @@ async function runAiForTicket(params: {
   clearInterval(typing);
 
   if (decision.summary) {
-    await admin.from("support_tickets").update({ ai_summary: decision.summary }).eq("id", ticketId);
+    await admin
+      .from("support_tickets")
+      .update({
+        ai_summary: personalizePaymentLinks(decision.summary, bot, params.telegramUserId),
+      })
+      .eq("id", ticketId);
   }
 
   // Перед отправкой ещё раз проверяем: не вмешался ли оператор и не пришло ли новое сообщение.
   const { data: fresh } = await admin
     .from("support_tickets")
-    .select("status, ai_handed_off")
+    .select("status, ai_handed_off, ai_active")
     .eq("id", ticketId)
     .maybeSingle();
-  if (
-    !fresh ||
-    (fresh as { status: string }).status !== "open" ||
-    (fresh as { ai_handed_off: boolean }).ai_handed_off
-  )
-    return;
+  const fr = fresh as { status: string; ai_handed_off: boolean; ai_active: boolean } | null;
+  if (!fr || fr.status !== "open") return;
+  // Клиент нажал «Позвать оператора», пока ИИ готовил ответ. Сотрудник ещё не открыл
+  // обращение — готовый ответ всё равно полезен (например, ссылка на оплату): отправляем его
+  // с припиской, что специалист тоже ответит.
+  const lateHandoff = fr.ai_handed_off;
+  if (lateHandoff && !fr.ai_active) return;
   const { data: freshOps } = await admin
     .from("support_messages")
     .select("sender, body")
@@ -1233,6 +1242,23 @@ async function runAiForTicket(params: {
     .not("body", "like", "[ИИ]%")
     .limit(1);
   if (operatorWrote((freshOps ?? []) as Array<{ sender: string; body: string }>)) return;
+
+  if (lateHandoff) {
+    const advice = stripHandoffTail(decision.reply ?? "");
+    if (decision.action === "handoff" || !advice) return;
+    const text = personalizePaymentLinks(
+      `${advice}${AFTER_HANDOFF_SUFFIX}`,
+      bot,
+      params.telegramUserId,
+    );
+    await saveAiMessage(admin, ticketId, text);
+    await tgSendMessage(bot, chatId, text, { reply_markup: chattingKeyboard() });
+    await admin
+      .from("support_tickets")
+      .update({ ai_replies: (ticket.ai_replies ?? 0) + 1, updated_at: new Date().toISOString() })
+      .eq("id", ticketId);
+    return;
+  }
 
   if (decision.action === "answer") {
     const reply = personalizePaymentLinks(decision.reply, bot, params.telegramUserId);
