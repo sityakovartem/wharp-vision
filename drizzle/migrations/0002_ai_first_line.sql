@@ -31,7 +31,9 @@ ALTER TABLE public.support_tickets
   ADD COLUMN IF NOT EXISTS ai_operator_requests integer NOT NULL DEFAULT 0,
   -- true, пока обращение ведёт ИИ (до передачи оператору).
   ADD COLUMN IF NOT EXISTS ai_active boolean NOT NULL DEFAULT false,
-  ADD COLUMN IF NOT EXISTS ai_replies integer NOT NULL DEFAULT 0;
+  ADD COLUMN IF NOT EXISTS ai_replies integer NOT NULL DEFAULT 0,
+  -- Краткая выдержка от ИИ для оператора: что уже обсудили с клиентом.
+  ADD COLUMN IF NOT EXISTS ai_summary text;
 
 -- 3. Полнотекстовый поиск по сообщениям клиентов (для поиска похожих решённых обращений).
 CREATE INDEX IF NOT EXISTS support_messages_user_body_fts

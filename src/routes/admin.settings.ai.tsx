@@ -345,6 +345,12 @@ function AiPlayground({ hasKey }: { hasKey: boolean }) {
                 </div>
               )}
               <div className="text-xs text-muted-foreground">
+                {last.summary && (
+                  <>
+                    Выдержка для оператора: {last.summary}
+                    <br />
+                  </>
+                )}
                 Причина для сотрудников: {last.reason}
                 <br />
                 Время: {last.seconds} с · быстрых ответов в базе: {last.context.quickReplies} ·

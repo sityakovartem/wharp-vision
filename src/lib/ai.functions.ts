@@ -144,6 +144,7 @@ export type AiPreviewResult =
       action: "answer" | "advise_and_handoff" | "handoff";
       clientSees: string;
       reason: string;
+      summary: string;
       seconds: number;
       model: string | null;
       usage: { input: number; output: number; cacheRead: number; cacheWrite: number } | null;
@@ -186,6 +187,7 @@ export const previewAiReply = createServerFn({ method: "POST" })
         clientSees:
           "Передаю ваше обращение специалисту поддержки — он ответит здесь же. Пожалуйста, оставайтесь в этом чате.",
         reason: "Клиент попросил оператора (сработало без ИИ)",
+        summary: "",
         seconds: 0,
         model: null,
         usage: null,
@@ -215,6 +217,7 @@ export const previewAiReply = createServerFn({ method: "POST" })
         action: d.action,
         clientSees,
         reason: d.reason,
+        summary: d.summary,
         seconds: Math.round((Date.now() - started) / 100) / 10,
         model: d.model ?? null,
         usage: d.usage ?? null,
