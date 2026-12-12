@@ -18,6 +18,8 @@ import {
 import { TOPICS } from "./topics";
 import {
   isAiEnabledFor,
+  isAiEnabledForTicket,
+  claimAiPilotSlot,
   scheduleAiReply,
   handleCallOperatorButton,
   handleCallOperatorRequest,
@@ -88,7 +90,6 @@ type Session = {
   rated_ticket_id: string | null;
   start_param: string | null;
 };
-
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Admin = { from: (t: string) => any };
@@ -163,7 +164,6 @@ async function setSession(
   await admin.from("telegram_sessions").upsert(row, { onConflict: "chat_id,bot" });
 }
 
-
 async function findOpenTicket(
   admin: Admin,
   bot: BotKey,
@@ -180,9 +180,6 @@ async function findOpenTicket(
     .maybeSingle();
   return (data as { id: string } | null) ?? null;
 }
-
-
-
 
 async function startFlow(admin: Admin, bot: BotKey, chatId: number): Promise<void> {
   await setSession(admin, bot, chatId, { state: "awaiting_topic" });
@@ -253,9 +250,17 @@ function extractMedia(msg: TgMessage): ExtractedMedia | null {
       mime_hint: msg.audio.mime_type || "audio/mpeg",
     };
   if (msg.video_note)
-    return { file_id: msg.video_note.file_id, suggested_name: "video_note.mp4", mime_hint: "video/mp4" };
+    return {
+      file_id: msg.video_note.file_id,
+      suggested_name: "video_note.mp4",
+      mime_hint: "video/mp4",
+    };
   if (msg.sticker)
-    return { file_id: msg.sticker.file_id, suggested_name: "sticker.webp", mime_hint: "image/webp" };
+    return {
+      file_id: msg.sticker.file_id,
+      suggested_name: "sticker.webp",
+      mime_hint: "image/webp",
+    };
   return null;
 }
 
@@ -277,18 +282,20 @@ async function uploadTgMedia(
       : null;
     const ext = (extFromName || extFromPath || "bin").toLowerCase();
     const objectPath = `${ticketId}/${crypto.randomUUID()}.${ext}`;
-    const bucket = (admin as unknown as {
-      storage: {
-        from: (b: string) => {
-          upload: (
-            p: string,
-            data: ArrayBuffer | Uint8Array | Blob,
-            o?: { contentType?: string; upsert?: boolean },
-          ) => Promise<{ error: unknown }>;
-          getPublicUrl: (p: string) => { data: { publicUrl: string } };
+    const bucket = (
+      admin as unknown as {
+        storage: {
+          from: (b: string) => {
+            upload: (
+              p: string,
+              data: ArrayBuffer | Uint8Array | Blob,
+              o?: { contentType?: string; upsert?: boolean },
+            ) => Promise<{ error: unknown }>;
+            getPublicUrl: (p: string) => { data: { publicUrl: string } };
+          };
         };
-      };
-    }).storage.from("support-attachments");
+      }
+    ).storage.from("support-attachments");
     const { error: upErr } = await bucket.upload(objectPath, new Uint8Array(downloaded.bytes), {
       contentType,
       upsert: false,
@@ -310,7 +317,6 @@ async function uploadTgMedia(
     return null;
   }
 }
-
 
 async function handleMessage(
   admin: Admin,
@@ -340,14 +346,17 @@ async function handleMessage(
     return;
   }
 
-
-
   if (isClose) {
     const open = await findOpenTicket(admin, bot, chatId);
     if (open) {
       await admin
         .from("support_tickets")
-        .update({ status: "closed", closed_at: new Date().toISOString(), closed_by_kind: "client", closed_by_user_id: null })
+        .update({
+          status: "closed",
+          closed_at: new Date().toISOString(),
+          closed_by_kind: "client",
+          closed_by_user_id: null,
+        })
         .eq("id", open.id);
       await tgSendMessage(bot, chatId, "Обращение закрыто. Спасибо!", {
         reply_markup: removeKeyboard(),
@@ -374,9 +383,14 @@ async function handleMessage(
     if (open) {
       await handleCallOperatorRequest({ admin, bot, chatId, ticketId: open.id });
     } else {
-      await tgSendMessage(bot, chatId, "Нет открытых обращений. Нажмите /start, чтобы создать новое.", {
-        reply_markup: removeKeyboard(),
-      });
+      await tgSendMessage(
+        bot,
+        chatId,
+        "Нет открытых обращений. Нажмите /start, чтобы создать новое.",
+        {
+          reply_markup: removeKeyboard(),
+        },
+      );
     }
     return;
   }
@@ -393,7 +407,6 @@ async function handleMessage(
     }
     await startFlow(admin, bot, chatId);
     return;
-
   }
 
   if (state === "awaiting_topic") {
@@ -446,11 +459,7 @@ async function handleMessage(
     // Для бота HitVPN: обращения с UTM-меткой /start polus → сервис Полюс
     // (доступ только у админов), все остальные (включая без метки) → hit.
     const effectiveService =
-      bot === "hit"
-        ? session?.start_param === "polus"
-          ? "polus"
-          : "hit"
-        : service;
+      bot === "hit" ? (session?.start_param === "polus" ? "polus" : "hit") : service;
     const { data: created, error: insErr } = await admin
       .from("support_tickets")
       .insert({
@@ -478,7 +487,11 @@ async function handleMessage(
       const att = await uploadTgMedia(admin, bot, created.id, media);
       if (att) attachments = [att];
       else {
-        await tgSendMessage(bot, chatId, "Не удалось загрузить фото/файл. Попробуйте отправить его ещё раз.");
+        await tgSendMessage(
+          bot,
+          chatId,
+          "Не удалось загрузить фото/файл. Попробуйте отправить его ещё раз.",
+        );
         if (!text) return;
       }
     }
@@ -493,7 +506,10 @@ async function handleMessage(
       .select("id")
       .single();
     await setSession(admin, bot, chatId, { state: "chatting", topic });
-    if (user?.id && (await isAiEnabledFor(admin, user.id))) {
+    if (
+      user?.id &&
+      ((await isAiEnabledFor(admin, user.id)) || (await claimAiPilotSlot(admin, created.id)))
+    ) {
       await tgSendMessage(
         bot,
         chatId,
@@ -537,7 +553,11 @@ async function handleMessage(
       const att = await uploadTgMedia(admin, bot, open.id, media);
       if (att) attachments = [att];
       else {
-        await tgSendMessage(bot, chatId, "Не удалось загрузить фото/файл. Попробуйте отправить его ещё раз.");
+        await tgSendMessage(
+          bot,
+          chatId,
+          "Не удалось загрузить фото/файл. Попробуйте отправить его ещё раз.",
+        );
         if (!text) return;
       }
     }
@@ -551,7 +571,7 @@ async function handleMessage(
       })
       .select("id")
       .single();
-    if (user?.id && (await isAiEnabledFor(admin, user.id))) {
+    if (user?.id && (await isAiEnabledForTicket(admin, user.id, open.id))) {
       const { data: t } = await admin
         .from("support_tickets")
         .select("service, topic")
@@ -580,7 +600,6 @@ async function handleMessage(
     );
     return;
   }
-
 
   if (state === "awaiting_rating") {
     if (session?.rated_ticket_id && text) {
@@ -614,7 +633,6 @@ async function handleCallback(
   service: string,
   cb: TgCallback,
 ): Promise<void> {
-
   const data = cb.data ?? "";
   const chatId = cb.message?.chat?.id;
   const messageId = cb.message?.message_id;
@@ -634,7 +652,12 @@ async function handleCallback(
       await tgAnswerCallback(bot, cb.id);
       return;
     }
-    await tgEditReplyMarkup(bot, chatId, messageId, topicsKeyboard(await getSortedTopics(admin), page));
+    await tgEditReplyMarkup(
+      bot,
+      chatId,
+      messageId,
+      topicsKeyboard(await getSortedTopics(admin), page),
+    );
     await tgAnswerCallback(bot, cb.id);
     return;
   }
@@ -696,7 +719,13 @@ async function handleCallback(
 
     const { error: updErr } = await admin
       .from("support_tickets")
-      .update({ status: "open", closed_at: null, closed_by_kind: null, closed_by_user_id: null, updated_at: new Date().toISOString() })
+      .update({
+        status: "open",
+        closed_at: null,
+        closed_by_kind: null,
+        closed_by_user_id: null,
+        updated_at: new Date().toISOString(),
+      })
       .eq("id", ticketId);
     if (updErr) {
       console.error(`[tg/${bot}] resume update error`, updErr);
@@ -719,7 +748,6 @@ async function handleCallback(
     );
     return;
   }
-
 
   if (data.startsWith("aiop:")) {
     const note = await handleCallOperatorButton({
@@ -750,7 +778,6 @@ async function handleCallback(
   await tgAnswerCallback(bot, cb.id);
 }
 
-
 export async function handleTelegramWebhook(
   bot: BotKey,
   service: string,
@@ -770,18 +797,16 @@ export async function handleTelegramWebhook(
     return new Response("Unauthorized", { status: 401 });
   }
 
-  const update = (await request.json().catch(() => null)) as
-    | {
-        update_id?: number;
-        message?: TgMessage;
-        edited_message?: TgMessage;
-        callback_query?: TgCallback;
-        my_chat_member?: {
-          chat: { id: number };
-          new_chat_member?: { status?: string };
-        };
-      }
-    | null;
+  const update = (await request.json().catch(() => null)) as {
+    update_id?: number;
+    message?: TgMessage;
+    edited_message?: TgMessage;
+    callback_query?: TgCallback;
+    my_chat_member?: {
+      chat: { id: number };
+      new_chat_member?: { status?: string };
+    };
+  } | null;
   if (!update) return Response.json({ ok: true });
 
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

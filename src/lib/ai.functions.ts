@@ -25,8 +25,9 @@ export type AiSettingsView = {
   keyPreview: string | null;
   knowledge: string;
   maxAiReplies: number;
+  pilotRemaining: number;
   updatedAt: string | null;
-  stats: { aiActive: number; handedOff7d: number; answered7d: number };
+  stats: { aiActive: number; handedOff7d: number; answered7d: number; pilotTickets: number };
 };
 
 export const getAiSettings = createServerFn({ method: "GET" })
@@ -37,13 +38,13 @@ export const getAiSettings = createServerFn({ method: "GET" })
     const { data } = await admin
       .from("ai_settings")
       .select(
-        "mode, test_telegram_ids, cheap_model, strong_model, api_key, knowledge, max_ai_replies, updated_at",
+        "mode, test_telegram_ids, cheap_model, strong_model, api_key, knowledge, max_ai_replies, pilot_remaining, updated_at",
       )
       .eq("id", 1)
       .maybeSingle();
     const key: string | null = data?.api_key || process.env.OPENROUTER_API_KEY || null;
     const since = new Date(Date.now() - 7 * 86400_000).toISOString();
-    const [active, handed, answered] = await Promise.all([
+    const [active, handed, answered, pilot] = await Promise.all([
       admin
         .from("support_tickets")
         .select("id", { count: "exact", head: true })
@@ -62,6 +63,10 @@ export const getAiSettings = createServerFn({ method: "GET" })
         .gt("ai_replies", 0)
         .eq("ai_handed_off", false)
         .gte("created_at", since),
+      admin
+        .from("support_tickets")
+        .select("id", { count: "exact", head: true })
+        .eq("ai_pilot", true),
     ]);
     return {
       mode: data?.mode ?? "off",
@@ -72,11 +77,13 @@ export const getAiSettings = createServerFn({ method: "GET" })
       keyPreview: key ? `${key.slice(0, 10)}…${key.slice(-4)}` : null,
       knowledge: data?.knowledge ?? "",
       maxAiReplies: data?.max_ai_replies ?? 6,
+      pilotRemaining: data?.pilot_remaining ?? 0,
       updatedAt: data?.updated_at ?? null,
       stats: {
         aiActive: active.count ?? 0,
         handedOff7d: handed.count ?? 0,
         answered7d: answered.count ?? 0,
+        pilotTickets: pilot.count ?? 0,
       },
     };
   });
@@ -92,6 +99,7 @@ export const saveAiSettings = createServerFn({ method: "POST" })
       maxAiReplies: number;
       apiKey?: string;
       clearKey?: boolean;
+      pilotRemaining?: number;
     }) => {
       if (!["off", "test", "all"].includes(d?.mode)) throw new Error("Неверный режим");
       const MODEL_RE = /^~?[a-z0-9][a-z0-9._-]*\/[a-z0-9][a-z0-9.:_-]*$/i;
@@ -111,6 +119,12 @@ export const saveAiSettings = createServerFn({ method: "POST" })
       const max = Math.round(Number(d?.maxAiReplies));
       if (!Number.isFinite(max) || max < 1 || max > 30)
         throw new Error("Лимит ответов: от 1 до 30");
+      let pilot: number | undefined;
+      if (d?.pilotRemaining !== undefined && d?.pilotRemaining !== null) {
+        pilot = Math.round(Number(d.pilotRemaining));
+        if (!Number.isFinite(pilot) || pilot < 0 || pilot > 500)
+          throw new Error("Пилот: от 0 до 500 обращений");
+      }
       const key = (d?.apiKey ?? "").trim();
       if (key && !/^sk-or-[A-Za-z0-9_-]{20,}$/.test(key))
         throw new Error("Ключ не похож на ключ OpenRouter (sk-or-…)");
@@ -123,6 +137,7 @@ export const saveAiSettings = createServerFn({ method: "POST" })
         max,
         key,
         clearKey: !!d?.clearKey,
+        pilot,
       };
     },
   )
@@ -143,6 +158,7 @@ export const saveAiSettings = createServerFn({ method: "POST" })
     };
     if (data.key) row.api_key = data.key;
     if (data.clearKey) row.api_key = null;
+    if (data.pilot !== undefined) row.pilot_remaining = data.pilot;
     const { error } = await admin.from("ai_settings").upsert(row, { onConflict: "id" });
     if (error) throw new Error(error.message);
     const { invalidateAiSettingsCache } = await import("./ai-support.server");
