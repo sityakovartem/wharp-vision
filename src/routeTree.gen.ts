@@ -31,6 +31,7 @@ import { Route as AdminSettingsWelcomeRouteImport } from './routes/admin.setting
 import { Route as AdminTicketsIdRouteImport } from './routes/admin.tickets.$id'
 import { Route as AdminUsersTgTgIdRouteImport } from './routes/admin.users.tg.$tgId'
 import { Route as ApiPublicHooksAutoCloseStaleTicketsRouteImport } from './routes/api/public/hooks/auto-close-stale-tickets'
+import { Route as ApiPublicHooksOperatorDelayNoticeRouteImport } from './routes/api/public/hooks/operator-delay-notice'
 import { Route as ApiPublicTelegramHitRouteImport } from './routes/api/public/telegram/hit'
 import { Route as ApiPublicTelegramHordaRouteImport } from './routes/api/public/telegram/horda'
 
@@ -146,6 +147,12 @@ const ApiPublicHooksAutoCloseStaleTicketsRoute =
     path: '/api/public/hooks/auto-close-stale-tickets',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksOperatorDelayNoticeRoute =
+  ApiPublicHooksOperatorDelayNoticeRouteImport.update({
+    id: '/api/public/hooks/operator-delay-notice',
+    path: '/api/public/hooks/operator-delay-notice',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicTelegramHitRoute = ApiPublicTelegramHitRouteImport.update({
   id: '/api/public/telegram/hit',
   path: '/api/public/telegram/hit',
@@ -180,6 +187,7 @@ export interface FileRoutesByFullPath {
   '/admin/tickets/$id': typeof AdminTicketsIdRoute
   '/admin/users/tg/$tgId': typeof AdminUsersTgTgIdRoute
   '/api/public/hooks/auto-close-stale-tickets': typeof ApiPublicHooksAutoCloseStaleTicketsRoute
+  '/api/public/hooks/operator-delay-notice': typeof ApiPublicHooksOperatorDelayNoticeRoute
   '/api/public/telegram/hit': typeof ApiPublicTelegramHitRoute
   '/api/public/telegram/horda': typeof ApiPublicTelegramHordaRoute
 }
@@ -205,6 +213,7 @@ export interface FileRoutesByTo {
   '/admin/tickets/$id': typeof AdminTicketsIdRoute
   '/admin/users/tg/$tgId': typeof AdminUsersTgTgIdRoute
   '/api/public/hooks/auto-close-stale-tickets': typeof ApiPublicHooksAutoCloseStaleTicketsRoute
+  '/api/public/hooks/operator-delay-notice': typeof ApiPublicHooksOperatorDelayNoticeRoute
   '/api/public/telegram/hit': typeof ApiPublicTelegramHitRoute
   '/api/public/telegram/horda': typeof ApiPublicTelegramHordaRoute
 }
@@ -232,6 +241,7 @@ export interface FileRoutesById {
   '/admin/tickets/$id': typeof AdminTicketsIdRoute
   '/admin/users/tg/$tgId': typeof AdminUsersTgTgIdRoute
   '/api/public/hooks/auto-close-stale-tickets': typeof ApiPublicHooksAutoCloseStaleTicketsRoute
+  '/api/public/hooks/operator-delay-notice': typeof ApiPublicHooksOperatorDelayNoticeRoute
   '/api/public/telegram/hit': typeof ApiPublicTelegramHitRoute
   '/api/public/telegram/horda': typeof ApiPublicTelegramHordaRoute
 }
@@ -260,6 +270,7 @@ export interface FileRouteTypes {
     | '/admin/tickets/$id'
     | '/admin/users/tg/$tgId'
     | '/api/public/hooks/auto-close-stale-tickets'
+    | '/api/public/hooks/operator-delay-notice'
     | '/api/public/telegram/hit'
     | '/api/public/telegram/horda'
   fileRoutesByTo: FileRoutesByTo
@@ -285,6 +296,7 @@ export interface FileRouteTypes {
     | '/admin/tickets/$id'
     | '/admin/users/tg/$tgId'
     | '/api/public/hooks/auto-close-stale-tickets'
+    | '/api/public/hooks/operator-delay-notice'
     | '/api/public/telegram/hit'
     | '/api/public/telegram/horda'
   id:
@@ -311,6 +323,7 @@ export interface FileRouteTypes {
     | '/admin/tickets/$id'
     | '/admin/users/tg/$tgId'
     | '/api/public/hooks/auto-close-stale-tickets'
+    | '/api/public/hooks/operator-delay-notice'
     | '/api/public/telegram/hit'
     | '/api/public/telegram/horda'
   fileRoutesById: FileRoutesById
@@ -324,6 +337,7 @@ export interface RootRouteChildren {
   SupportIdRoute: typeof SupportIdRoute
   SupportIndexRoute: typeof SupportIndexRoute
   ApiPublicHooksAutoCloseStaleTicketsRoute: typeof ApiPublicHooksAutoCloseStaleTicketsRoute
+  ApiPublicHooksOperatorDelayNoticeRoute: typeof ApiPublicHooksOperatorDelayNoticeRoute
   ApiPublicTelegramHitRoute: typeof ApiPublicTelegramHitRoute
   ApiPublicTelegramHordaRoute: typeof ApiPublicTelegramHordaRoute
 }
@@ -484,6 +498,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksAutoCloseStaleTicketsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/operator-delay-notice': {
+      id: '/api/public/hooks/operator-delay-notice'
+      path: '/api/public/hooks/operator-delay-notice'
+      fullPath: '/api/public/hooks/operator-delay-notice'
+      preLoaderRoute: typeof ApiPublicHooksOperatorDelayNoticeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/telegram/hit': {
       id: '/api/public/telegram/hit'
       path: '/api/public/telegram/hit'
@@ -557,6 +578,8 @@ const rootRouteChildren: RootRouteChildren = {
   SupportIndexRoute: SupportIndexRoute,
   ApiPublicHooksAutoCloseStaleTicketsRoute:
     ApiPublicHooksAutoCloseStaleTicketsRoute,
+  ApiPublicHooksOperatorDelayNoticeRoute:
+    ApiPublicHooksOperatorDelayNoticeRoute,
   ApiPublicTelegramHitRoute: ApiPublicTelegramHitRoute,
   ApiPublicTelegramHordaRoute: ApiPublicTelegramHordaRoute,
 }

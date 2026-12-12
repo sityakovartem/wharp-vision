@@ -35,7 +35,12 @@ import {
 } from "@/components/ui/alert-dialog";
 import { formatMskSmart, formatMskTime } from "@/lib/time";
 import { useServerFn } from "@tanstack/react-start";
-import { relayOperatorMessage, relayTicketClosed, reopenTicket, sendHitPaymentLink } from "@/lib/telegram.functions";
+import {
+  relayOperatorMessage,
+  relayTicketClosed,
+  reopenTicket,
+  sendHitPaymentLink,
+} from "@/lib/telegram.functions";
 import { resolveTicketAttachmentUrls } from "@/lib/attachments.functions";
 import { listStaffBasic, reassignTicketOperator, type StaffBasic } from "@/lib/users.functions";
 import {
@@ -47,7 +52,6 @@ import {
 } from "@/components/ui/select";
 import { UserCircle2 } from "lucide-react";
 import { ExternalDbPanel } from "@/components/external-db-panel";
-
 
 export const Route = createFileRoute("/admin/tickets/$id")({
   component: OperatorChat,
@@ -90,7 +94,6 @@ type Ticket = {
   ai_handoff_reason?: string | null;
   ai_summary?: string | null;
 };
-
 
 type QuickReply = {
   id: string;
@@ -190,8 +193,6 @@ function OperatorChat() {
   const resolveAttachmentUrls = useServerFn(resolveTicketAttachmentUrls);
   const [attachmentUrls, setAttachmentUrls] = useState<Record<string, string>>({});
 
-
-
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -202,6 +203,21 @@ function OperatorChat() {
         .maybeSingle();
       if (cancelled || !t) return;
       setTicket(t as Ticket);
+      // Сотрудник открыл переданное обращение — ИИ перестаёт отвечать клиенту в нём.
+      const tt = t as {
+        status?: string;
+        ai_handed_off?: boolean | null;
+        ai_active?: boolean | null;
+      };
+      if (tt.status === "open" && tt.ai_handed_off && tt.ai_active) {
+        void supabase
+          .from("support_tickets")
+          .update({ ai_active: false } as never)
+          .eq("id", id)
+          .then(({ error }) => {
+            if (error) console.error("[ai] не удалось отметить открытие обращения", error);
+          });
+      }
       const { data: m } = await supabase
         .from("support_messages")
         .select("id, ticket_id, sender, body, attachments, created_at")
@@ -264,10 +280,8 @@ function OperatorChat() {
     loadReplies();
     const ch = supabase
       .channel("quick-replies-op")
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "quick_replies" },
-        () => loadReplies(),
+      .on("postgres_changes", { event: "*", schema: "public", table: "quick_replies" }, () =>
+        loadReplies(),
       )
       .subscribe();
     return () => {
@@ -335,9 +349,7 @@ function OperatorChat() {
         toast.error(`Не удалось загрузить ${f.name}`);
         throw error;
       }
-      const { data } = supabase.storage
-        .from("support-attachments")
-        .getPublicUrl(path);
+      const { data } = supabase.storage.from("support-attachments").getPublicUrl(path);
       out.push({
         url: data.publicUrl,
         path,
@@ -375,14 +387,12 @@ function OperatorChat() {
       }
       setBody("");
       setPending([]);
-
     } catch {
       toast.error("Не удалось отправить");
     } finally {
       setSending(false);
     }
   };
-
 
   const sendQuick = async (reply: QuickReply) => {
     if (isClosed || sending) return;
@@ -406,7 +416,6 @@ function OperatorChat() {
       );
     }
   };
-
 
   const insertQuick = (reply: QuickReply) => {
     setShowReplies(false);
@@ -461,8 +470,6 @@ function OperatorChat() {
       setClosing(false);
     }
   };
-
-
 
   if (!ticket) {
     return <p className="text-muted-foreground">Загрузка…</p>;
@@ -558,7 +565,9 @@ function OperatorChat() {
                 className="inline-flex items-center gap-2 rounded-lg border border-info/40 bg-info/10 px-3 py-1.5 font-mono text-xs sm:text-sm font-semibold text-info hover:bg-info/15 transition max-w-full truncate"
                 title="Скопировать"
               >
-                <span className="truncate">{formatClientId(ticket.client_id, parseService(ticket.service))}</span>
+                <span className="truncate">
+                  {formatClientId(ticket.client_id, parseService(ticket.service))}
+                </span>
                 <Copy className="h-3.5 w-3.5 shrink-0" />
               </button>
             ) : (
@@ -640,13 +649,18 @@ function OperatorChat() {
             <div className="text-sm">{ticket.topic ?? "—"}</div>
           </div>
           <div>
-            <div className="text-xs uppercase tracking-wider text-muted-foreground mb-1">Статус</div>
+            <div className="text-xs uppercase tracking-wider text-muted-foreground mb-1">
+              Статус
+            </div>
             <div className="flex flex-wrap items-center gap-1.5">
               <Badge variant={isClosed ? "secondary" : "default"}>
                 {isClosed ? "закрыт" : "открыт"}
               </Badge>
               {ticket.ai_handed_off && (
-                <Badge variant="outline" className="border-amber-500/50 text-amber-600 dark:text-amber-300">
+                <Badge
+                  variant="outline"
+                  className="border-amber-500/50 text-amber-600 dark:text-amber-300"
+                >
                   После общения с ИИ
                 </Badge>
               )}
@@ -681,39 +695,47 @@ function OperatorChat() {
                 {ticket.closed_by_kind === "auto"
                   ? "автоматически (36 ч без ответа)"
                   : ticket.closed_by_kind === "client"
-                  ? "клиентом"
-                  : ticket.closed_by_kind === "operator"
-                  ? (() => {
-                      const uid = ticket.closed_by_user_id;
-                      if (!uid) return "оператором";
-                      const s = staff.get(uid);
-                      const name = s?.display_name || s?.email || `${uid.slice(0, 8)}…`;
-                      return `оператором: ${uid === meId ? "Вы · " : ""}${name}`;
-                    })()
-                  : "—"}
+                    ? "клиентом"
+                    : ticket.closed_by_kind === "operator"
+                      ? (() => {
+                          const uid = ticket.closed_by_user_id;
+                          if (!uid) return "оператором";
+                          const s = staff.get(uid);
+                          const name = s?.display_name || s?.email || `${uid.slice(0, 8)}…`;
+                          return `оператором: ${uid === meId ? "Вы · " : ""}${name}`;
+                        })()
+                      : "—"}
               </div>
             )}
           </div>
           {ticket.rating ? (
             <div className="col-span-2 lg:col-span-1">
-              <div className="text-xs uppercase tracking-wider text-muted-foreground mb-1">Оценка</div>
+              <div className="text-xs uppercase tracking-wider text-muted-foreground mb-1">
+                Оценка
+              </div>
               <div className="flex items-center gap-0.5">
                 {Array.from({ length: 5 }).map((_, i) => (
                   <Star
                     key={i}
                     className={cn(
                       "h-4 w-4",
-                      i < ticket.rating! ? "fill-yellow-400 text-yellow-400" : "text-muted-foreground",
+                      i < ticket.rating!
+                        ? "fill-yellow-400 text-yellow-400"
+                        : "text-muted-foreground",
                     )}
                   />
                 ))}
               </div>
               {ticket.rating_comment && (
-                <p className="mt-2 text-xs text-muted-foreground italic">"{ticket.rating_comment}"</p>
+                <p className="mt-2 text-xs text-muted-foreground italic">
+                  "{ticket.rating_comment}"
+                </p>
               )}
             </div>
           ) : isClosed ? (
-            <p className="text-xs text-muted-foreground col-span-2 lg:col-span-1">Клиент ещё не оценил работу</p>
+            <p className="text-xs text-muted-foreground col-span-2 lg:col-span-1">
+              Клиент ещё не оценил работу
+            </p>
           ) : null}
           <Link
             to="/admin/settings"
@@ -725,7 +747,6 @@ function OperatorChat() {
         </aside>
       </div>
       <div className="lg:order-1 rounded-2xl bg-card border border-border flex flex-col h-[calc(100dvh-90px)] sm:h-[calc(100dvh-110px)] overflow-hidden">
-
         <header className="flex items-center justify-between gap-2 sm:gap-3 border-b border-border px-3 sm:px-4 py-2.5 sm:py-3">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <Link
@@ -769,7 +790,9 @@ function OperatorChat() {
             </AlertDialog>
           ) : (
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-              <Badge variant="secondary" className="hidden sm:inline-flex">завершено</Badge>
+              <Badge variant="secondary" className="hidden sm:inline-flex">
+                завершено
+              </Badge>
               <Button
                 variant="outline"
                 size="sm"
@@ -777,7 +800,9 @@ function OperatorChat() {
                 disabled={closing}
                 className="gap-1.5 px-2 sm:px-3"
               >
-                {closing ? "…" : (
+                {closing ? (
+                  "…"
+                ) : (
                   <>
                     <span className="sm:hidden">Открыть</span>
                     <span className="hidden sm:inline">Открыть заново</span>
@@ -786,7 +811,6 @@ function OperatorChat() {
               </Button>
             </div>
           )}
-
         </header>
 
         {ticket.ai_handed_off && ticket.ai_summary && (
@@ -835,7 +859,8 @@ function OperatorChat() {
                       {atts.length > 0 && (
                         <div className={cn("space-y-1.5", m.body ? "mb-1.5" : "")}>
                           {atts.map((a, i) => {
-                            const url = attachmentUrls[a.path ?? a.url] ?? attachmentUrls[a.url] ?? a.url;
+                            const url =
+                              attachmentUrls[a.path ?? a.url] ?? attachmentUrls[a.url] ?? a.url;
                             return a.type.startsWith("image/") ? (
                               <a
                                 key={i}
@@ -1004,7 +1029,6 @@ function OperatorChat() {
               </div>
             </form>
           </div>
-
         ) : (
           <div className="border-t border-border p-4 text-center text-sm text-muted-foreground">
             Обращение завершено
@@ -1065,7 +1089,9 @@ function QuickRepliesPanel({
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-medium truncate">{r.title}</span>
                   {r.is_global && (
-                    <Badge variant="outline" className="text-[9px] py-0 h-4">общий</Badge>
+                    <Badge variant="outline" className="text-[9px] py-0 h-4">
+                      общий
+                    </Badge>
                   )}
                 </div>
                 <div className="text-xs text-muted-foreground line-clamp-1">{r.body}</div>

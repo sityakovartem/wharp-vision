@@ -13,9 +13,7 @@ function attachmentObjectPath(a: Attachment): string | null {
 
 export const relayOperatorMessage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(
-    (data: { ticketId: string; body: string; attachments?: Attachment[] }) => data,
-  )
+  .inputValidator((data: { ticketId: string; body: string; attachments?: Attachment[] }) => data)
   .handler(async ({ data, context }) => {
     const { data: ticket, error } = await context.supabase
       .from("support_tickets")
@@ -33,13 +31,23 @@ export const relayOperatorMessage = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     // Оператор вступил в разговор — ИИ в этом обращении больше не отвечает.
-    await (supabaseAdmin as unknown as {
-      from: (t: string) => {
-        update: (v: unknown) => { eq: (c: string, v: unknown) => { eq: (c: string, v: unknown) => Promise<unknown> } };
-      };
-    })
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const sbAdmin = supabaseAdmin as any;
+    // ИИ вёл диалог сам и ещё не передавал — фиксируем причину передачи.
+    await sbAdmin
       .from("support_tickets")
-      .update({ ai_handed_off: true, ai_active: false, ai_handoff_reason: "Оператор вступил в разговор" })
+      .update({
+        ai_handed_off: true,
+        ai_active: false,
+        ai_handoff_reason: "Оператор вступил в разговор",
+      })
+      .eq("id", ticket.id)
+      .eq("ai_active", true)
+      .eq("ai_handed_off", false);
+    // Уже передано (ИИ помогал, пока ждали сотрудника) — просто выключаем ИИ, причину не трогаем.
+    await sbAdmin
+      .from("support_tickets")
+      .update({ ai_active: false })
       .eq("id", ticket.id)
       .eq("ai_active", true);
 
@@ -78,9 +86,7 @@ export const relayTicketClosed = createServerFn({ method: "POST" })
     const bot = ticket.telegram_bot;
     if (bot !== "horda" && bot !== "hit") return { ok: false, skipped: true as const };
 
-    const { tgSendMessage, ratingKeyboard, removeKeyboard } = await import(
-      "./telegram.server"
-    );
+    const { tgSendMessage, ratingKeyboard, removeKeyboard } = await import("./telegram.server");
     const chatId = Number(ticket.telegram_chat_id);
 
     await tgSendMessage(
@@ -89,20 +95,19 @@ export const relayTicketClosed = createServerFn({ method: "POST" })
       "Обращение закрыто. Спасибо! Чтобы начать новое — нажмите /start.",
       { reply_markup: removeKeyboard() },
     );
-    await tgSendMessage(
-      bot,
-      chatId,
-      "Пожалуйста, оцените работу оператора:",
-      { reply_markup: ratingKeyboard(ticket.id) },
-    );
+    await tgSendMessage(bot, chatId, "Пожалуйста, оцените работу оператора:", {
+      reply_markup: ratingKeyboard(ticket.id),
+    });
 
     // Reset session to idle
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    await (supabaseAdmin as unknown as {
-      from: (t: string) => {
-        upsert: (v: unknown, o?: unknown) => Promise<unknown>;
-      };
-    })
+    await (
+      supabaseAdmin as unknown as {
+        from: (t: string) => {
+          upsert: (v: unknown, o?: unknown) => Promise<unknown>;
+        };
+      }
+    )
       .from("telegram_sessions")
       .upsert(
         {
@@ -163,9 +168,11 @@ export const reopenTicket = createServerFn({ method: "POST" })
           { reply_markup: chattingKeyboard() },
         );
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        await (supabaseAdmin as unknown as {
-          from: (t: string) => { upsert: (v: unknown, o?: unknown) => Promise<unknown> };
-        })
+        await (
+          supabaseAdmin as unknown as {
+            from: (t: string) => { upsert: (v: unknown, o?: unknown) => Promise<unknown> };
+          }
+        )
           .from("telegram_sessions")
           .upsert(
             {
@@ -182,7 +189,6 @@ export const reopenTicket = createServerFn({ method: "POST" })
     }
     return { ok: true as const };
   });
-
 
 // Hit only: send the client a link to pay for their subscription.
 export const sendHitPaymentLink = createServerFn({ method: "POST" })

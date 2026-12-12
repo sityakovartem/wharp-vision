@@ -6,6 +6,9 @@ PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 # Автозакрытие обращений каждые 15 минут (включено при переезде 12.12.2026).
 */15 * * * * wharp /opt/wharp/app/deploy/scripts/auto-close.sh >> /var/log/wharp/auto-close.log 2>&1
 
+# ИИ просит клиента подождать, если сотрудник не отвечает больше часа (каждые 10 минут).
+*/10 * * * * wharp /opt/wharp/app/deploy/scripts/operator-delay.sh >> /var/log/wharp/operator-delay.log 2>&1
+
 # Резервная копия базы и файлов каждый день в 03:30 UTC
 30 3 * * * root /opt/wharp/app/deploy/scripts/backup.sh >> /var/log/wharp/backup.log 2>&1
 

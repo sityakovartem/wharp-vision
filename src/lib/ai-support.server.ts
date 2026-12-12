@@ -74,7 +74,10 @@ function stripHandoffTail(reply: string): string {
   return lines.join("\n").trim();
 }
 const WAITING_NOTE_TEXT =
-  "Я ИИ-помощник. Ваше обращение уже у специалиста поддержки — он ответит здесь же, как только освободится. Можете пока дописать подробности, он их увидит.";
+  "Я ИИ-помощник. Ваше обращение уже у специалиста поддержки — он скоро ответит здесь же. Можете пока дописать подробности, он их увидит.";
+const AFTER_HANDOFF_SUFFIX = "\n\nСпециалист поддержки тоже скоро ответит вам здесь же.";
+export const OPERATOR_DELAY_TEXT =
+  "Пожалуйста, подождите ещё немного — специалист поддержки чуть задерживается, но обязательно ответит здесь же.";
 const CALLED_OPERATOR_TEXT =
   "Позвал оператора 👤 Он ответит здесь же. Если хотите, опишите пока подробнее, что случилось.";
 
@@ -806,7 +809,9 @@ export async function handOffToOperator(
     .from("support_tickets")
     .update({
       ai_handed_off: true,
-      ai_active: false,
+      // ai_active остаётся true: пока сотрудник не открыл обращение, ИИ продолжает помогать
+      // (с припиской, что специалист скоро ответит). Открытие/ответ сотрудника ставит false.
+      ai_active: true,
       ai_handoff_reason: reason.slice(0, 300),
       updated_at: new Date().toISOString(),
     })
@@ -926,26 +931,108 @@ export function scheduleAiReply(params: {
 
 const DEBOUNCE_MS = 2500;
 
-/**
- * Клиент пишет после передачи обращения, а сотрудник ещё не ответил:
- * один раз коротко сообщаем, что обращение у специалиста, чтобы человек не думал, что его игнорируют.
- */
-async function maybeSendWaitingNote(
+/** Отправляет служебную фразу ИИ, если она не была последним сообщением поддержки. */
+async function sendNoteOnce(
   admin: Admin,
   bot: BotKey,
   chatId: number,
   ticketId: string,
+  text: string,
+  lastSupportBody: string | undefined,
 ): Promise<void> {
-  const { data: rows } = await admin
+  if (lastSupportBody === `${AI_PREFIX}${text}`) return;
+  await saveAiMessage(admin, ticketId, text);
+  await tgSendMessage(bot, chatId, text, { reply_markup: chattingKeyboard() });
+}
+
+/**
+ * Обращение уже передано сотрудникам, но никто его ещё не открыл, а клиент пишет дальше:
+ * ИИ отвечает, если может, и каждый раз напоминает, что специалист скоро ответит.
+ */
+async function runAfterHandoff(p: {
+  admin: Admin;
+  bot: BotKey;
+  chatId: number;
+  telegramUserId: number;
+  ticketId: string;
+  service: string;
+  topic: string | null;
+  settings: AiSettings;
+  ticket: { ai_replies: number };
+  history: Array<{ id: string; sender: string; body: string; attachments: unknown[] | null }>;
+  lastText: string;
+}): Promise<void> {
+  const { admin, bot, chatId, ticketId, history } = p;
+  const last = history[history.length - 1];
+  const lastSupport = [...history].reverse().find((m) => m.sender === "operator")?.body;
+  const note = () => sendNoteOnce(admin, bot, chatId, ticketId, WAITING_NOTE_TEXT, lastSupport);
+  if (isOperatorRequest(p.lastText) || (p.ticket.ai_replies ?? 0) >= p.settings.max_ai_replies) {
+    await note();
+    return;
+  }
+  const hasFile = (last.attachments ?? []).some(
+    (a) => !/^image\/(jpeg|png|gif|webp)$/i.test(String((a as { type?: string }).type ?? "")),
+  );
+  if (hasFile && !p.lastText) {
+    await note();
+    return;
+  }
+  const typing = setInterval(() => void tgSendChatAction(bot, chatId, "typing"), 4500);
+  let d: AiDecision;
+  try {
+    d = await decideForDialog({
+      admin,
+      settings: p.settings,
+      service: p.service,
+      topic: p.topic,
+      telegramUserId: p.telegramUserId,
+      ticketId,
+      dialog: history
+        .filter((m) => (m.body ?? "").trim())
+        .map((m) => ({ sender: m.sender === "user" ? "user" : "operator", body: m.body })),
+      images: await loadRecentImages(admin, ticketId),
+    });
+    console.log(
+      `[ai] after-handoff ticket=${ticketId} action=${d.action} model=${d.model} cost=$${d.usage?.cost?.toFixed(5)}`,
+    );
+  } catch (err) {
+    console.error("[ai] after-handoff error", err);
+    clearInterval(typing);
+    await note();
+    return;
+  }
+  clearInterval(typing);
+  if (d.summary) {
+    await admin.from("support_tickets").update({ ai_summary: d.summary }).eq("id", ticketId);
+  }
+  // Сотрудник мог открыть обращение или ответить, пока модель думала.
+  const { data: f } = await admin
+    .from("support_tickets")
+    .select("status, ai_active")
+    .eq("id", ticketId)
+    .maybeSingle();
+  const ft = f as { status: string; ai_active: boolean } | null;
+  if (!ft || ft.status !== "open" || !ft.ai_active) return;
+  const { data: ops } = await admin
     .from("support_messages")
-    .select("sender, body")
+    .select("id")
     .eq("ticket_id", ticketId)
-    .eq("sender", "operator");
-  const ops = (rows ?? []) as Array<{ sender: string; body: string }>;
-  if (ops.some((m) => !(m.body ?? "").startsWith(AI_PREFIX.trim()))) return; // сотрудник уже в диалоге
-  if (ops.some((m) => (m.body ?? "") === `${AI_PREFIX}${WAITING_NOTE_TEXT}`)) return; // уже напоминали
-  await saveAiMessage(admin, ticketId, WAITING_NOTE_TEXT);
-  await tgSendMessage(bot, chatId, WAITING_NOTE_TEXT, { reply_markup: chattingKeyboard() });
+    .eq("sender", "operator")
+    .not("body", "like", "[ИИ]%")
+    .limit(1);
+  if ((ops ?? []).length > 0) return;
+  const advice = stripHandoffTail(d.reply ?? "");
+  if (d.action === "handoff" || !advice) {
+    await note();
+    return;
+  }
+  const text = `${advice}${AFTER_HANDOFF_SUFFIX}`;
+  await saveAiMessage(admin, ticketId, text);
+  await tgSendMessage(bot, chatId, text, { reply_markup: chattingKeyboard() });
+  await admin
+    .from("support_tickets")
+    .update({ ai_replies: (p.ticket.ai_replies ?? 0) + 1, updated_at: new Date().toISOString() })
+    .eq("id", ticketId);
 }
 
 async function runAiForTicket(params: {
@@ -961,11 +1048,12 @@ async function runAiForTicket(params: {
   const { admin, bot, chatId, ticketId } = params;
   const { data: pre } = await admin
     .from("support_tickets")
-    .select("ai_handed_off")
+    .select("ai_handed_off, ai_active")
     .eq("id", ticketId)
     .maybeSingle();
-  // «Печатает…» показываем, только если ИИ ещё ведёт диалог.
-  if (!(pre as { ai_handed_off: boolean } | null)?.ai_handed_off) {
+  const preT = pre as { ai_handed_off: boolean; ai_active: boolean } | null;
+  // «Печатает…» показываем, только если ИИ ещё может писать в этом обращении.
+  if (preT && (!preT.ai_handed_off || preT.ai_active)) {
     await tgSendChatAction(bot, chatId, "typing");
   }
   await new Promise((r) => setTimeout(r, DEBOUNCE_MS));
@@ -975,21 +1063,21 @@ async function runAiForTicket(params: {
 
   const { data: ticketRow } = await admin
     .from("support_tickets")
-    .select("status, ai_handed_off, ai_replies, operator_id, first_response_at")
+    .select("status, ai_handed_off, ai_active, ai_replies, operator_id, first_response_at")
     .eq("id", ticketId)
     .maybeSingle();
   const ticket = ticketRow as {
     status: string;
     ai_handed_off: boolean;
+    ai_active: boolean;
     ai_replies: number;
     operator_id: string | null;
     first_response_at: string | null;
   } | null;
   if (!ticket || ticket.status !== "open") return;
-  if (ticket.ai_handed_off) {
-    await maybeSendWaitingNote(admin, bot, chatId, ticketId);
-    return;
-  }
+  // После передачи ИИ помогает, только пока сотрудник не открыл обращение (ai_active).
+  const afterHandoff = ticket.ai_handed_off;
+  if (afterHandoff && !ticket.ai_active) return;
 
   const { data: historyRows } = await admin
     .from("support_messages")
@@ -1024,6 +1112,10 @@ async function runAiForTicket(params: {
   };
 
   const lastText = (last.body ?? "").trim();
+  if (afterHandoff) {
+    await runAfterHandoff({ ...params, settings, ticket, history, lastText });
+    return;
+  }
   if (isOperatorRequest(lastText)) {
     await handoff("Клиент попросил оператора");
     return;
