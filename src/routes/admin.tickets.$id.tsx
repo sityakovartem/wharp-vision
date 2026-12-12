@@ -204,7 +204,7 @@ function OperatorChat() {
       setTicket(t as Ticket);
       const { data: m } = await supabase
         .from("support_messages")
-        .select("*")
+        .select("id, ticket_id, sender, body, attachments, created_at")
         .eq("ticket_id", id)
         .order("created_at", { ascending: true });
       if (cancelled) return;
