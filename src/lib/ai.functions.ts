@@ -19,7 +19,8 @@ async function adminClient(): Promise<any> {
 export type AiSettingsView = {
   mode: "off" | "test" | "all";
   testTelegramIds: string;
-  model: string;
+  cheapModel: string;
+  strongModel: string;
   hasKey: boolean;
   keyPreview: string | null;
   knowledge: string;
@@ -35,10 +36,12 @@ export const getAiSettings = createServerFn({ method: "GET" })
     const admin = await adminClient();
     const { data } = await admin
       .from("ai_settings")
-      .select("mode, test_telegram_ids, model, api_key, knowledge, max_ai_replies, updated_at")
+      .select(
+        "mode, test_telegram_ids, cheap_model, strong_model, api_key, knowledge, max_ai_replies, updated_at",
+      )
       .eq("id", 1)
       .maybeSingle();
-    const key: string | null = data?.api_key || process.env.ANTHROPIC_API_KEY || null;
+    const key: string | null = data?.api_key || process.env.OPENROUTER_API_KEY || null;
     const since = new Date(Date.now() - 7 * 86400_000).toISOString();
     const [active, handed, answered] = await Promise.all([
       admin
@@ -63,7 +66,8 @@ export const getAiSettings = createServerFn({ method: "GET" })
     return {
       mode: data?.mode ?? "off",
       testTelegramIds: ((data?.test_telegram_ids ?? []) as number[]).join(", "),
-      model: data?.model ?? "claude-opus-5-5",
+      cheapModel: data?.cheap_model ?? "anthropic/claude-haiku-5.5",
+      strongModel: data?.strong_model ?? "anthropic/claude-opus-5.5",
       hasKey: !!key,
       keyPreview: key ? `${key.slice(0, 10)}…${key.slice(-4)}` : null,
       knowledge: data?.knowledge ?? "",
@@ -82,15 +86,21 @@ export const saveAiSettings = createServerFn({ method: "POST" })
     (d: {
       mode: string;
       testTelegramIds: string;
-      model: string;
+      cheapModel: string;
+      strongModel: string;
       knowledge: string;
       maxAiReplies: number;
       apiKey?: string;
       clearKey?: boolean;
     }) => {
-      const AI_MODELS = ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"];
+      const AI_MODELS = [
+        "anthropic/claude-haiku-5.5",
+        "anthropic/claude-sonnet-5.5",
+        "anthropic/claude-opus-5.5",
+      ];
       if (!["off", "test", "all"].includes(d?.mode)) throw new Error("Неверный режим");
-      if (!AI_MODELS.includes(d?.model)) throw new Error("Неверная модель");
+      if (!AI_MODELS.includes(d?.cheapModel) || !AI_MODELS.includes(d?.strongModel))
+        throw new Error("Неверная модель");
       const ids = String(d?.testTelegramIds ?? "")
         .split(/[\s,;]+/)
         .filter(Boolean)
@@ -102,12 +112,13 @@ export const saveAiSettings = createServerFn({ method: "POST" })
       if (!Number.isFinite(max) || max < 1 || max > 30)
         throw new Error("Лимит ответов: от 1 до 30");
       const key = (d?.apiKey ?? "").trim();
-      if (key && !/^sk-ant-[A-Za-z0-9_-]{20,}$/.test(key))
-        throw new Error("Ключ не похож на ключ Claude (sk-ant-…)");
+      if (key && !/^sk-or-[A-Za-z0-9_-]{20,}$/.test(key))
+        throw new Error("Ключ не похож на ключ OpenRouter (sk-or-…)");
       return {
         mode: d.mode as "off" | "test" | "all",
         ids,
-        model: d.model,
+        cheapModel: d.cheapModel,
+        strongModel: d.strongModel,
         knowledge: String(d?.knowledge ?? "").slice(0, 60_000),
         max,
         key,
@@ -123,7 +134,8 @@ export const saveAiSettings = createServerFn({ method: "POST" })
       id: 1,
       mode: data.mode,
       test_telegram_ids: data.ids,
-      model: data.model,
+      cheap_model: data.cheapModel,
+      strong_model: data.strongModel,
       knowledge: data.knowledge,
       max_ai_replies: data.max,
       updated_at: new Date().toISOString(),
@@ -147,7 +159,13 @@ export type AiPreviewResult =
       summary: string;
       seconds: number;
       model: string | null;
-      usage: { input: number; output: number; cacheRead: number; cacheWrite: number } | null;
+      usage: {
+        input: number;
+        output: number;
+        cacheRead: number;
+        cacheWrite: number;
+        cost: number;
+      } | null;
       context: { quickReplies: number; similarTickets: number };
     }
   | { ok: false; error: string };
@@ -178,7 +196,7 @@ export const previewAiReply = createServerFn({ method: "POST" })
     ai.invalidateAiSettingsCache();
     const settings = await ai.loadAiSettings(admin);
     if (!settings || !ai.resolveApiKey(settings))
-      return { ok: false, error: "Сначала сохраните ключ API Claude" };
+      return { ok: false, error: "Сначала сохраните ключ OpenRouter" };
     const last = data.messages[data.messages.length - 1].body;
     if (ai.isOperatorRequest(last)) {
       return {
@@ -231,8 +249,8 @@ export const previewAiReply = createServerFn({ method: "POST" })
           ok: false,
           error: "Слишком много запросов или закончились деньги на балансе (429)",
         };
-      if (e?.status === 400 && /credit|balance/i.test(e.message ?? ""))
-        return { ok: false, error: "На балансе Claude Console закончились деньги" };
+      if (e?.status === 402)
+        return { ok: false, error: "На балансе OpenRouter закончились деньги (402)" };
       return {
         ok: false,
         error: `Ошибка: ${e?.status ?? ""} ${(e?.message ?? String(err)).slice(0, 300)}`,

@@ -61,3 +61,8 @@ END;
 $$;
 REVOKE ALL ON FUNCTION public.ai_find_similar_tickets(text, text, integer) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.ai_find_similar_tickets(text, text, integer) TO service_role;
+
+-- ИИ через OpenRouter: дешёвая модель разбирает вопрос, сильная — для сложных.
+ALTER TABLE public.ai_settings
+  ADD COLUMN IF NOT EXISTS cheap_model text NOT NULL DEFAULT 'anthropic/claude-haiku-5.5',
+  ADD COLUMN IF NOT EXISTS strong_model text NOT NULL DEFAULT 'anthropic/claude-opus-5.5';
