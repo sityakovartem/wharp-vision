@@ -16,7 +16,13 @@ import {
   type BotKey,
 } from "./telegram.server";
 import { TOPICS } from "./topics";
-import { handleAiTelegramReply, isAiTestUser } from "./ai-support.server";
+import {
+  isAiEnabledFor,
+  scheduleAiReply,
+  handleCallOperatorButton,
+  handleCallOperatorRequest,
+} from "./ai-support.server";
+import { CALL_OPERATOR_BUTTON } from "./telegram.server";
 
 const CLOSE_BUTTON = "❌ Закрыть обращение";
 
@@ -363,6 +369,18 @@ async function handleMessage(
     return;
   }
 
+  if (text === CALL_OPERATOR_BUTTON) {
+    const open = await findOpenTicket(admin, bot, chatId);
+    if (open) {
+      await handleCallOperatorRequest({ admin, bot, chatId, ticketId: open.id });
+    } else {
+      await tgSendMessage(bot, chatId, "Нет открытых обращений. Нажмите /start, чтобы создать новое.", {
+        reply_markup: removeKeyboard(),
+      });
+    }
+    return;
+  }
+
   const session = await getSession(admin, bot, chatId);
   const state = session?.state ?? "idle";
 
@@ -464,26 +482,31 @@ async function handleMessage(
         if (!text) return;
       }
     }
-    await admin.from("support_messages").insert({
-      ticket_id: created.id,
-      sender: "user",
-      body: text,
-      attachments,
-    });
+    const { data: firstMsg } = await admin
+      .from("support_messages")
+      .insert({
+        ticket_id: created.id,
+        sender: "user",
+        body: text,
+        attachments,
+      })
+      .select("id")
+      .single();
     await setSession(admin, bot, chatId, { state: "chatting", topic });
-    if (user?.id && isAiTestUser(user.id)) {
+    if (user?.id && (await isAiEnabledFor(admin, user.id))) {
       await tgSendMessage(
         bot,
         chatId,
-        "✅ Обращение создано. Кнопкой ниже вы можете закрыть его в любой момент.",
-        { reply_markup: chattingKeyboard() },
+        "✅ Обращение создано. Сейчас отвечу. Если нужен человек — нажмите «👤 Позвать оператора» внизу.",
+        { reply_markup: chattingKeyboard(true) },
       );
-      await handleAiTelegramReply({
+      scheduleAiReply({
         admin,
         bot,
         chatId,
         telegramUserId: user.id,
         ticketId: created.id,
+        messageId: (firstMsg as { id: string } | null)?.id ?? null,
         service: effectiveService,
         topic,
       });
@@ -518,23 +541,32 @@ async function handleMessage(
         if (!text) return;
       }
     }
-    await admin.from("support_messages").insert({
-      ticket_id: open.id,
-      sender: "user",
-      body: text,
-      attachments,
-    });
-    if (user?.id && isAiTestUser(user.id)) {
-      const effectiveService =
-        bot === "hit" ? (session?.start_param === "polus" ? "polus" : "hit") : service;
-      await handleAiTelegramReply({
+    const { data: newMsg } = await admin
+      .from("support_messages")
+      .insert({
+        ticket_id: open.id,
+        sender: "user",
+        body: text,
+        attachments,
+      })
+      .select("id")
+      .single();
+    if (user?.id && (await isAiEnabledFor(admin, user.id))) {
+      const { data: t } = await admin
+        .from("support_tickets")
+        .select("service, topic")
+        .eq("id", open.id)
+        .maybeSingle();
+      const tk = t as { service: string; topic: string | null } | null;
+      scheduleAiReply({
         admin,
         bot,
         chatId,
         telegramUserId: user.id,
         ticketId: open.id,
-        service: effectiveService,
-        topic: session?.topic ?? null,
+        messageId: (newMsg as { id: string } | null)?.id ?? null,
+        service: tk?.service ?? service,
+        topic: tk?.topic ?? session?.topic ?? null,
       });
     }
     return;
@@ -688,6 +720,18 @@ async function handleCallback(
     return;
   }
 
+
+  if (data.startsWith("aiop:")) {
+    const note = await handleCallOperatorButton({
+      admin,
+      bot,
+      chatId,
+      messageId,
+      ticketId: data.slice("aiop:".length),
+    });
+    await tgAnswerCallback(bot, cb.id, note);
+    return;
+  }
 
   if (data.startsWith("confirm_close:")) {
     const ticketId = data.slice("confirm_close:".length);

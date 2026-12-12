@@ -88,6 +88,7 @@ type Ticket = {
   closed_by_user_id: string | null;
   ai_handed_off?: boolean | null;
   ai_handoff_reason?: string | null;
+  ai_summary?: string | null;
 };
 
 
@@ -788,6 +789,19 @@ function OperatorChat() {
 
         </header>
 
+        {ticket.ai_handed_off && ticket.ai_summary && (
+          <div className="shrink-0 border-b border-violet-500/30 bg-violet-500/10 px-3 sm:px-4 py-2.5">
+            <div className="text-xs font-medium uppercase tracking-wider text-violet-700 dark:text-violet-300">
+              Кратко от ИИ — что уже обсудили с клиентом
+            </div>
+            <div className="mt-1 text-sm whitespace-pre-wrap">{ticket.ai_summary}</div>
+            {ticket.ai_handoff_reason && (
+              <div className="mt-1 text-xs text-muted-foreground">
+                Почему передано: {ticket.ai_handoff_reason}
+              </div>
+            )}
+          </div>
+        )}
 
         <div className="flex-1 overflow-y-auto overscroll-contain bg-muted/20 px-3 sm:px-4 py-3 sm:py-4">
           <div className="space-y-2">

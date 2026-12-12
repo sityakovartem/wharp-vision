@@ -219,10 +219,15 @@ export function ratingKeyboard(ticketId: string): ReplyMarkup {
   };
 }
 
+export const CALL_OPERATOR_BUTTON = "👤 Позвать оператора";
+
 // Persistent reply keyboard with a "close ticket" button — shown while chatting.
-export function chattingKeyboard(): ReplyMarkup {
+// While the AI is answering, it also has a "call operator" button.
+export function chattingKeyboard(withOperatorButton = false): ReplyMarkup {
   return {
-    keyboard: [[{ text: "❌ Закрыть обращение" }]],
+    keyboard: withOperatorButton
+      ? [[{ text: CALL_OPERATOR_BUTTON }], [{ text: "❌ Закрыть обращение" }]]
+      : [[{ text: "❌ Закрыть обращение" }]],
     resize_keyboard: true,
     is_persistent: true,
   };
@@ -230,4 +235,17 @@ export function chattingKeyboard(): ReplyMarkup {
 
 export function removeKeyboard(): ReplyMarkup {
   return { remove_keyboard: true };
+}
+
+// "печатает…" в чате (держится ~5 секунд).
+export async function tgSendChatAction(
+  bot: BotKey,
+  chatId: number,
+  action: "typing" = "typing",
+): Promise<void> {
+  try {
+    await tgCall(bot, "sendChatAction", { chat_id: chatId, action });
+  } catch {
+    /* ignore */
+  }
 }

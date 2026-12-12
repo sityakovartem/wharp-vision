@@ -27,6 +27,7 @@ type Ticket = {
   rating: number | null;
   service: ServiceKey;
   ai_handed_off?: boolean | null;
+  ai_active?: boolean | null;
 };
 
 type MsgMeta = {
@@ -494,6 +495,11 @@ function TicketCard({
           <div className="text-[11px] text-muted-foreground font-mono mt-0.5">
             #{ticket.id.slice(0, 8)}
           </div>
+          {ticket.ai_active && !ticket.ai_handed_off && (
+            <Badge variant="outline" className="mt-1 text-[10px] py-0 border-violet-500/50 text-violet-600 dark:text-violet-300">
+              Отвечает ИИ
+            </Badge>
+          )}
           {ticket.ai_handed_off && (
             <Badge variant="outline" className="mt-1 text-[10px] py-0 border-amber-500/50 text-amber-600 dark:text-amber-300">
               После общения с ИИ

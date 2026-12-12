@@ -22,6 +22,7 @@ import { Route as AdminSubscribersRouteImport } from './routes/admin.subscribers
 import { Route as ApiSubRouteImport } from './routes/api.sub'
 import { Route as SupportIndexRouteImport } from './routes/support.index'
 import { Route as SupportIdRouteImport } from './routes/support.$id'
+import { Route as AdminSettingsAiRouteImport } from './routes/admin.settings.ai'
 import { Route as AdminSettingsBotsRouteImport } from './routes/admin.settings.bots'
 import { Route as AdminSettingsDatabasesRouteImport } from './routes/admin.settings.databases'
 import { Route as AdminSettingsQuickRepliesRouteImport } from './routes/admin.settings.quick-replies'
@@ -98,6 +99,11 @@ const SupportIdRoute = SupportIdRouteImport.update({
   path: '/support/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminSettingsAiRoute = AdminSettingsAiRouteImport.update({
+  id: '/ai',
+  path: '/ai',
+  getParentRoute: () => AdminSettingsRoute,
+} as any)
 const AdminSettingsBotsRoute = AdminSettingsBotsRouteImport.update({
   id: '/bots',
   path: '/bots',
@@ -165,6 +171,7 @@ export interface FileRoutesByFullPath {
   '/support/$id': typeof SupportIdRoute
   '/admin/': typeof AdminIndexRoute
   '/support/': typeof SupportIndexRoute
+  '/admin/settings/ai': typeof AdminSettingsAiRoute
   '/admin/settings/bots': typeof AdminSettingsBotsRoute
   '/admin/settings/databases': typeof AdminSettingsDatabasesRoute
   '/admin/settings/quick-replies': typeof AdminSettingsQuickRepliesRoute
@@ -189,6 +196,7 @@ export interface FileRoutesByTo {
   '/support/$id': typeof SupportIdRoute
   '/admin': typeof AdminIndexRoute
   '/support': typeof SupportIndexRoute
+  '/admin/settings/ai': typeof AdminSettingsAiRoute
   '/admin/settings/bots': typeof AdminSettingsBotsRoute
   '/admin/settings/databases': typeof AdminSettingsDatabasesRoute
   '/admin/settings/quick-replies': typeof AdminSettingsQuickRepliesRoute
@@ -215,6 +223,7 @@ export interface FileRoutesById {
   '/support/$id': typeof SupportIdRoute
   '/admin/': typeof AdminIndexRoute
   '/support/': typeof SupportIndexRoute
+  '/admin/settings/ai': typeof AdminSettingsAiRoute
   '/admin/settings/bots': typeof AdminSettingsBotsRoute
   '/admin/settings/databases': typeof AdminSettingsDatabasesRoute
   '/admin/settings/quick-replies': typeof AdminSettingsQuickRepliesRoute
@@ -242,6 +251,7 @@ export interface FileRouteTypes {
     | '/support/$id'
     | '/admin/'
     | '/support/'
+    | '/admin/settings/ai'
     | '/admin/settings/bots'
     | '/admin/settings/databases'
     | '/admin/settings/quick-replies'
@@ -266,6 +276,7 @@ export interface FileRouteTypes {
     | '/support/$id'
     | '/admin'
     | '/support'
+    | '/admin/settings/ai'
     | '/admin/settings/bots'
     | '/admin/settings/databases'
     | '/admin/settings/quick-replies'
@@ -291,6 +302,7 @@ export interface FileRouteTypes {
     | '/support/$id'
     | '/admin/'
     | '/support/'
+    | '/admin/settings/ai'
     | '/admin/settings/bots'
     | '/admin/settings/databases'
     | '/admin/settings/quick-replies'
@@ -409,6 +421,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SupportIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/settings/ai': {
+      id: '/admin/settings/ai'
+      path: '/ai'
+      fullPath: '/admin/settings/ai'
+      preLoaderRoute: typeof AdminSettingsAiRouteImport
+      parentRoute: typeof AdminSettingsRoute
+    }
     '/admin/settings/bots': {
       id: '/admin/settings/bots'
       path: '/bots'
@@ -483,6 +502,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AdminSettingsRouteChildren {
+  AdminSettingsAiRoute: typeof AdminSettingsAiRoute
   AdminSettingsBotsRoute: typeof AdminSettingsBotsRoute
   AdminSettingsDatabasesRoute: typeof AdminSettingsDatabasesRoute
   AdminSettingsQuickRepliesRoute: typeof AdminSettingsQuickRepliesRoute
@@ -491,6 +511,7 @@ interface AdminSettingsRouteChildren {
 }
 
 const AdminSettingsRouteChildren: AdminSettingsRouteChildren = {
+  AdminSettingsAiRoute: AdminSettingsAiRoute,
   AdminSettingsBotsRoute: AdminSettingsBotsRoute,
   AdminSettingsDatabasesRoute: AdminSettingsDatabasesRoute,
   AdminSettingsQuickRepliesRoute: AdminSettingsQuickRepliesRoute,
