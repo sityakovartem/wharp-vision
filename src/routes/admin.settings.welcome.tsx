@@ -57,7 +57,7 @@ function WelcomeSettings() {
   return (
     <div className="space-y-6">
       <p className="text-sm text-muted-foreground">
-        Текст, который видит клиент на веб-странице обращения. Сервис определяется UTM-параметром ссылки: <code>?service=hit</code>, <code>?service=polus</code> и т. д.
+        Текст, который видит клиент на веб-странице обращения. Сервис определяется UTM-параметром ссылки: <code>?service=hit</code>, <code>?service=polus</code> и т. д. В Telegram-ботах: ссылка <code>t.me/&lt;бот&gt;?start=wharp</code> создаёт обращение в Wharp.
       </p>
       <div className="grid gap-4 lg:grid-cols-2">
         {SERVICES.map((svc) => {
