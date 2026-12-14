@@ -456,10 +456,17 @@ async function handleMessage(
 
     const topic = session?.topic ?? "Telegram";
     const subject = (text || (media ? `[${media.suggested_name}]` : "")).slice(0, 80) || "Вложение";
-    // Для бота HitVPN: обращения с UTM-меткой /start polus → сервис Полюс
-    // (доступ только у админов), все остальные (включая без метки) → hit.
+    // Метки в ссылке на бота (t.me/<бот>?start=<метка>) переносят обращение в другой сервис:
+    // - /start wharp (в любом боте) → сервис Wharp;
+    // - /start polus (только бот HitVPN) → сервис Полюс (доступ только у админов);
+    // без метки обращение остаётся в сервисе самого бота.
+    const startParam = session?.start_param ?? null;
     const effectiveService =
-      bot === "hit" ? (session?.start_param === "polus" ? "polus" : "hit") : service;
+      startParam === "wharp"
+        ? "wharp"
+        : bot === "hit" && startParam === "polus"
+          ? "polus"
+          : service;
     const { data: created, error: insErr } = await admin
       .from("support_tickets")
       .insert({
