@@ -15,7 +15,7 @@ import {
   BOT_LABEL,
   type BotKey,
 } from "./telegram.server";
-import { TOPICS } from "./topics";
+import { topicsFor } from "./topics";
 import {
   isAiEnabledFor,
   isAiEnabledForTicket,
@@ -28,18 +28,29 @@ import { CALL_OPERATOR_BUTTON } from "./telegram.server";
 
 const CLOSE_BUTTON = "❌ Закрыть обращение";
 
-async function getSortedTopics(admin: Admin): Promise<string[]> {
+// Клиент пришёл по ссылке с меткой wharp (t.me/<бот>?start=wharp) — обращение уйдёт в Wharp.
+function isWharpSession(session: { start_param: string | null } | null | undefined): boolean {
+  return session?.start_param === "wharp";
+}
+
+// Название сервиса в приветствии бота: для метки wharp — «Wharp», иначе название самого бота.
+function greetingLabel(bot: BotKey, session: Session | null): string {
+  return isWharpSession(session) ? "Wharp" : BOT_LABEL[bot];
+}
+
+async function getSortedTopics(admin: Admin, wharp = false): Promise<string[]> {
+  const list = topicsFor(wharp ? "wharp" : null);
   try {
     const { data } = await admin.from("support_tickets").select("topic");
     const counts: Record<string, number> = {};
     for (const row of (data ?? []) as Array<{ topic: string | null }>) {
       if (row.topic) counts[row.topic] = (counts[row.topic] ?? 0) + 1;
     }
-    const rest = TOPICS.filter((t) => t !== "Другая");
+    const rest = list.filter((t) => t !== "Другая");
     rest.sort((a, b) => (counts[b] ?? 0) - (counts[a] ?? 0));
     return [...rest, "Другая"];
   } catch {
-    return [...TOPICS];
+    return [...list];
   }
 }
 
@@ -182,12 +193,13 @@ async function findOpenTicket(
 }
 
 async function startFlow(admin: Admin, bot: BotKey, chatId: number): Promise<void> {
+  const session = await getSession(admin, bot, chatId);
   await setSession(admin, bot, chatId, { state: "awaiting_topic" });
-  const topics = await getSortedTopics(admin);
+  const topics = await getSortedTopics(admin, isWharpSession(session));
   await tgSendMessage(
     bot,
     chatId,
-    `Здравствуйте! Вы обратились в тех. поддержку ${BOT_LABEL[bot]}\n\nВыберите тему обращения:`,
+    `Здравствуйте! Вы обратились в тех. поддержку ${greetingLabel(bot, session)}\n\nВыберите тему обращения:`,
     { reply_markup: topicsKeyboard(topics) },
   );
 }
@@ -410,7 +422,9 @@ async function handleMessage(
   }
 
   if (state === "awaiting_topic") {
-    const matched = TOPICS.find((t) => t.toLowerCase() === text.toLowerCase());
+    const matched = topicsFor(isWharpSession(session) ? "wharp" : null).find(
+      (t) => t.toLowerCase() === text.toLowerCase(),
+    );
     if (matched && matched !== "Другая") {
       await setSession(admin, bot, chatId, { state: "awaiting_message", topic: matched });
       await tgSendMessage(
@@ -421,7 +435,7 @@ async function handleMessage(
       return;
     }
     await tgSendMessage(bot, chatId, "Пожалуйста, выберите тему кнопкой ниже.", {
-      reply_markup: topicsKeyboard(await getSortedTopics(admin)),
+      reply_markup: topicsKeyboard(await getSortedTopics(admin, isWharpSession(session))),
     });
     return;
   }
@@ -663,7 +677,10 @@ async function handleCallback(
       bot,
       chatId,
       messageId,
-      topicsKeyboard(await getSortedTopics(admin), page),
+      topicsKeyboard(
+        await getSortedTopics(admin, isWharpSession(await getSession(admin, bot, chatId))),
+        page,
+      ),
     );
     await tgAnswerCallback(bot, cb.id);
     return;
@@ -671,7 +688,10 @@ async function handleCallback(
 
   if (data.startsWith("topic:")) {
     const idx = Number(data.slice("topic:".length));
-    const sortedTopics = await getSortedTopics(admin);
+    const sortedTopics = await getSortedTopics(
+      admin,
+      isWharpSession(await getSession(admin, bot, chatId)),
+    );
     const topic = sortedTopics[idx];
     if (!topic) {
       await tgAnswerCallback(bot, cb.id, "Неизвестная тема");
