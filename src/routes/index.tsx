@@ -25,7 +25,7 @@ import {
 import { parseService, SERVICE_LABELS, type ServiceKey } from "@/lib/services";
 import { getTopicCounts } from "@/lib/topics.functions";
 import { createPublicTicket } from "@/lib/public-support.functions";
-import { TOPICS } from "@/lib/topics";
+import { topicsFor } from "@/lib/topics";
 
 
 export const Route = createFileRoute("/")({
@@ -108,10 +108,10 @@ function SupportPage() {
 
   const sortedTopics = useMemo(() => {
     const c = counts ?? {};
-    const rest = TOPICS.filter((t) => t !== "Другая");
+    const rest = topicsFor(service).filter((t) => t !== "Другая");
     rest.sort((a, b) => (c[b] ?? 0) - (c[a] ?? 0));
     return [...rest, "Другая"];
-  }, [counts]);
+  }, [counts, service]);
 
   const isOther = topic === "Другая";
   const subject = isOther ? customSubject.trim() : topic;

@@ -28,3 +28,12 @@ export const TOPICS: readonly string[] = [
   "Сотрудничество",
   "Другая",
 ];
+
+// Темы, которые не показываем клиентам Wharp (по просьбе Артёма: у Wharp нет «обхода»).
+const HIDDEN_FOR_WHARP: readonly string[] = ["Не работает обход"];
+
+/** Список тем для конкретного сервиса (для Wharp без темы про обход). */
+export function topicsFor(service: string | null | undefined): readonly string[] {
+  if (service === "wharp") return TOPICS.filter((t) => !HIDDEN_FOR_WHARP.includes(t));
+  return TOPICS;
+}
