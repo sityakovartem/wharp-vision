@@ -534,8 +534,10 @@ async function handleMessage(
       await tgSendMessage(
         bot,
         chatId,
-        "✅ Обращение создано. Сейчас отвечу. Если нужен человек — нажмите «👤 Позвать оператора» внизу.",
-        { reply_markup: chattingKeyboard(true) },
+        // Кнопка «Позвать оператора» появляется вместе с первым ответом ИИ: раньше клиенты
+        // жали её сразу, не дождавшись ответа (через несколько секунд).
+        "✅ Обращение создано. Сейчас отвечу.",
+        { reply_markup: chattingKeyboard() },
       );
       scheduleAiReply({
         admin,
