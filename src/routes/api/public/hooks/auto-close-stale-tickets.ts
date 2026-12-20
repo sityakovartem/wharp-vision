@@ -2,6 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { tgSendMessage, isBotKey, type BotKey } from "@/lib/telegram.server";
 
 const STALE_HOURS = 36;
+const PAGE_SIZE = 500;
+// Если последний ответ оператора старше этого срока, закрываем без сообщения клиенту.
+const SILENT_AFTER_DAYS = 7;
 
 function autoClosedKeyboard(ticketId: string) {
   return {
@@ -14,32 +17,63 @@ function autoClosedKeyboard(ticketId: string) {
   };
 }
 
-async function run(): Promise<{ closed: number; checked: number }> {
+type RunResult = { closed: number; checked: number; closedSilently: number; skipped?: string };
+
+// Первый проход после исправления длинный (тысячи старых обращений), и cron может
+// запустить следующий, пока идёт предыдущий. Второй параллельный проход не нужен.
+let running = false;
+
+async function run(): Promise<RunResult> {
+  if (running) return { closed: 0, checked: 0, closedSilently: 0, skipped: "already running" };
+  running = true;
+  try {
+    return await runOnce();
+  } finally {
+    running = false;
+  }
+}
+
+async function runOnce(): Promise<RunResult> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const admin = supabaseAdmin as any;
 
   const threshold = new Date(Date.now() - STALE_HOURS * 3600 * 1000).toISOString();
 
-  const { data: tickets } = await admin
-    .from("support_tickets")
-    .select("id, telegram_chat_id, telegram_bot, topic, ai_active, ai_handed_off")
-    .eq("status", "open")
-    .eq("source", "telegram")
-    .in("telegram_bot", ["horda", "hit"])
-    .lt("updated_at", threshold)
-    .limit(500);
-
-  const list = (tickets ?? []) as Array<{
+  // Берём ВСЕ подходящие открытые обращения постранично (по id), а не одни и те же первые 500:
+  // раньше выборка без сортировки каждый раз упиралась в 500 обращений, где ждёт клиент,
+  // и до остальных автозакрытие не доходило.
+  type Row = {
     id: string;
     telegram_chat_id: number | null;
     telegram_bot: string | null;
     topic: string | null;
     ai_active: boolean | null;
     ai_handed_off: boolean | null;
-  }>;
+  };
+  const list: Row[] = [];
+  let lastId: string | null = null;
+  for (;;) {
+    let q = admin
+      .from("support_tickets")
+      .select("id, telegram_chat_id, telegram_bot, topic, ai_active, ai_handed_off")
+      .eq("status", "open")
+      .eq("source", "telegram")
+      .in("telegram_bot", ["horda", "hit"])
+      .lt("updated_at", threshold)
+      .order("id", { ascending: true })
+      .limit(PAGE_SIZE);
+    if (lastId) q = q.gt("id", lastId);
+    const { data: page, error } = await q;
+    if (error) throw new Error(`select tickets: ${error.message}`);
+    const rows = (page ?? []) as Row[];
+    list.push(...rows);
+    if (rows.length < PAGE_SIZE) break;
+    lastId = rows[rows.length - 1].id;
+  }
 
   let closed = 0;
+  let closedSilently = 0;
   for (const t of list) {
     if (!t.telegram_chat_id || !isBotKey(t.telegram_bot)) continue;
     const bot = t.telegram_bot as BotKey;
@@ -73,6 +107,13 @@ async function run(): Promise<{ closed: number; checked: number }> {
       .update({ status: "closed", closed_at: new Date().toISOString(), closed_by_kind: "auto", closed_by_user_id: null })
       .eq("id", t.id);
 
+    // Совсем старые обращения закрываем молча: клиенту незачем получать сообщение
+    // про вопрос, который он задавал недели назад.
+    if (ageMs > SILENT_AFTER_DAYS * 24 * 3600 * 1000) {
+      closedSilently += 1;
+      continue;
+    }
+
     const chatId = Number(t.telegram_chat_id);
     await tgSendMessage(
       bot,
@@ -96,7 +137,7 @@ async function run(): Promise<{ closed: number; checked: number }> {
     closed += 1;
   }
 
-  return { checked: list.length, closed };
+  return { checked: list.length, closed, closedSilently };
 }
 
 export const Route = createFileRoute("/api/public/hooks/auto-close-stale-tickets")({
