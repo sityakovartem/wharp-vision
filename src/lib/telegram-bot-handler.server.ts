@@ -13,6 +13,7 @@ import {
   removeKeyboard,
   ratingKeyboard,
   BOT_LABEL,
+  BOT_SERVICE,
   type BotKey,
 } from "./telegram.server";
 import { topicsFor } from "./topics";
@@ -38,8 +39,19 @@ function greetingLabel(bot: BotKey, session: Session | null): string {
   return isWharpSession(session) ? "Wharp" : BOT_LABEL[bot];
 }
 
-async function getSortedTopics(admin: Admin, wharp = false): Promise<string[]> {
-  const list = topicsFor(wharp ? "wharp" : null);
+// Сервис, в который уйдёт обращение из этого чата (по метке в ссылке или по самому боту).
+function sessionService(
+  bot: BotKey,
+  session: { start_param: string | null } | null | undefined,
+): string {
+  const startParam = session?.start_param ?? null;
+  if (startParam === "wharp") return "wharp";
+  if (bot === "hit" && startParam === "polus") return "polus";
+  return BOT_SERVICE[bot];
+}
+
+async function getSortedTopics(admin: Admin, service: string): Promise<string[]> {
+  const list = topicsFor(service);
   try {
     const { data } = await admin.from("support_tickets").select("topic");
     const counts: Record<string, number> = {};
@@ -195,7 +207,7 @@ async function findOpenTicket(
 async function startFlow(admin: Admin, bot: BotKey, chatId: number): Promise<void> {
   const session = await getSession(admin, bot, chatId);
   await setSession(admin, bot, chatId, { state: "awaiting_topic" });
-  const topics = await getSortedTopics(admin, isWharpSession(session));
+  const topics = await getSortedTopics(admin, sessionService(bot, session));
   await tgSendMessage(
     bot,
     chatId,
@@ -422,7 +434,7 @@ async function handleMessage(
   }
 
   if (state === "awaiting_topic") {
-    const matched = topicsFor(isWharpSession(session) ? "wharp" : null).find(
+    const matched = topicsFor(sessionService(bot, session)).find(
       (t) => t.toLowerCase() === text.toLowerCase(),
     );
     if (matched && matched !== "Другая") {
@@ -435,7 +447,7 @@ async function handleMessage(
       return;
     }
     await tgSendMessage(bot, chatId, "Пожалуйста, выберите тему кнопкой ниже.", {
-      reply_markup: topicsKeyboard(await getSortedTopics(admin, isWharpSession(session))),
+      reply_markup: topicsKeyboard(await getSortedTopics(admin, sessionService(bot, session))),
     });
     return;
   }
@@ -474,13 +486,7 @@ async function handleMessage(
     // - /start wharp (в любом боте) → сервис Wharp;
     // - /start polus (только бот HitVPN) → сервис Полюс (доступ только у админов);
     // без метки обращение остаётся в сервисе самого бота.
-    const startParam = session?.start_param ?? null;
-    const effectiveService =
-      startParam === "wharp"
-        ? "wharp"
-        : bot === "hit" && startParam === "polus"
-          ? "polus"
-          : service;
+    const effectiveService = sessionService(bot, session);
     const { data: created, error: insErr } = await admin
       .from("support_tickets")
       .insert({
@@ -680,7 +686,7 @@ async function handleCallback(
       chatId,
       messageId,
       topicsKeyboard(
-        await getSortedTopics(admin, isWharpSession(await getSession(admin, bot, chatId))),
+        await getSortedTopics(admin, sessionService(bot, await getSession(admin, bot, chatId))),
         page,
       ),
     );
@@ -692,7 +698,7 @@ async function handleCallback(
     const idx = Number(data.slice("topic:".length));
     const sortedTopics = await getSortedTopics(
       admin,
-      isWharpSession(await getSession(admin, bot, chatId)),
+      sessionService(bot, await getSession(admin, bot, chatId)),
     );
     const topic = sortedTopics[idx];
     if (!topic) {
