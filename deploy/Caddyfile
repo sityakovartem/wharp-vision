@@ -48,7 +48,7 @@
 }
 
 # Система прослоек (/opt/prokladki, отдельный стек). prokladki-edge — её прокси в сети supabase_default.
-links.wharp.ru {
+links.wharp.ru, bots.wharp.ru {
 	import common
 	# Служебные адреса вызываются только изнутри сервера.
 	@hooks path /api/public/hooks/*
