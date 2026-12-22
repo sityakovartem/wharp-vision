@@ -29,11 +29,13 @@ export const TOPICS: readonly string[] = [
   "Другая",
 ];
 
-// Темы, которые не показываем клиентам Wharp (по просьбе Артёма: у Wharp нет «обхода»).
-const HIDDEN_FOR_WHARP: readonly string[] = ["Не работает обход"];
+// Темы, которые не показываем клиентам отдельных сервисов (по просьбе Артёма:
+// у Wharp и HitVPN нет «обхода»). Хорда и Полюс видят полный список.
+const HIDE_BYPASS: readonly string[] = ["wharp", "hit"];
+const BYPASS_TOPIC = "Не работает обход";
 
-/** Список тем для конкретного сервиса (для Wharp без темы про обход). */
+/** Список тем для конкретного сервиса (для Wharp и HitVPN без темы про обход). */
 export function topicsFor(service: string | null | undefined): readonly string[] {
-  if (service === "wharp") return TOPICS.filter((t) => !HIDDEN_FOR_WHARP.includes(t));
+  if (service && HIDE_BYPASS.includes(service)) return TOPICS.filter((t) => t !== BYPASS_TOPIC);
   return TOPICS;
 }
