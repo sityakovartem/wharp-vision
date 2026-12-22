@@ -46,3 +46,25 @@
 
 	reverse_proxy kong:8000
 }
+
+# Система прослоек (/opt/prokladki, отдельный стек). prokladki-edge — её прокси в сети supabase_default.
+links.wharp.ru {
+	import common
+	# Служебные адреса вызываются только изнутри сервера.
+	@hooks path /api/public/hooks/*
+	respond @hooks 404
+	request_body {
+		max_size 25MB
+	}
+	reverse_proxy prokladki-edge:3000
+}
+
+api.links.wharp.ru {
+	import common
+	@notapi not path /auth/v1/* /rest/v1/* /storage/v1/*
+	respond @notapi 404
+	request_body {
+		max_size 25MB
+	}
+	reverse_proxy prokladki-edge:8000
+}
